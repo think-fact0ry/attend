@@ -25,7 +25,7 @@
   --mock-w:430px; --mock-r:40px; --mock-gap:19px;
   --mock-bezel:var(--g200,#e5e8eb); --mock-sh:0 8px 20px rgba(25,31,40,.15);
   /* MOCK:END */
-  --mock-w:368px; /* 예시 화면(?demo=ex) = 행정 어플 창 폭 그대로(노트북 앱 창 CSS 368, 19 시험과 같은 값 — docs/1 §3.8 폭 규칙 예외, 유성 11-30 「실제 행정앱 크기처럼」) */
+  --mock-w:460px; /* 예시 화면(?demo=ex) = 행정 어플 창 폭 그대로(pc/widget.cs Cfg.APP_W 460 CSS — 125% PC에서 575px. 첫 판 368은 잘못 나눈 값, 유성 11-30 스크린샷 「실제 행정어플의 폭과 많이 달라」) — docs/1 §3.8 폭 규칙 예외 */
   --g50:#f9fafb; --g100:#f2f4f6; --g200:#e5e8eb; --g300:#d1d6db;
   --g400:#b0b8c1; --g500:#8b95a1; --g600:#6b7684; --g700:#4e5968;
   --g800:#333d4b; --g900:#191f28;
@@ -263,9 +263,17 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
   html.ex body::before{content:"";position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s}
   html.ex body:has(.mdim.on, .cdim.on, .view.on)::before{opacity:1}
 }
+/* 예시 화면 되돌리기(유성 11-30 「폰목업을 넘어 오른쪽 상단에 되돌리기 같은 버튼」) = 처음 상태로 다시 엶. 목업 밖 자리가 있는 넓은 PC만 */
+.exreset{display:none;align-items:center;gap:6px;position:fixed;top:var(--mock-gap);right:var(--mock-gap);z-index:5;height:40px;padding:0 16px 0 13px;border:0;border-radius:20px;
+    background:#fff;color:var(--g700);font-family:inherit;font-size:14px;font-weight:600;line-height:1;box-shadow:0 2px 8px rgba(25,31,40,.08);cursor:pointer;transition:transform .1s}
+.exreset svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.exreset:hover{background:var(--g50)}
+.exreset:active{transform:scale(.96)}
+@media (min-width:760px) and (hover:hover) and (pointer:fine){html.ex .exreset{display:inline-flex}}
 </style>
 </head>
 <body>
+<button type="button" class="exreset" id="exReset" onclick="location.replace(location.pathname + location.search)"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 3 3 9 9 9"/></svg>되돌리기</button>
 <div id="app">
   <div class="hd">
     <div class="lt"><button class="ic back" id="appBack" title="뒤로" aria-label="뒤로"><svg class="li" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button><div class="t">검사 결과 발송</div></div>
@@ -413,7 +421,7 @@ function tick(){
 }
 function paintBand(){
   var t = '';
-  if (EX) { $('band').textContent = '[예시 화면]입니다. 눌러도 발송되지 않아요'; $('band').classList.add('on'); return; }
+  if (EX) { $('band').textContent = '행정앱 내 [검사 결과지 발송]의 데모 화면입니다. 눌러도 발송되지 않아요'; $('band').classList.add('on'); return; }
   if (S.on === false) t = '지금은 검사 결과를 보낼 수 없어요. 잠시 뒤 다시 확인할게요';
   else if (S.mode === 'off') t = '지금은 보내기가 꺼져 있어요';
   else if (S.mode === 'test') t = S.tp ? '시험 중이에요. 카톡은 대표님 폰으로만 가고, 보낸 결과지에 보호자 화면 링크가 나와요' : '시험 중이에요. 카톡은 안 가고, 보낸 결과지에 보호자 화면 링크가 나와요';   // tp = 07이 시험 알림톡을 대표님 폰(EF_TEST_PHONE)으로 보냄(11-27 — tp를 모르는 옛 07이면 옛 글)
@@ -536,7 +544,7 @@ function card(k){
 }
 // 같은 서비스엔 한 명 + 다른 서비스에 생년 다른 같은 이름(07 11-28 리뷰 #2) = 제목이 그 말, 회색 줄은 겹쳐서 뺌(다시 만들기 안내는 그대로)
 function sameOne(c){ return c.why === 'same' && (c.cands || []).length < 2 && (c.also || []).length > 0; }
-function chkWhy(c){ return c.why === 'same' ? (sameOne(c) ? '같은 이름 아동이 ' + c.also.join(', ') + '에도 있어요' : '같은 이름 아동이 서류철 시트에 ' + (c.cands || []).length + '명이에요') : c.why === 'nob6' ? '서류철 시트에 생년월일이 없어요' : c.why === 'svc' ? '서류철 시트의 ' + c.name + josa(c.name, '은', '는') + ' ' + (c.osvc || []).join(', ') + '에만 있어요' : '서류철 시트에 없는 이름이에요'; }
+function chkWhy(c){ return c.why === 'same' ? (sameOne(c) ? '같은 이름 아동이 ' + c.also.join(', ') + '에도 있어요' : '같은 이름 아동이 서류철 시트에 ' + (c.cands || []).length + '명이에요') : c.why === 'nob6' ? '서류철 시트에 생년월일이 없어요' : c.why === 'early' ? (c.mon < 0 ? '첫 수업 전에' : c.mon === 0 ? '첫 수업 달에' : '첫 수업 뒤 ' + c.mon + '달 만에') + ' 만든 사후 결과지예요' : c.why === 'svc' ? '서류철 시트의 ' + c.name + josa(c.name, '은', '는') + ' ' + (c.osvc || []).join(', ') + '에만 있어요' : '서류철 시트에 없는 이름이에요'; }
 // 받침 있으면 a(은), 없으면 b(는) — 한글 아닌 끝 글자는 b
 function josa(w, a, b){ var c = String(w || '').charCodeAt(String(w || '').length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b; }
 function chkRow(c){ return '<button type="button" class="row' + (c.isNew ? ' new' : '') + '" data-c="' + esc(c.id) + '"><div class="fname">' + esc(c.file) + '</div><div class="l3">' + esc(c.at ? c.at + ' 저장' : '') + '</div><div class="l3 bad">' + esc(chkWhy(c)) + '</div></button>'; }
@@ -756,11 +764,12 @@ function chkSheet(c){
   all.forEach(function(x, i){ (x.fold ? shut : vis).push(i); });
   var can = c.fix !== false && all.length && c.why !== 'nob6' && c.why !== 'svc';
   if (c.why === 'svc') h += '<div class="note warn">' + esc(REMAKE((c.osvc || [])[0] || '')) + '</div>';
+  if (c.why === 'early') h += '<div class="note warn">사전 결과지면 매크로에서 사전으로 다시 만들고 이 파일은 지워 주세요</div>';   // 07 11-30 — 사후 결과서가 첫 수업 뒤 3달 안(사전을 사후로 잘못 만든 것일 수 있음)
   if (c.why === 'same' && shut.length && vis.length && vis.every(function(i){ return all[i].done; })) h += '<div class="note warn">' + esc((vis.some(function(i){ return all[i].end; }) ? '지금 다니거나 끝난 지 2달 안인 ' : '지금 다니는 ') + c.name + josa(c.name, '은', '는') + ' 모두 이미 받았어요') + '</div>';
   if (c.why === 'same' && (c.also || []).length) h += (sameOne(c) ? '' : '<div class="note">' + esc('서류철 시트엔 ' + c.also.join(', ') + '에도 ' + c.name + josa(c.name, '이', '가') + ' 있어요') + '</div>') + '<div class="note warn">' + esc(REMAKE(c.also[0])) + '</div>';
   var row = function(x, i, pick){ return '<div class="fr' + (pick ? (S.fxPick === i ? ' on' : '') : ' info" style="cursor:default') + '"' + (pick ? ' data-pick="' + i + '"' : '') + '>' + (pick ? '<span class="rad"></span>' : '') + '<span class="fn"><span class="c1"><b>' + esc(x.label) + '</b>' + cbHtml(x) + endChip(x) + '</span><span>' + esc(b6Text(x.b6)) + (x.teacher ? ' / ' + esc(x.teacher) + ' 선생님' : '') + (x.done ? ', 이미 보냄' : '') + '</span></span></div>'; };
   if (c.why === 'nob6') h += '<div class="note">서류철 시트에 이 아동 생년월일을 적으면 보낼 결과지로 옮겨 가요</div>';
-  else if (c.why === 'svc') all.forEach(function(x, i){ h += row(x, i, false); });
+  else if (c.why === 'svc' || c.why === 'early') all.forEach(function(x, i){ h += row(x, i, false); });
   else if (c.fix === false) h += '<div class="note">파일 이름의 생년월일이 서류철 시트와 달라요. 파일 이름을 확인해 주세요</div>';
   else if (!all.length) h += '<div class="note">서류철 시트에서 비슷한 이름을 못 찾았어요. 서류철 시트의 아동 이름과 파일 이름이 같은지 확인해 주세요</div>';
   else {
@@ -770,7 +779,7 @@ function chkSheet(c){
       h += '<button type="button" class="more1' + (S.chkOpen ? ' open' : '') + '" data-act="chkfold">' + (vis.length > 1 ? '이 아동들이 아닌가요?' : '이 아동이 아닌가요?') + ' ' + IC.down + '</button>';
       if (S.chkOpen) shut.forEach(function(i){ h += row(all[i], i, true); });
     }
-    h += '<div class="foot" style="text-align:left;margin:2px 2px 0">' + (c.why === 'none' ? '고르면 폴더의 파일 이름이 그 아동 이름과 생년월일로 바뀌어요' : '고르면 폴더의 파일 이름 끝에 생년월일이 붙어요') + '</div>';
+    h += '<div class="foot" style="text-align:left;margin:2px 2px 0">' + (c.why === 'none' ? '고르면 폴더의 파일 이름이 그 아동 이름과 생년월일로 바뀌어요' : '고르면 파일 이름 끝에 그 아동의 생년월일이 붙어요') + '</div>';
   }
   h += '<div class="fr" style="cursor:default"><span class="fn"><b>' + esc(c.file) + '</b><span>' + esc(c.at ? c.at + ' 저장' : '') + '</span></span>' + (c.why === 'nob6' ? '' : openBtn('data-open="' + esc(c.id) + '"')) + '</div></div></div>';
   if (can) h += '<div class="sft"><button type="button" class="mb ' + (S.fixing === c.id ? 'busy' : 'dk' + (S.fxPick === -1 || S.moving === c.id ? ' gate' : '')) + '" data-act="fixgo">' + (S.fixing === c.id ? '파일 이름을 바꾸고 있어요' + LD : '이 아동으로 맞추기') + '</button></div>';
