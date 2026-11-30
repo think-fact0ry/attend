@@ -53,7 +53,7 @@
       age();
       var q = String(b.q || '').replace(/\s/g, '');
       if (q) return { ok: true, mode: 'live', todo: clone(S.todo.filter(function(k){ return k.label.indexOf(q) >= 0; })), chk: [], sent: clone(S.sent.filter(function(k){ return k.label.indexOf(q) >= 0; })), fileErr: '' };
-      return { ok: true, mode: 'live', todo: clone(S.todo), chk: clone(S.chk), sent: clone(S.sent), fileErr: '', mv: 1 };
+      return { ok: true, mode: 'live', todo: clone(S.todo), chk: clone(S.chk), sent: clone(S.sent), fileErr: '', mv: 1, nw: 1 };
     }
     if (act === 'rs_phones') {
       var out = {}; (b.kids || []).forEach(function(k){ var key = k.svc + '|' + k.label + '|' + k.b6; out[key] = S.phones[key] || { p: '', why: '번호 없음', m: '', mw: '' }; });
@@ -84,6 +84,12 @@
       var to = c.cands.filter(function(x){ return b.to && x.tab === b.to.tab && x.label === b.to.label && x.b6 === b.to.b6; })[0];
       if (to) S.todo.push(as(clone(to), { re: false, files: { result: [f(c.id, c.file.replace('.pdf', '_' + to.b6 + '.pdf'))], pat: [] }, wait: 'pat', sends: [] }));
       return { ok: true, name: c.file };
+    }
+    if (act === 'rs_nowant') {
+      var n0 = S.todo.filter(function(k){ return k.tab === b.tab && k.label === b.label && k.b6 === b.b6 && k.stage === b.stage; })[0];
+      if (!n0) return { ok: false, why: 'kid' };
+      S.todo = S.todo.filter(function(k){ return k !== n0; });
+      return { ok: true };
     }
     if (act === 'rs_move') {
       var m = S.chk.filter(function(x){ return x.id === b.id; })[0];

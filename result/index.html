@@ -294,7 +294,7 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
   <div class="atoast" id="atoast" role="status"><i><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></i><span></span></div>
 </div>
 
-<script>if (window.parent === window && /[?&]demo=ex(?:&|$)/.test(location.search)) { document.documentElement.classList.add('ex'); document.write('<script src="demo-ex.js?v=1"><\/script>'); }</script>
+<script>if (window.parent === window && /[?&]demo=ex(?:&|$)/.test(location.search)) { document.documentElement.classList.add('ex'); document.write('<script src="demo-ex.js?v=2"><\/script>'); }</script>
 <script>
 /* ══════════ 설정 ══════════ */
 var GAS07 = 'https://script.google.com/macros/s/AKfycbxvWu1xR9udwKiTkZ-nk-Hvx9KPlFKyIelVCdmnVYEilmLADfZnnO2Nq4XmdpwolmG9Yg/exec';   // 07 서류철 웹앱(월 계획안 화면과 같은 배포 — 주소는 열쇠가 아니다)
@@ -312,6 +312,8 @@ var GUARD_MS = 600;              // 목록이 움직인 뒤 고르기를 안 받
 var ORD_STAGE = { '사전': 0, '사후': 1 }, ORD_CTR = { '미추': 0, '서구': 1, '행복': 2, '연수': 3 }, ORD_SVC = { '오감': 0, '아청': 1 };   // 순서 = 사전사후 > 센터 > 서비스 > 제공인력 > 아동(유성 11-26)
 var CTR_WORD = { '미추': '미추', '서구': '서구', '행복': '행복', '연수': '연수' };
 // 확인 창 글 = 5판 1안(유성 11-26 「권장대로」), 왼쪽 = 「그대로 둘게요」(§2.1-6은 「닫기」인데 확인 동작도 닫기라 이번만 — 유성 「권장대로」)
+// 「보호자가 원치 않아요」(07 rs_nowant, 11-30 유성 a2) — 07이 nw를 실을 때만 아이 시트 맨 아래 고스트
+var NWW = { btn: '보호자가 원치 않아요', t: function(k){ return k.name + ' ' + k.stage + '검사 결과지를 보내지 않을까요?'; }, s: function(k){ return "서류철 시트 " + (k.stage === '사전' ? 'r열' : 'x열') + "에 '원치x'를 적고 목록에서 빼요. 나중에 보내려면 시트에서 그 글을 지워 주세요."; }, go: '보내지 않을게요', no: '취소', toast: "서류철 시트에 '원치x'로 적었어요" };
 var OFFW = { btn: '지난 링크 닫기', t: '지난 링크를 닫을까요?', s: "보호자에게 보낸 앞선 결과지를 열리지 않게 막아요. 다시 볼 수 있게 하려면 '다시 보내기'를 눌러 주세요.", go: '닫을게요', no: '그대로 둘게요', toast: '지난 링크를 닫았어요' };
 // 보낸 상태 = 보호자 쪽 말(유성 11-26 「보호자가 받음 / 보호자가 열어 봄」)
 var ST_L = { '열어 봄': '보호자가 열어 봄', '받음': '보호자가 받음', '확인 중': '받았는지 확인 중', '못 받음': '보호자가 못 받음', '닫음': '지난 링크 닫음', '시험': '시험', '못 보냄': '카톡 못 보냄', '잠김': '링크 잠김' };
@@ -467,7 +469,7 @@ function applyPend(){
   if (S.data && busyNow()) { setTimeout(applyPend, 800); return; }
   var r = S.pend; S.pend = null;
   var before = S.data ? S.data.todo.map(idOf).concat(S.data.chk.map(function(c){ return c.id; })) : null;
-  S.data = { todo: r.todo || [], chk: r.chk || [], sent: r.sent || [], fileErr: r.fileErr || '', mv: +r.mv || 0 };
+  S.data = { todo: r.todo || [], chk: r.chk || [], sent: r.sent || [], fileErr: r.fileErr || '', mv: +r.mv || 0, nw: +r.nw || 0 };
   var now = Date.now();
   Object.keys(S.hold).forEach(function(id){ if (now - S.hold[id] > HOLD_MS) { delete S.hold[id]; delete S.extra[id]; } });
   // 서버 보낸 줄이 더 새면 내 줄을 버림
@@ -718,6 +720,7 @@ function kidSheet(k, resend){
   var gate = !pickedIds().length || !canSend() || !!blocked(id);
   if (S.stuck[id] && !busy) return h + '</div><div class="sft"><button type="button" class="mb dk" data-act="again">결과 다시 확인</button></div>';   // 새 번호로 보내기 대신 같은 번호로 묻기(두 통 막기)
   h += '</div><div class="sft"><button type="button" class="mb ' + (busy ? 'busy' : 'dk' + (gate ? ' gate' : '')) + '" data-act="sheetsend">' + (busy ? (S.mode === 'test' ? '시험으로 보내고 있어요' : '결과지를 카톡으로 보내고 있어요') + LD : esc(lab)) + '</button></div>';
+  if (S.data && S.data.nw && !resend && !k.re && !k.byMark && !(k.sends || []).length && !busy) h += '<button type="button" class="gb" data-act="nwask">' + esc(NWW.btn) + '</button>';
   return h;
 }
 function frow(kd, f, prev){
@@ -764,7 +767,8 @@ function chkSheet(c){
   all.forEach(function(x, i){ (x.fold ? shut : vis).push(i); });
   var can = c.fix !== false && all.length && c.why !== 'nob6' && c.why !== 'svc';
   if (c.why === 'svc') h += '<div class="note warn">' + esc(REMAKE((c.osvc || [])[0] || '')) + '</div>';
-  if (c.why === 'early') h += '<div class="note warn">사전 결과지면 매크로에서 사전으로 다시 만들고 이 파일은 지워 주세요</div>';   // 07 11-30 — 사후 결과서가 첫 수업 뒤 3달 안(사전을 사후로 잘못 만든 것일 수 있음)
+  if (c.why === 'early') h += '<div class="note warn">사전 결과지면 매크로에서 사전으로 다시 만들고 이 파일은 지워 주세요</div>';
+  if (c.why === 'early') h += '<div class="note">사후가 맞으면 위 찾기 칸에서 아동 이름으로 찾아 보내 주세요</div>';   // 07 11-30 — 사후 결과서가 첫 수업 뒤 3달 안(사전을 사후로 잘못 만든 것일 수 있음)
   if (c.why === 'same' && shut.length && vis.length && vis.every(function(i){ return all[i].done; })) h += '<div class="note warn">' + esc((vis.some(function(i){ return all[i].end; }) ? '지금 다니거나 끝난 지 2달 안인 ' : '지금 다니는 ') + c.name + josa(c.name, '은', '는') + ' 모두 이미 받았어요') + '</div>';
   if (c.why === 'same' && (c.also || []).length) h += (sameOne(c) ? '' : '<div class="note">' + esc('서류철 시트엔 ' + c.also.join(', ') + '에도 ' + c.name + josa(c.name, '이', '가') + ' 있어요') + '</div>') + '<div class="note warn">' + esc(REMAKE(c.also[0])) + '</div>';
   var row = function(x, i, pick){ return '<div class="fr' + (pick ? (S.fxPick === i ? ' on' : '') : ' info" style="cursor:default') + '"' + (pick ? ' data-pick="' + i + '"' : '') + '>' + (pick ? '<span class="rad"></span>' : '') + '<span class="fn"><span class="c1"><b>' + esc(x.label) + '</b>' + cbHtml(x) + endChip(x) + '</span><span>' + esc(b6Text(x.b6)) + (x.teacher ? ' / ' + esc(x.teacher) + ' 선생님' : '') + (x.done ? ', 이미 보냄' : '') + '</span></span></div>'; };
@@ -1024,11 +1028,30 @@ function offAsk(){
   $('cfmT').textContent = OFFW.t; $('cfmS').textContent = OFFW.s; $('cfmNo').textContent = OFFW.no; $('cfmGo').textContent = OFFW.go;
   $('cdim').classList.add('on'); $('cfm').classList.add('on');
 }
+function nwAsk(){
+  var k = S.sheet && findItem(S.sheet.id); if (!k || isBusy(S.sheet.id)) return;
+  S.cfm = { kind: 'nw', id: S.sheet.id, k: k }; S.cfmAt = Date.now();
+  $('cfmT').textContent = NWW.t(k); $('cfmS').textContent = NWW.s(k); $('cfmNo').textContent = NWW.no; $('cfmGo').textContent = NWW.go;
+  $('cdim').classList.add('on'); $('cfm').classList.add('on');
+}
+// 07 = 칸이 빈칸이나 메일 글일 때만 적음. 그 밖 = 알림만(카드는 목록 새로)
+function nwGo(b){
+  var c = S.cfm, k = c.k;
+  S.offing = true; b.innerHTML = NWW.go + LD;
+  call({ action: 'rs_nowant', tab: k.tab, svc: k.svc, label: k.label, b6: k.b6, stage: k.stage }).then(function(x){
+    S.offing = false; b.textContent = NWW.go; closeCfm();
+    if (x && x.ok) { S.hold[c.id] = Date.now(); if (S.sheet && S.sheet.id === c.id) S.sheet = null; paintSheet(); S.shiftAt = Date.now(); paintList(); setTimeout(function(){ toast(NWW.toast, true); }, 300); load(true); return; }
+    var w = x && x.why;
+    toast(w === 'busy' ? '지금 이 결과지를 보내고 있어요. 잠시 뒤 다시 봐 주세요' : w === 'sent' ? '이미 보낸 링크가 있어요. 목록을 다시 불러올게요' : w === 'mark' ? "서류철 시트에 이미 '" + (x.mark || '') + "'가 적혀 있어요" : w === 'kid' ? '서류철 시트에서 이 아동을 못 찾았어요. 목록을 다시 불러올게요' : '서류철 시트에 적지 못했어요. 다시 눌러 주세요');
+    if (w === 'sent' || w === 'mark' || w === 'kid') { if (S.sheet && S.sheet.id === c.id) S.sheet = null; paintSheet(); load(true); }
+  }, function(){ S.offing = false; b.textContent = NWW.go; closeCfm(); toast('적었는지 확인하지 못했어요. 목록을 다시 불러올게요'); load(true); });
+}
 function closeCfm(){ if (!S.cfm || S.offing) return !!S.cfm; S.cfm = null; $('cfm').classList.remove('on'); $('cdim').classList.remove('on'); return true; }
 $('cfmNo').addEventListener('click', function(){ if (Date.now() - S.cfmAt < 400) return; closeCfm(); });   // 뜨자마자 떨어진 누름(직전 누름의 잔상)은 고른 게 아니다
 $('cdim').addEventListener('click', function(){ if (Date.now() - S.cfmAt > 400) closeCfm(); });
 $('cfmGo').addEventListener('click', function(){
   if (!S.cfm || S.offing || Date.now() - S.cfmAt < 400) return;
+  if (S.cfm.kind === 'nw') { nwGo(this); return; }
   var c = S.cfm, b = this;
   S.offing = true; b.innerHTML = OFFW.go + LD;
   call({ action: 'rs_off', job: c.job }).then(function(x){
@@ -1093,6 +1116,7 @@ $('sheet').addEventListener('click', function(e){
     paintSheet(); return;
   }
   if (act === 'linkoff') { offAsk(); return; }
+  if (act === 'nwask') { nwAsk(); return; }
   if (act === 'resend') {
     if (!canSend()) { a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake'); toast(cantWhy()); return; }
     S.sheet = { t: 'sent', id: S.sheet.id, resend: true }; S.vOpen = false; S.pick = defaultPick(S.sheet); paintSheet(); return;
