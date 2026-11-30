@@ -271,6 +271,7 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
   <div class="atoast" id="atoast" role="status"><i><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></i><span></span></div>
 </div>
 
+<script>if (window.parent === window && /[?&]demo=ex(?:&|$)/.test(location.search)) document.write('<script src="demo-ex.js?v=1"><\/script>');</script>
 <script>
 /* ══════════ 설정 ══════════ */
 var GAS07 = 'https://script.google.com/macros/s/AKfycbxvWu1xR9udwKiTkZ-nk-Hvx9KPlFKyIelVCdmnVYEilmLADfZnnO2Nq4XmdpwolmG9Yg/exec';   // 07 서류철 웹앱(월 계획안 화면과 같은 배포 — 주소는 열쇠가 아니다)
@@ -311,12 +312,18 @@ function stL(x){ return ST_L[x] || x || ''; }
 /* ══════════ 앱 안 창으로만 산다(예약과 같은 틀) ══════════ */
 var EMBED = (function(){ try { return window.parent !== window && !!window.frameElement && parent.location.origin === location.origin; } catch (e) { return false; } })();
 var HOSTED = EMBED && (function(){ try { return !!(parent.chrome && parent.chrome.webview); } catch (e) { return false; } })();
+// 예시 화면(현아쌤 업무표 예시 링크, 12/10까지 — demo-ex.js): 07을 안 부르고 가짜 응답, 저장소에 안 씀
+var EX = !EMBED && typeof window.RS_EX === 'function';
 function toApp(o){ if (!EMBED) return; try { o.tf = 'rs'; parent.postMessage(o, location.origin); } catch (e) { } }
 // 앱 유휴 잠금의 손길(att_seen) — 이 안 창의 입력은 부모 문서로 안 올라간다. 10초에 한 번만 쓴다
 if (EMBED) ['pointerdown', 'keydown'].forEach(function(ev){ document.addEventListener(ev, function(){
   try { if (localStorage.getItem('att_locked')) return; var n = Date.now(); if (n - (+localStorage.getItem('att_seen') || 0) > 10000) localStorage.setItem('att_seen', String(n)); } catch (e) { }
 }, true); });
-if (!EMBED) {
+if (EX && Date.now() >= window.RS_EX_END) {
+  $('app').style.display = 'none';
+  var exn = document.createElement('div'); exn.style.cssText = 'padding:60px 24px;text-align:center;color:var(--g600);font-size:15px;line-height:1.6';
+  exn.textContent = '이 예시 링크는 닫혔어요. 12월 10일까지 보는 예시였어요'; document.body.appendChild(exn);
+} else if (!EMBED && !EX) {
   document.documentElement.style.visibility = 'hidden';
   var bounced = 0; try { bounced = +sessionStorage.getItem('rs_bounce') || 0; } catch (e) { }
   if (Date.now() - bounced < 8000) {
@@ -338,6 +345,7 @@ function readId(){
 /* ══════════ 07 부르기 ══════════
    POST(text/plain) {action, a: 서명, v, …} — 응답은 글자로 받아 직접 해석(가끔 구글 HTML) */
 function call(body, ms){
+  if (EX) return window.RS_EX(body);   // 예시 화면 = 07 fetch 0
   var id = readId();
   if (!id) { var e0 = new Error('NO_ID'); e0.noid = true; return Promise.reject(e0); }
   var b = {}; Object.keys(body).forEach(function(k){ b[k] = body[k]; }); b.a = id; b.v = SCREEN_V;
@@ -390,6 +398,7 @@ function tick(){
 }
 function paintBand(){
   var t = '';
+  if (EX) { $('band').textContent = '예시 화면이에요. 눌러도 보호자님께 아무것도 가지 않아요'; $('band').classList.add('on'); return; }
   if (S.on === false) t = '지금은 검사 결과를 보낼 수 없어요. 잠시 뒤 다시 확인할게요';
   else if (S.mode === 'off') t = '지금은 보내기가 꺼져 있어요';
   else if (S.mode === 'test') t = S.tp ? '시험 중이에요. 카톡은 대표님 폰으로만 가고, 보낸 결과지에 보호자 화면 링크가 나와요' : '시험 중이에요. 카톡은 안 가고, 보낸 결과지에 보호자 화면 링크가 나와요';   // tp = 07이 시험 알림톡을 대표님 폰(EF_TEST_PHONE)으로 보냄(11-27 — tp를 모르는 옛 07이면 옛 글)
@@ -1103,6 +1112,7 @@ window.addEventListener('message', function(e){
 document.addEventListener('visibilitychange', function(){ if (!document.hidden) tick(); });
 
 if (EMBED) { paintList(); paintBand(); ping(); load(); tick(); }
+else if (EX && Date.now() < window.RS_EX_END) { S.vis = true; paintList(); paintBand(); ping(); load(); tick(); }
 </script>
 </body>
 </html>
