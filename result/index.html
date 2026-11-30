@@ -20,6 +20,12 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <style>
 :root{
+  /* MOCK:START — §3.8 폰 목업 값. 직접 편집 금지: docs/1 §3.8 고치고 node 디자인프리뷰/토큰동기.js --mock */
+
+  --mock-w:430px; --mock-r:40px; --mock-gap:19px;
+  --mock-bezel:var(--g200,#e5e8eb); --mock-sh:0 8px 20px rgba(25,31,40,.15);
+  /* MOCK:END */
+  --mock-w:368px; /* 예시 화면(?demo=ex) = 행정 어플 창 폭 그대로(노트북 앱 창 CSS 368, 19 시험과 같은 값 — docs/1 §3.8 폭 규칙 예외, 유성 11-30 「실제 행정앱 크기처럼」) */
   --g50:#f9fafb; --g100:#f2f4f6; --g200:#e5e8eb; --g300:#d1d6db;
   --g400:#b0b8c1; --g500:#8b95a1; --g600:#6b7684; --g700:#4e5968;
   --g800:#333d4b; --g900:#191f28;
@@ -248,6 +254,15 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .view .vx{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform .12s}
 .view .vx svg{width:20px;height:20px}
 .view .vx:active{transform:scale(.86)}
+/* §3.8 PC 목업 — 예시 화면(?demo=ex, 앱 밖)에서만(html.ex). 앱 안 창, 폰에선 안 걸림. 시트, 확인 창, 보기 창은 #app 안(absolute)이라 목업 안에 뜬다 */
+@media (min-width:480px) and (hover:hover) and (pointer:fine){
+  html.ex,html.ex body{background:var(--mock-bezel)!important}
+  html.ex body{padding-top:var(--mock-gap)}
+  html.ex #app{max-width:min(var(--mock-w),calc(100% - 2*var(--mock-gap)));margin:0 auto;height:100%;min-height:0;background:#fff;overflow:hidden;overflow:clip;
+       border-radius:var(--mock-r) var(--mock-r) 0 0;corner-shape:superellipse(2.3);box-shadow:var(--mock-sh);transform:translateZ(0)}
+  html.ex body::before{content:"";position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s}
+  html.ex body:has(.mdim.on, .cdim.on, .view.on)::before{opacity:1}
+}
 </style>
 </head>
 <body>
@@ -271,7 +286,7 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
   <div class="atoast" id="atoast" role="status"><i><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></i><span></span></div>
 </div>
 
-<script>if (window.parent === window && /[?&]demo=ex(?:&|$)/.test(location.search)) document.write('<script src="demo-ex.js?v=1"><\/script>');</script>
+<script>if (window.parent === window && /[?&]demo=ex(?:&|$)/.test(location.search)) { document.documentElement.classList.add('ex'); document.write('<script src="demo-ex.js?v=1"><\/script>'); }</script>
 <script>
 /* ══════════ 설정 ══════════ */
 var GAS07 = 'https://script.google.com/macros/s/AKfycbxvWu1xR9udwKiTkZ-nk-Hvx9KPlFKyIelVCdmnVYEilmLADfZnnO2Nq4XmdpwolmG9Yg/exec';   // 07 서류철 웹앱(월 계획안 화면과 같은 배포 — 주소는 열쇠가 아니다)
@@ -398,7 +413,7 @@ function tick(){
 }
 function paintBand(){
   var t = '';
-  if (EX) { $('band').textContent = '예시 화면이에요. 눌러도 보호자님께 아무것도 가지 않아요'; $('band').classList.add('on'); return; }
+  if (EX) { $('band').textContent = '[예시 화면]입니다. 눌러도 발송되지 않아요'; $('band').classList.add('on'); return; }
   if (S.on === false) t = '지금은 검사 결과를 보낼 수 없어요. 잠시 뒤 다시 확인할게요';
   else if (S.mode === 'off') t = '지금은 보내기가 꺼져 있어요';
   else if (S.mode === 'test') t = S.tp ? '시험 중이에요. 카톡은 대표님 폰으로만 가고, 보낸 결과지에 보호자 화면 링크가 나와요' : '시험 중이에요. 카톡은 안 가고, 보낸 결과지에 보호자 화면 링크가 나와요';   // tp = 07이 시험 알림톡을 대표님 폰(EF_TEST_PHONE)으로 보냄(11-27 — tp를 모르는 옛 07이면 옛 글)
