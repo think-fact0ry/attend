@@ -215,6 +215,14 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .note.warn{background:var(--warn-weak-bg);color:var(--warn-weak-fg);font-weight:600}
 .note.bad{background:var(--danger-weak-bg);color:var(--danger-weak-fg);font-weight:600}
 .note .b2{margin-top:8px}
+.note ol{margin:0;padding-left:18px}.note li+li{margin-top:4px}   /* 주의 둘 이상 = 한 상자 안 1) 2)(유성 12-02) */
+/* ! 뱃지(유성 12-02 — 다른 서비스에만 같은 이름): 테두리 원 + 「!」 그림(글자는 원 안에서 0.6px 떠서 SVG), 높이 = 센터 칩(.cb 11px × 1.6), 색 = --warn. 말풍선 = 마우스, 누르면(focus) */
+.bang{position:relative;display:inline-flex;flex:none;color:var(--warn);line-height:0;outline:0;cursor:default}
+.bang svg{display:block;width:17.6px;height:17.6px}
+.bang .tip{position:absolute;top:calc(100% + 8px);left:-10px;width:max-content;max-width:min(280px,calc(100vw - 64px));white-space:normal;word-break:keep-all;background:var(--g800);color:#fff;font-size:12px;font-weight:600;line-height:1.4;padding:7px 10px;border-radius:10px;display:none;pointer-events:none;z-index:30}   /* 숨을 땐 display:none — opacity 0이면 자리를 차지해 좁은 폰에서 목록이 옆으로 밀림(12-02 별도 리뷰 #3) */
+.bang .tip::after{content:'';position:absolute;bottom:100%;left:var(--ax,14px);border:5px solid transparent;border-bottom-color:var(--g800)}
+.bang:hover .tip,.bang:focus .tip{display:block}
+.kpk.off{opacity:.35}   /* ! 카드 = 같이 보내기에서 뺌(카드를 열어 한 명씩) */
 .lk{display:flex;align-items:center;gap:6px}
 .lk .u{flex:1;min-width:0;font-size:var(--fs-caption);color:var(--g700);background:var(--g50);border-radius:8px;padding:6px 8px;overflow-wrap:anywhere;user-select:text}
 .more1{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;border:0;background:none;font:inherit;font-size:var(--fs-caption);font-weight:600;color:var(--g600);padding:6px 0;cursor:pointer}
@@ -523,13 +531,18 @@ function phoneLine(k){
 
 /* ══════════ 그리기 — 첫 화면 ══════════ */
 function cbHtml(k){ return '<span class="cb ' + esc(k.center) + '">' + esc((CTR_WORD[k.center] || k.center || '') + k.svc) + '</span>'; }
+// ○○T(유성 12-02 「'선생님'이라고 쓰면 너무 텍스트 길어지니까 권미T」) — 결과 발송 화면 모든 줄
+function tchT(t){ return String(t || '').replace(/\s*(선생님|쌤|T)$/, '') + 'T'; }
+var BANG_SVG = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.8" fill="#fff" stroke="currentColor" stroke-width="2"/><line x1="10" y1="5" x2="10" y2="11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="10" cy="14.8" r="1.39" fill="currentColor"/></svg>';
+// 07 bang = 다른 서비스에만 생년 다른 같은 이름(그 서비스들) — 「아청 결과지만, 오감에도 김건우가 있으니 주의해요」(유성 12-02 글)
+function bangHtml(k){ var b = k.bang || []; if (!b.length) return ''; return '<span class="bang" tabindex="0" aria-label="주의">' + BANG_SVG + '<span class="tip">' + esc(k.svc + ' 결과지만, ' + b.join(', ') + '에도 ' + k.name + josa(k.name, '이', '가') + ' 있으니 주의해요') + '</span></span>'; }
 function endChip(k){ return k.end ? '<span class="et">종료</span>' : ''; }   // 「종료」 하나(유성 11-26 3판 「1번」) — 까닭(계약 종료, 중도포기)은 시트에
 function isBusy(id){ return !!S.jobs[id]; }
 function fileLine(k){
   var id = idOf(k);
   if (S.stuck[id]) return '<div class="l3 warn">결과를 아직 못 받았어요. 눌러서 다시 확인해 주세요</div>';
   if (S.fail[id]) return '<div class="l3 warn">' + esc(S.fail[id]) + '</div>';
-  var pre = k.re ? '<span class="mtag">수정됨</span>' : k.byMark ? '<span class="mtag g">서류철 시트 ' + esc(k.mark || 'o') + '</span>' : '';
+  var pre = k.re ? '<span class="mtag">수정됨</span>' : k.byMark ? '<span class="mtag g">' + esc(!k.mark || /^o/i.test(k.mark) ? '이미 보냄' : '서류철 시트 ' + k.mark) + '</span>' : '';
   var names = [];
   (k.files && k.files.result && k.files.result.length ? ['result'] : []).concat(k.files && k.files.pat && k.files.pat.length ? ['pat'] : []).forEach(function(kd){ names.push(esc(kindName(kd, k.stage))); });
   if (k.wait) names.push('<span class="miss">' + esc(kindName(k.wait, k.stage)) + '</span>');
@@ -538,15 +551,16 @@ function fileLine(k){
 function card(k){
   var id = idOf(k), busy = isBusy(id), fin = S.fin[id] != null, blk = blocked(id);   // fin = 0(시트가 닫히는 동안 — 보냄, 덮개 아직) / 1(체크 덮개)
   // 결과를 모르는 카드(blk) = 고르기 없음(새 번호로 두 통 막기 — 카드를 눌러 시트에서 결과 확인)
-  var rc = fin ? '<span class="kq">보냄</span>' : busy ? '<span class="kq">발송 중' + LD + '</span>' : blk ? '<span class="kq">확인 필요</span>' : '<span class="kpk' + (S.sel[id] ? ' on' : '') + '" role="checkbox" aria-checked="' + (!!S.sel[id]) + '" aria-label="고르기"><i>' + IC.ck + '</i></span>';
-  return '<div class="kc' + (k.isNew ? ' new' : '') + (busy || fin ? ' hold' : '') + '" data-k="' + esc(id) + '"><div class="lf"><div class="c1"><span class="nm">' + esc(k.label) + '</span>' + cbHtml(k) + endChip(k) + '</div>'
-    + '<div class="sub">' + esc(b6Text(k.b6)) + (k.teacher ? ' / ' + esc(k.teacher) + ' 선생님' : '') + '</div>' + fileLine(k) + '</div>'
-    + '<div class="rc"' + (busy || fin || blk ? '' : ' data-kpick="' + esc(id) + '"') + '><span class="stg1">' + esc(k.stage) + '</span>' + rc + '</div>'
+  var bg = !!(k.bang && k.bang.length);   // ! 카드 = 고르기 흐림, 카드를 열어 한 명씩(같이 보내기에서 뺌 — 유성 12-02 「권장대로」)
+  var rc = fin ? '<span class="kq">보냄</span>' : busy ? '<span class="kq">발송 중' + LD + '</span>' : blk ? '<span class="kq">확인 필요</span>' : bg ? '<span class="kpk off" aria-hidden="true"><i>' + IC.ck + '</i></span>' : '<span class="kpk' + (S.sel[id] ? ' on' : '') + '" role="checkbox" aria-checked="' + (!!S.sel[id]) + '" aria-label="고르기"><i>' + IC.ck + '</i></span>';
+  return '<div class="kc' + (k.isNew ? ' new' : '') + (busy || fin ? ' hold' : '') + '" data-k="' + esc(id) + '"><div class="lf"><div class="c1"><span class="nm">' + esc(k.label) + '</span>' + cbHtml(k) + endChip(k) + bangHtml(k) + '</div>'
+    + '<div class="sub">' + esc(b6Text(k.b6)) + (k.teacher ? ' / ' + esc(tchT(k.teacher)) : '') + '</div>' + fileLine(k) + '</div>'
+    + '<div class="rc"' + (busy || fin || blk || bg ? '' : ' data-kpick="' + esc(id) + '"') + '><span class="stg1">' + esc(k.stage) + '</span>' + rc + '</div>'
     + (S.fin[id] === 1 ? '<span class="card-chk"><b>' + IC.ck + '</b></span>' : '') + '</div>';
 }
 // 같은 서비스엔 한 명 + 다른 서비스에 생년 다른 같은 이름(07 11-28 리뷰 #2) = 제목이 그 말, 회색 줄은 겹쳐서 뺌(다시 만들기 안내는 그대로)
 function sameOne(c){ return c.why === 'same' && (c.cands || []).length < 2 && (c.also || []).length > 0; }
-function chkWhy(c){ return c.why === 'same' ? (sameOne(c) ? '같은 이름 아동이 ' + c.also.join(', ') + '에도 있어요' : '같은 이름 아동이 서류철 시트에 ' + (c.cands || []).length + '명이에요') : c.why === 'nob6' ? '서류철 시트에 생년월일이 없어요' : c.why === 'early' ? (c.mon < 0 ? '첫 수업 전에' : c.mon === 0 ? '첫 수업 달에' : '첫 수업 뒤 ' + c.mon + '달 만에') + ' 만든 사후 결과지예요' : c.why === 'svc' ? '서류철 시트의 ' + c.name + josa(c.name, '은', '는') + ' ' + (c.osvc || []).join(', ') + '에만 있어요' : '서류철 시트에 없는 이름이에요'; }
+function chkWhy(c){ return c.why === 'same' ? (sameOne(c) ? '같은 이름 아동이 ' + c.also.join(', ') + '에도 있어요' : '같은 이름이 ' + (c.cands || []).length + '명이에요') : c.why === 'nob6' ? '서류철 시트에 생년월일이 없어요' : c.why === 'early' ? (c.mon < 0 ? '첫 수업 전에' : c.mon === 0 ? '첫 수업 달에' : '첫 수업 뒤 ' + c.mon + '달 만에') + ' 만든 사후 결과지예요' : c.why === 'svc' ? '서류철 시트의 ' + c.name + josa(c.name, '은', '는') + ' ' + (c.osvc || []).join(', ') + '에만 있어요' : '서류철 시트에 없는 이름이에요'; }
 // 받침 있으면 a(은), 없으면 b(는) — 한글 아닌 끝 글자는 b
 function josa(w, a, b){ var c = String(w || '').charCodeAt(String(w || '').length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b; }
 function chkRow(c){ return '<button type="button" class="row' + (c.isNew ? ' new' : '') + '" data-c="' + esc(c.id) + '"><div class="fname">' + esc(c.file) + '</div><div class="l3">' + esc(c.at ? c.at + ' 저장' : '') + '</div><div class="l3 bad">' + esc(chkWhy(c)) + '</div></button>'; }
@@ -585,7 +599,7 @@ function paintList(){
   paintSel(); fade();
   if (S.data) { S.data.todo.forEach(function(k){ k.isNew = false; }); S.data.chk.forEach(function(c){ c.isNew = false; }); }
 }
-function selIds(){ return Object.keys(S.sel).filter(function(id){ return S.sel[id]; }); }
+function selIds(){ return Object.keys(S.sel).filter(function(id){ var k = S.sel[id] && findItem(id); if (k && k.bang && k.bang.length) { delete S.sel[id]; return false; } return S.sel[id]; }); }   // 고른 뒤 새 목록에서 ! 가 붙은 카드 = 같이 보내기에서 뺌(12-02 별도 리뷰 #5)
 function paintSel(){
   var n = selIds().length;
   $('selbar').innerHTML = '<button type="button" class="mb dk' + (n ? '' : ' gate') + '" data-act="sendsel">' + (n ? n + '명 결과지 보내기' : '보낼 아동을 골라 주세요') + '</button>';
@@ -671,7 +685,7 @@ function paintSheet(){
 function sbFade(){ var w = $('sheet').querySelector('.sbw'), b = w && w.querySelector('.sbd'); if (!b) return;
   var h = b.clientHeight, over = h > 0 && b.scrollHeight > h + 1;
   w.classList.toggle('more', over && b.scrollTop + h < b.scrollHeight - 1); w.classList.toggle('moreTop', over && b.scrollTop > 1); }
-function shead(k){ return '<div class="sgrab"><div class="handle"></div><div class="shd"><div class="c1"><span class="nm">' + esc(k.label) + '</span>' + cbHtml(k) + '<span style="margin-left:auto"><span class="stg1">' + esc(k.stage) + '</span></span></div><div class="sub">' + esc(b6Text(k.b6)) + '</div></div></div>'; }
+function shead(k){ return '<div class="sgrab"><div class="handle"></div><div class="shd"><div class="c1"><span class="nm">' + esc(k.label) + '</span>' + cbHtml(k) + bangHtml(k) + '<span style="margin-left:auto"><span class="stg1">' + esc(k.stage) + '</span></span></div><div class="sub">' + esc(b6Text(k.b6)) + '</div></div></div>'; }
 // 보호자 메일(07 rs_phones m, mw — 06 신청폼 AA). 가려 보이고 「복사」는 온 주소(시안 2판 「휴대폰 번호처럼 가려요」 + 06 「복사」 요청, 11-26).
 //  아직 모름 = 점 / 07이 메일을 모르는 옛 판(mw 없음) = 줄 없음 / err = 못 읽음 / two = 주소 둘(07이 안 고름) / '' = 없음
 function maskMail(m){ var i = m.indexOf('@'), id = m.slice(0, i); return (id.length > 2 ? id.slice(0, 2) : id.slice(0, 1)) + '****' + m.slice(i); }
@@ -688,7 +702,7 @@ function mailRow(k){
 }
 function kvBase(k){
   var ph = phoneLine(k);
-  return '<dl class="kv"><div><dt>제공인력</dt><dd>' + (k.teacher ? esc(k.teacher) + ' 선생님' : '<span class="no">모름</span>') + '</dd></div>'
+  return '<dl class="kv"><div><dt>제공인력</dt><dd>' + (k.teacher ? esc(tchT(k.teacher)) : '<span class="no">모름</span>') + '</dd></div>'
     + '<div><dt>휴대폰 번호</dt><dd' + (ph ? '>' + esc(ph) : ' class="no">' + LD) + '</dd></div>'
     + mailRow(k)
     + (k.end ? '<div><dt>서비스 종료</dt><dd>' + (k.end === '중도포기' ? '중도포기' : '계약 종료') + '</dd></div>' : '')
@@ -769,9 +783,11 @@ function chkSheet(c){
   if (c.why === 'svc') h += '<div class="note warn">' + esc(REMAKE((c.osvc || [])[0] || '')) + '</div>';
   if (c.why === 'early') h += '<div class="note warn">사전 결과지면 매크로에서 사전으로 다시 만들고 이 파일은 지워 주세요</div>';
   if (c.why === 'early') h += '<div class="note">사후가 맞으면 위 찾기 칸에서 아동 이름으로 찾아 보내 주세요</div>';   // 07 11-30 — 사후 결과서가 첫 수업 뒤 3달 안(사전을 사후로 잘못 만든 것일 수 있음)
-  if (c.why === 'same' && shut.length && vis.length && vis.every(function(i){ return all[i].done; })) h += '<div class="note warn">' + esc((vis.some(function(i){ return all[i].end; }) ? '지금 다니거나 끝난 지 2달 안인 ' : '지금 다니는 ') + c.name + josa(c.name, '은', '는') + ' 모두 이미 받았어요') + '</div>';
-  if (c.why === 'same' && (c.also || []).length) h += (sameOne(c) ? '' : '<div class="note">' + esc('서류철 시트엔 ' + c.also.join(', ') + '에도 ' + c.name + josa(c.name, '이', '가') + ' 있어요') + '</div>') + '<div class="note warn">' + esc(REMAKE(c.also[0])) + '</div>';
-  var row = function(x, i, pick){ return '<div class="fr' + (pick ? (S.fxPick === i ? ' on' : '') : ' info" style="cursor:default') + '"' + (pick ? ' data-pick="' + i + '"' : '') + '>' + (pick ? '<span class="rad"></span>' : '') + '<span class="fn"><span class="c1"><b>' + esc(x.label) + '</b>' + cbHtml(x) + endChip(x) + '</span><span>' + esc(b6Text(x.b6)) + (x.teacher ? ' / ' + esc(x.teacher) + ' 선생님' : '') + (x.done ? ', 이미 보냄' : '') + '</span></span></div>'; };
+  var warns = [];
+  if (c.why === 'same' && shut.length && vis.length && vis.every(function(i){ return all[i].done; })) warns.push(esc((vis.some(function(i){ return all[i].end; }) ? '지금 다니거나 끝난 지 2달 안인 ' : '지금 다니는 ') + c.name + josa(c.name, '은', '는') + ' 이미 모두 받았어요'));
+  if (c.why === 'same' && (c.also || []).length) warns.push(sameOne(c) ? esc(REMAKE(c.also[0])) : esc(c.svc + ' 결과지만, ' + c.also.join(', ') + '에도 ' + c.name + josa(c.name, '이', '가') + ' 있으니 주의해요.') + '<br>' + esc(REMAKE(c.also[0])));
+  if (warns.length) h += '<div class="note warn">' + (warns.length > 1 ? '<ol>' + warns.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol>' : warns[0]) + '</div>';
+  var row = function(x, i, pick){ return '<div class="fr' + (pick ? (S.fxPick === i ? ' on' : '') : ' info" style="cursor:default') + '"' + (pick ? ' data-pick="' + i + '"' : '') + '>' + (pick ? '<span class="rad"></span>' : '') + '<span class="fn"><span class="c1"><b>' + esc(x.label) + '</b>' + cbHtml(x) + endChip(x) + '</span><span>' + esc(b6Text(x.b6)) + (x.teacher ? ' / ' + esc(tchT(x.teacher)) : '') + (x.end && x.endAt ? ', ' + esc(x.endAt + ' ' + x.end) : '') + '</span>' + candS3(c, x) + '</span></div>'; };
   if (c.why === 'nob6') h += '<div class="note">서류철 시트에 이 아동 생년월일을 적으면 보낼 결과지로 옮겨 가요</div>';
   else if (c.why === 'svc' || c.why === 'early') all.forEach(function(x, i){ h += row(x, i, false); });
   else if (c.fix === false) h += '<div class="note">파일 이름의 생년월일이 서류철 시트와 달라요. 파일 이름을 확인해 주세요</div>';
@@ -790,7 +806,10 @@ function chkSheet(c){
   if (S.data && S.data.mv && c.why !== 'nob6') h += '<button type="button" class="gb' + (S.moving === c.id ? ' busy' : '') + '" data-act="mvgo">' + (S.moving === c.id ? '지우고 있어요' + LD : '이 파일 지우기') + '</button>';
   return h;
 }
-function candsSorted(c){ return (c.cands || []).slice().sort(cmpKid); }
+// 순서 = 가능성 높은 아동 맨 위(유성 12-02 「권장대로」): 그 단계 결과지 칸 o(07 made) → 다니는 아동 → 끝난 아동, 같은 무리 안은 옛 순서(센터 …)
+function candsSorted(c){ return (c.cands || []).slice().sort(function(a, b){ return ((b.made ? 1 : 0) - (a.made ? 1 : 0)) || ((a.end ? 1 : 0) - (b.end ? 1 : 0)) || cmpKid(a, b); }); }
+// 후보 셋째 줄 = 「사후 결과지 있음」(사후만 — 사전은 다 o라 뜻이 없음) + 07 dw(「이미 보냄」, 「이미 보냄 12/2」, 「결과지만 보냄 12/2」 …). 옛 07(dw 없음) = done이면 「이미 보냄」
+function candS3(c, x){ var w = [c.stage === '사후' && x.made ? '사후 결과지 있음' : '', x.dw || (x.done ? '이미 보냄' : '')].filter(Boolean).join(', '); return w ? '<span>' + esc(w) + '</span>' : ''; }
 // 끌어내려 닫기 — §4.3-5: 잡는 곳 = 위쪽(핸들 + 머리), 아래로만, 80px 또는 빠르면 닫힘, 누르는 동안 .97
 function wireDrag(){
   var sh = $('sheet'), g = sh.querySelector('.sgrab'); if (!g) return;
@@ -1083,6 +1102,11 @@ document.addEventListener('pointerdown', function(){ S.pressing = true; S.pressA
 document.addEventListener('pointerup', function(){ S.pressing = false; }, true);
 document.addEventListener('pointercancel', function(){ S.pressing = false; }, true);
 $('sdim').addEventListener('click', function(){ closeSheet(); });
+// ! 말풍선 = 보일 때 화면 오른쪽 12px 안으로 당김, 꼬리(--ax)는 ! 자리에 그대로(368px 폰에서 끝이 잘렸음 — 12-02 시험 사진)
+function bangFit(e){ var b = e.target && e.target.closest && e.target.closest('.bang'); if (!b) return; var t = b.querySelector('.tip'); if (!t) return;
+  t.style.left = ''; t.style.removeProperty('--ax'); var over = t.getBoundingClientRect().right - (document.documentElement.clientWidth - 12);
+  if (over > 0) { t.style.left = (-10 - over) + 'px'; t.style.setProperty('--ax', (14 + over) + 'px'); } }
+document.addEventListener('mouseover', bangFit); document.addEventListener('focusin', bangFit);
 $('selbar').addEventListener('click', function(e){ if (e.target.closest('[data-act="sendsel"]')) sendSel(); });
 $('lst').addEventListener('click', function(e){
   var t = e.target;
