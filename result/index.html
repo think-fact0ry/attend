@@ -783,7 +783,7 @@ function chkSheet(c){
       h += '<button type="button" class="more1' + (S.chkOpen ? ' open' : '') + '" data-act="chkfold">' + (vis.length > 1 ? '이 아동들이 아닌가요?' : '이 아동이 아닌가요?') + ' ' + IC.down + '</button>';
       if (S.chkOpen) shut.forEach(function(i){ h += row(all[i], i, true); });
     }
-    h += '<div class="foot" style="text-align:left;margin:2px 2px 0">' + (c.why === 'none' ? '고르면 폴더의 파일 이름이 그 아동 이름과 생년월일로 바뀌어요' : '고르면 파일 이름 끝에 그 아동의 생년월일이 붙어요') + '</div>';
+    h += '<div class="foot" style="text-align:left;margin:2px 2px -4px">' + (c.why === 'none' ? '고르면 폴더의 파일 이름이 그 아동 이름과 생년월일로 바뀌어요' : '고르면 파일 이름 끝에 그 아동의 생년월일이 붙어요') + '</div>';
   }
   h += '<div class="fr" style="cursor:default"><span class="fn"><b>' + esc(c.file) + '</b><span>' + esc(c.at ? c.at + ' 저장' : '') + '</span></span>' + (c.why === 'nob6' ? '' : openBtn('data-open="' + esc(c.id) + '"')) + '</div></div></div>';
   if (can) h += '<div class="sft"><button type="button" class="mb ' + (S.fixing === c.id ? 'busy' : 'dk' + (S.fxPick === -1 || S.moving === c.id ? ' gate' : '')) + '" data-act="fixgo">' + (S.fixing === c.id ? '파일 이름을 바꾸고 있어요' + LD : '이 아동으로 맞추기') + '</button></div>';
