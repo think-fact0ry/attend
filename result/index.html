@@ -49,8 +49,8 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .hd{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:18px 24px 6px;min-height:52px;flex:none;background:#fff;position:relative;z-index:20}
 .hd .lt{display:flex;align-items:center;gap:2px;min-width:0;flex:1}
 .hd .rt{display:flex;gap:2px;flex:none}
-.hd .t{font-size:var(--fs-title);font-weight:800;letter-spacing:-.3px;line-height:normal}
-.hd .ic{width:38px;height:38px;border-radius:12px;background:none;border:0;display:flex;align-items:center;justify-content:center;color:var(--g900);cursor:pointer;flex:none;padding:0;transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
+.hd .t{font-size:var(--fs-title);font-weight:700;letter-spacing:-.3px;line-height:normal}
+.hd .ic{width:38px;height:38px;border-radius:10px;background:none;border:0;display:flex;align-items:center;justify-content:center;color:var(--g900);cursor:pointer;flex:none;padding:0;transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
 .hd .ic:active{transform:scale(.82)}
 .hd .ic svg{width:22px;height:22px}
 .hd .back{margin-left:-10px}
@@ -59,7 +59,7 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .mdot{position:absolute;top:7px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px #fff;display:none;pointer-events:none}
 .mdot.on{display:block}
 /* 띠 = 시험 중, 꺼짐(주황 약함 — 빨강 덮기 금지 §4.5) */
-.band{display:none;margin:4px 18px 6px;background:var(--warn-weak-bg);color:var(--warn-weak-fg);border-radius:12px;padding:9px 12px;font-size:var(--fs-sm);font-weight:600;flex:none}
+.band{display:none;margin:4px 18px 6px;background:var(--warn-weak-bg);color:var(--warn-weak-fg);border-radius:10px;padding:9px 12px;font-size:var(--fs-sm);font-weight:600;flex:none}
 .band.on{display:block}
 /* 검색 칸(§4.1 큰 채움) + 지우기 X(§4.1-4 — 15px g300 원, 글자가 있을 때만) */
 .sq{padding:2px 16px 8px;flex:none;background:#fff}
@@ -82,8 +82,8 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .gh{display:flex;align-items:baseline;gap:6px;margin:12px 2px -2px;font-size:14px;font-weight:700;color:var(--g800)}
 .gh:first-child{margin-top:4px}
 .gh .cnt{margin-left:auto;font-size:13px;font-weight:600;color:var(--g600)}
-/* 보낼 결과지 카드 = /contact .mode-card(흰 바탕, 테두리 없음, 그림자, radius 16, 눌림 .96) */
-.kc{display:flex;gap:10px;align-items:stretch;width:100%;text-align:left;background:#fff;border:1.5px solid transparent;border-radius:16px;padding:14px 14px 13px 16px;box-shadow:0 2px 8px rgba(0,0,0,.07);cursor:pointer;flex:none;transition:transform .08s;position:relative}
+/* 보낼 결과지 카드 = /contact .mode-card(흰 바탕, 테두리 없음, 그림자, radius 14 = §3.3 토큰(12-03 16에서 바꿈), 눌림 .96) */
+.kc{display:flex;gap:10px;align-items:stretch;width:100%;text-align:left;background:#fff;border:1.5px solid transparent;border-radius:14px;padding:14px 14px 13px 16px;box-shadow:0 2px 8px rgba(0,0,0,.07);cursor:pointer;flex:none;transition:transform .08s;position:relative}
 .kc:active:not(.hold){transform:scale(.96)}
 .kc:has(.rc:active){transform:none}
 .kc.new{animation:rowin .5s var(--ease)}
@@ -93,17 +93,17 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .kc .rc{flex:none;min-width:84px;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:6px;cursor:pointer;margin:-14px -14px -13px 0;padding:14px 14px 13px 14px}
 .kc.hold .rc{cursor:default}
 .c1{display:flex;align-items:center;gap:6px;min-width:0}
-.nm{font-size:var(--fs-title);font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.nm{font-size:var(--fs-title);font-weight:700;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .sub{font-size:var(--fs-sm);color:var(--g600);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .l3{font-size:var(--fs-caption);color:var(--g600);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .l3 .miss{color:var(--g300)}   /* 기다림 = g300(유성 11-26 「흐린글자 2번하되, var(--g300)」 — 이번만, 흰 바탕 대비 1.46 일부러 흐리게) */
 .l3.warn{color:var(--warn-weak-fg);font-weight:600;white-space:normal}
 .l3.bad{color:var(--danger-weak-fg);font-weight:600}   /* 확인할 파일 까닭 = §4.5-2 빨강 허용, 12px 글자라 --danger-weak-fg(5.44, 유성 11-26 「권장대로」) */
 /* 센터 뱃지 = §4.18 받은함 뱃지 크기 + 센터 색 쌍(prototype/디자인원칙_센터뱃지색_프리뷰.html 권장) */
-.cb{display:inline-flex;align-items:center;font-size:11px;font-weight:600;line-height:1.6;border-radius:6px;padding:0 6px;white-space:nowrap;flex:none}
+.cb{display:inline-flex;align-items:center;font-size:12px;font-weight:600;line-height:1.6;border-radius:6px;padding:0 6px;white-space:nowrap;flex:none}
 .cb.미추{background:#d6e3d1;color:#346d1b}.cb.서구{background:#d4e0f6;color:#1155cc}.cb.행복{background:#f7dbbe;color:#80511f}.cb.연수{background:#eaddd3;color:#8b4513}
-.et{display:inline-flex;align-items:center;font-size:11px;font-weight:600;line-height:1.6;border-radius:6px;padding:0 6px;white-space:nowrap;flex:none;background:var(--g100);color:var(--g600)}
-.mtag{display:inline-block;font-size:11px;font-weight:700;line-height:1.5;border-radius:6px;padding:0 6px;background:var(--warn-weak-bg);color:var(--warn-weak-fg);margin-right:5px;vertical-align:baseline}
+.et{display:inline-flex;align-items:center;font-size:12px;font-weight:600;line-height:1.6;border-radius:6px;padding:0 6px;white-space:nowrap;flex:none;background:var(--g100);color:var(--g600)}
+.mtag{display:inline-block;font-size:12px;font-weight:700;line-height:1.5;border-radius:6px;padding:0 6px;background:var(--warn-weak-bg);color:var(--warn-weak-fg);margin-right:5px;vertical-align:baseline}
 .mtag.g{background:var(--g100);color:var(--g600);font-weight:600}
 .stg1{font-size:13px;font-weight:700;color:var(--g700);white-space:nowrap;line-height:1.4}
 /* 고르기 동그라미 + 「발송 중」(§4.22 weak + §5.2 출렁이는 점) */
@@ -124,13 +124,13 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 @keyframes cardcpop{to{transform:scale(1)}}
 @keyframes cardcdraw{to{stroke-dashoffset:0}}
 /* 확인할 파일 = 얇은 테두리 카드 */
-.row{display:block;width:100%;text-align:left;border:1px solid var(--g200);border-radius:16px;padding:12px 14px;background:#fff;cursor:pointer;flex:none;transition:box-shadow .12s;font:inherit;color:inherit}
+.row{display:block;width:100%;text-align:left;border:1px solid var(--g200);border-radius:14px;padding:12px 14px;background:#fff;cursor:pointer;flex:none;transition:box-shadow .12s;font:inherit;color:inherit}
 .row > *{transition:transform .12s}
 .row:active{box-shadow:0 1px 4px rgba(25,31,40,.06),0 6px 18px rgba(25,31,40,.12)}
 .row:active > *{transform:scale(.97)}
 .fname{font-size:var(--fs-sm);font-weight:700;color:var(--g900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 최근 보낸 결과지 = 한 상자 안 줄 목록 */
-.sent{background:var(--g50);border-radius:16px;padding:2px 0;flex:none}
+.sent{background:var(--g50);border-radius:14px;padding:2px 0;flex:none}
 .sr{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:11px 14px;cursor:pointer;font:inherit;color:inherit;position:relative;transition:background .12s}
 .sr + .sr::before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:var(--g200)}
 .sr:active{background:var(--g100)}
@@ -138,16 +138,16 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .sr .nm{font-size:var(--fs-body);font-weight:700}
 .sr .st{flex:none;font-size:12.5px;font-weight:600;color:var(--g600)}
 .sr .st.ok{color:var(--green700)}
-.sr .st.wt{color:var(--g500)}
+.sr .st.wt{color:var(--g600)}
 .sr .st.warn{color:var(--warn-weak-fg)}
 .sr.hl{animation:hl 1.6s var(--ease)}
 @keyframes hl{0%{background:var(--green100)}100%{background:transparent}}
 .foot{font-size:var(--fs-caption);color:var(--g600);text-align:center;margin-top:2px}
-.empty{text-align:center;color:var(--g600);font-size:14px;padding:22px 16px 18px;border:1px dashed var(--g200);border-radius:16px}
+.empty{text-align:center;color:var(--g600);font-size:14px;padding:22px 16px 18px;border:1px dashed var(--g200);border-radius:14px}
 .empty b{display:block;color:var(--g900);font-size:15px;margin-bottom:2px}
 .empty .b2{margin-top:10px}
 /* 뼈대(§5.4) */
-.sk-b{display:block;background:var(--g100);border-radius:8px;background-image:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.7) 50%,rgba(255,255,255,0) 70%);background-size:300% 100%;background-repeat:no-repeat;animation:sksh 1.5s ease-in-out infinite;pointer-events:none}
+.sk-b{display:block;background:var(--g100);border-radius:10px;background-image:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.7) 50%,rgba(255,255,255,0) 70%);background-size:300% 100%;background-repeat:no-repeat;animation:sksh 1.5s ease-in-out infinite;pointer-events:none}
 @keyframes sksh{0%{background-position:150% 0}70%,100%{background-position:-50% 0}}
 @media (prefers-reduced-motion:reduce){.sk-b{animation:none}}
 .kc.skc{cursor:default;pointer-events:none}
@@ -182,10 +182,10 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .kv{margin:0;padding:0}
 .kv div{display:flex;gap:10px;font-size:var(--fs-sm);line-height:1.55;padding:2px 2px}
 .kv dt{width:84px;flex:none;color:var(--g600)}
-.kv.tlv{background:var(--g50);border-radius:12px;padding:6px 8px}
+.kv.tlv{background:var(--g50);border-radius:10px;padding:6px 8px}
 .kv.tlv dt{width:auto;min-width:84px;white-space:nowrap}
 .kv dd{margin:0;color:var(--g900);min-width:0;overflow-wrap:anywhere}
-.kv dd.no{color:var(--g500)}
+.kv dd.no{color:var(--g600)}
 /* 이메일 주소 = 가린 주소 + 복사(온 주소, 11-26 — 행정이 메일 앱에 붙여 넣음). 복사가 안 되면 온 주소를 펼쳐 골라 쓸 수 있게 */
 .kv dd.ml{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .kv dd.ml .mt{min-width:0;overflow-wrap:anywhere;user-select:text}
@@ -216,15 +216,15 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .note.bad{background:var(--danger-weak-bg);color:var(--danger-weak-fg);font-weight:600}
 .note .b2{margin-top:8px}
 .note ol{margin:0;padding-left:18px}.note li+li{margin-top:4px}   /* 주의 둘 이상 = 한 상자 안 1) 2)(유성 12-02) */
-/* ! 뱃지(유성 12-02 — 다른 서비스에만 같은 이름): 테두리 원 + 「!」 그림(글자는 원 안에서 0.6px 떠서 SVG), 높이 = 센터 칩(.cb 11px × 1.6), 색 = --warn. 말풍선 = 마우스, 누르면(focus) */
+/* ! 뱃지(유성 12-02 — 다른 서비스에만 같은 이름): 테두리 원 + 「!」 그림(글자는 원 안에서 0.6px 떠서 SVG), 높이 = 센터 칩(.cb 12px × 1.6), 색 = --warn. 말풍선 = 마우스, 누르면(focus) */
 .bang{position:relative;display:inline-flex;flex:none;color:var(--warn);line-height:0;outline:0;cursor:default}
-.bang svg{display:block;width:17.6px;height:17.6px}
+.bang svg{display:block;width:19.2px;height:19.2px}
 .bang .tip{position:absolute;top:calc(100% + 8px);left:-10px;width:max-content;max-width:min(280px,calc(100vw - 64px));white-space:normal;word-break:keep-all;background:var(--g800);color:#fff;font-size:12px;font-weight:600;line-height:1.4;padding:7px 10px;border-radius:10px;display:none;pointer-events:none;z-index:30}   /* 숨을 땐 display:none — opacity 0이면 자리를 차지해 좁은 폰에서 목록이 옆으로 밀림(12-02 별도 리뷰 #3) */
 .bang .tip::after{content:'';position:absolute;bottom:100%;left:var(--ax,14px);border:5px solid transparent;border-bottom-color:var(--g800)}
 .bang:hover .tip,.bang:focus .tip{display:block}
 .kpk.off{opacity:.35}   /* ! 카드 = 같이 보내기에서 뺌(카드를 열어 한 명씩) */
 .lk{display:flex;align-items:center;gap:6px}
-.lk .u{flex:1;min-width:0;font-size:var(--fs-caption);color:var(--g700);background:var(--g50);border-radius:8px;padding:6px 8px;overflow-wrap:anywhere;user-select:text}
+.lk .u{flex:1;min-width:0;font-size:var(--fs-caption);color:var(--g700);background:var(--g50);border-radius:10px;padding:6px 8px;overflow-wrap:anywhere;user-select:text}
 .more1{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;border:0;background:none;font:inherit;font-size:var(--fs-caption);font-weight:600;color:var(--g600);padding:6px 0;cursor:pointer}
 .more1 svg{width:14px;height:14px}
 .more1.open svg{transform:rotate(180deg)}
@@ -242,9 +242,9 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 /* 확인 창(§4.4 — 끄기는 되돌릴 수 없어 오른쪽 버튼 --danger) */
 .cdim{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s;z-index:35}
 .cdim.on{opacity:1;pointer-events:auto}
-.cmodal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);width:calc(100% - 64px);max-width:320px;background:#fff;border-radius:20px;padding:24px 22px 18px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:36;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.cmodal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);width:calc(100% - 64px);max-width:320px;background:#fff;border-radius:20px;padding:24px 22px 18px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:36;box-shadow:0 12px 40px rgba(0,0,0,.15)}
 .cmodal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
-.cmodal .mt2{font-size:var(--fs-h3);font-weight:800;letter-spacing:-.3px;line-height:1.4}
+.cmodal .mt2{font-size:var(--fs-h3);font-weight:700;letter-spacing:-.3px;line-height:1.4}
 .cmodal .ms2{font-size:var(--fs-sm);color:var(--g700);margin-top:8px}
 .cmodal .mbtns{display:flex;gap:8px;margin-top:16px}
 .cmodal .mbtns .mb{padding:14px 6px}
@@ -258,7 +258,7 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .view{position:absolute;inset:0;z-index:45;background:rgba(17,20,24,.94);display:none;align-items:center;justify-content:center;padding:52px 12px 12px}
 .view.on{display:flex}
 .view .vb{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
-.view iframe{width:100%;height:100%;border:0;border-radius:8px;background:#fff}
+.view iframe{width:100%;height:100%;border:0;border-radius:10px;background:#fff}
 .view .vx{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform .12s}
 .view .vx svg{width:20px;height:20px}
 .view .vx:active{transform:scale(.86)}

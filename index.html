@@ -79,14 +79,14 @@ input,textarea{user-select:text;-webkit-user-select:text} /* 입력칸만 예외
    배경=화면색과 동일(흰/회색 화면별 아래 오버라이드) — 투명이면 스크롤 콘텐츠가 비쳐 보인다. z-index는 드로어(600)·시트(500) 아래. */
 .hd{display:flex;align-items:center;justify-content:space-between;padding:calc(18px + env(safe-area-inset-top)) 24px 6px;min-height:52px;position:sticky;top:0;z-index:120;background:#fff;flex-shrink:0} /* §13-12(6): 가로 24·탑 18. 바텀 6=스크롤 시 콘텐츠와 숨통. flex-shrink:0(20차)=콘텐츠가 넘쳐 스크롤로 바뀌는 순간 flex가 헤더를 62→52로 쥐어짜 줄간격이 점프하던 버그 — 창 높이와 무관하게 자연 높이 고정 */
 #s-me .hd,#s-my .hd,#s-admin .hd{background:var(--g50)} /* 회색 화면(내정보·나의근태·관리자)은 헤더도 회색 */
-.hd .t{font-size:var(--fs-title);font-weight:800;letter-spacing:-.3px}
+.hd .t{font-size:var(--fs-title);font-weight:700;letter-spacing:-.3px}
 #meTitle{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;padding:12px 24px;margin:-12px -24px} /* 롱프레스 보호+히트영역 확대(시각 불변 — 07-23 실기기 불발 대응) */
-.hd .ic{width:38px;height:38px;border-radius:12px;background:none;border:0;display:flex;align-items:center;justify-content:center;color:var(--g900);cursor:pointer;flex:none;transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
+.hd .ic{width:38px;height:38px;border-radius:10px;background:none;border:0;display:flex;align-items:center;justify-content:center;color:var(--g900);cursor:pointer;flex:none;transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
 .hd .ic:active{transform:scale(.82)}
 .hd .ic svg{width:22px;height:22px}
 .hd .sp{width:38px}
 .mnav{display:flex;align-items:center;justify-content:center;gap:10px}
-.mnav .mt{font-size:var(--fs-title);font-weight:800;letter-spacing:-.3px}
+.mnav .mt{font-size:var(--fs-title);font-weight:700;letter-spacing:-.3px}
 .mchev{border:0;background:none;color:var(--g400);cursor:pointer;display:flex;padding:4px;transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
 .mchev:active{transform:scale(.8)}
 .mchev svg{width:16px;height:16px}
@@ -121,7 +121,7 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .rip.go{transition:transform .46s ease-out,opacity .5s;transform:translate(-50%,-50%) scale(var(--rs,16));opacity:0}
 .btn.fill:disabled{background:var(--p-disabled);cursor:default;transform:none}
 .btn.weak{background:var(--green-bg);color:var(--green-dark)}
-.tlink{background:none;border:0;font:inherit;font-size:var(--fs-sm);color:var(--g500);cursor:pointer;transition:transform .12s}
+.tlink{background:none;border:0;font:inherit;font-size:var(--fs-sm);color:var(--g600);cursor:pointer;transition:transform .12s}
 .tlink:active{transform:scale(.93)}
 /* ── 종료 확인 박스(§4.11-4 ex18, 26차-16 유성 "스와이프 두 번 해야 끌 수 있게") ──
    값은 원칙 그대로 복제한다(태블릿 허브 `#exitHint`·06 `Apply.html .exithint`와 한 벌 — 앱 전 표면 공통):
@@ -139,17 +139,17 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 
 /* ── 등록 코드 ── */
 .tokwrap{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:60px}
-.q{font-size:var(--fs-h2);font-weight:800;letter-spacing:-.5px;line-height:1.35;padding:14px 0 20px}
+.q{font-size:var(--fs-h2);font-weight:700;letter-spacing:-.5px;line-height:1.35;padding:14px 0 20px}
 .bigin{width:100%;border:0;background:var(--g100);border-radius:14px;padding:17px;font:inherit;font-size:var(--fs-title);font-weight:600;outline:none}
 .bigin:focus{box-shadow:0 0 0 2px var(--green500) inset}
 
 /* ── 메인 ── */
 .hero{padding:26px 0 22px} /* 07-22(3) 유성: 좌 4px 제거 — 헤더 타이틀과 라인 정렬 */
-.hero .hl{font-size:var(--fs-sm);color:var(--g500);font-weight:600}
-.hero .hv{font-size:var(--fs-display);font-weight:800;letter-spacing:-1px;margin-top:4px}
+.hero .hl{font-size:var(--fs-sm);color:var(--g600);font-weight:600}
+.hero .hv{font-size:var(--fs-display);font-weight:700;letter-spacing:-1px;margin-top:4px}
 .hero .hv small{font-size:var(--fs-h3);font-weight:700;color:var(--g700);margin-left:2px}
 .hero .hv small.bplus{color:var(--green600);margin-left:0}
-.hero .hs{font-size:var(--fs-sm);color:var(--g500);margin-top:6px}
+.hero .hs{font-size:var(--fs-sm);color:var(--g600);margin-top:6px}
 .today{display:flex;align-items:center;gap:10px;background:var(--green50);border-radius:var(--r-md);padding:14px 16px;font-size:var(--fs-body);color:var(--green800);font-weight:600}
 .today .dot{width:8px;height:8px;border-radius:50%;background:var(--green500);flex:none}
 .today.late{background:var(--warn-weak-bg);color:var(--warn-weak-fg)}
@@ -157,7 +157,7 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .today.gray{background:var(--g50);color:var(--g600)}
 .today.gray .dot{background:var(--g300)}
 .punch{display:flex;gap:10px;margin-top:auto;padding-top:18px}
-.punch .btn{padding:22px 0;font-size:18px}
+.punch .btn{padding:22px 0;font-size:17px}
 .punch .done{background:var(--g100);color:var(--g500);font-weight:600;cursor:default}
 .punch .done b{display:block;color:var(--g700);font-size:var(--fs-body);margin-top:3px}
 .ldd{display:inline-flex;gap:3px;margin-left:7px;vertical-align:middle} /* §5.2 출렁점 — 버튼 로딩 */
@@ -169,11 +169,11 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .viewonly{margin-top:auto;background:var(--g50);border-radius:var(--r-md);padding:16px 18px;font-size:var(--fs-sm);color:var(--g600);line-height:1.6;text-align:center}
 .excard{margin-top:16px;border:1.5px dashed var(--g300);border-radius:var(--r-md);padding:14px 16px}
 .excard .xt{font-size:var(--fs-sm);font-weight:700;color:var(--g700);margin-bottom:8px}
-.excard input{width:100%;border:0;background:var(--g100);border-radius:12px;padding:13px 15px;font:inherit;font-size:var(--fs-body)}
+.excard input{width:100%;border:0;background:var(--g100);border-radius:10px;padding:13px 15px;font:inherit;font-size:var(--fs-body)}
 .excard .btn{margin-top:10px;padding:13px;font-size:var(--fs-body)}
 
 /* 퇴근 확인 시트(논모달 — dim 없음) */
-.csheet{position:fixed;left:50%;transform:translateX(-50%) translateY(120%);width:min(calc(100% - 16px),calc(var(--maxw) - 16px));bottom:calc(8px + env(safe-area-inset-bottom));height:auto;background:#fff;border-radius:24px;padding:12px 14px 12px; /* height:auto=.vsheet와 같은 이유(bottom만 있는 fixed가 flex 안에서 납작해짐) */box-shadow:0 -6px 30px rgba(25,31,40,.16);transition:transform .28s cubic-bezier(.2,1,.3,1);z-index:500} /* §13-12(7): 패딩=concentric 공식보다 눈 우선(유성) */
+.csheet{position:fixed;left:50%;transform:translateX(-50%) translateY(120%);width:min(calc(100% - 16px),calc(var(--maxw) - 16px));bottom:calc(8px + env(safe-area-inset-bottom));height:auto;background:#fff;border-radius:24px;padding:12px 14px 12px; /* height:auto=.vsheet와 같은 이유(bottom만 있는 fixed가 flex 안에서 납작해짐) */box-shadow:0 -6px 30px rgba(25,31,40,.15);transition:transform .28s cubic-bezier(.2,1,.3,1);z-index:500} /* §13-12(7): 패딩=concentric 공식보다 눈 우선(유성) */
 .csheet.on{transform:translateX(-50%) translateY(0)}
 .csheet.grab{transition:none}
 .csheet:active{}
@@ -185,10 +185,10 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .csheet.on>*:nth-child(5){animation-delay:.46s}
 @keyframes sheetIn{0%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:translateY(0)}}
 .csheet .handle{width:40px;height:4px;border-radius:99px;background:var(--g200);margin:4px auto 16px}
-.csheet .ct{font-size:var(--fs-h3);font-weight:800;letter-spacing:-.3px;margin-bottom:4px}
-.csheet .cs{font-size:var(--fs-sm);color:var(--g500);margin-bottom:13px} /* §13-12(8) */
+.csheet .ct{font-size:var(--fs-h3);font-weight:700;letter-spacing:-.3px;margin-bottom:4px}
+.csheet .cs{font-size:var(--fs-sm);color:var(--g600);margin-bottom:13px} /* §13-12(8) */
 .csheet .cw{font-size:var(--fs-sm);color:var(--red);font-weight:700;margin-bottom:12px} /* §13-12(9): 모자란 분=빨강 700 */
-.csheet .cw .cwsub{display:block;color:var(--g500);font-weight:400;margin-top:3px} /* 1줄=사실(모자란 분), 2줄=채우는 법·안 채웠을 때 — 보조줄은 회색 유지 */
+.csheet .cw .cwsub{display:block;color:var(--g600);font-weight:400;margin-top:3px} /* 1줄=사실(모자란 분), 2줄=채우는 법·안 채웠을 때 — 보조줄은 회색 유지 */
 .csheet .btn{margin-top:8px}
 
 /* 완료 오버레이 */
@@ -199,12 +199,12 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .dcirc polyline{stroke-dasharray:1;stroke-dashoffset:1;animation:drawchk .4s ease-out .25s forwards} /* §4.6 체크 왼→오 드로우 */
 @keyframes drawchk{to{stroke-dashoffset:0}}
 @keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
-.doneov .dt{font-size:var(--fs-h2);font-weight:800;letter-spacing:-.5px}
-.doneov .ds{font-size:var(--fs-title);color:var(--g500);margin-top:-8px}
+.doneov .dt{font-size:var(--fs-h2);font-weight:700;letter-spacing:-.5px}
+.doneov .ds{font-size:var(--fs-title);color:var(--g600);margin-top:-8px}
 
 /* ── 캘린더 ── */
 .wdrow{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;border-bottom:1px solid var(--g200);padding-bottom:8px;margin:2px 0 6px} /* 07-22 유성: 연도월↔요일행 +2px */
-.wdrow .wd{font-size:var(--fs-caption);color:var(--g500);font-weight:600}
+.wdrow .wd{font-size:var(--fs-caption);color:var(--g600);font-weight:600}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
 .day{border-radius:10px;padding:8px 0 6px;height:54px;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:transform .16s cubic-bezier(.3,1.6,.5,1);border:1.5px solid transparent} /* 보더 자리 상시 확보 — 선택 시 레이아웃 안 흔들리게 */
 .day:active{transform:scale(.88)}
@@ -217,7 +217,7 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .day.cur{background:var(--green100)} /* v6: 메인 .today 필 CSS와 충돌(8px 밀림 실측) → .cur로 분리 */
 .day.sel{background:#fff;box-shadow:0 1px 3px rgba(25,31,40,.08),0 8px 20px rgba(25,31,40,.10)} /* 11차 유성 픽=시안 3 이중 그림자(가까운+먼, §3.4 램프 내) — 보더 선택 폐지 */
 .day.cur.sel{background:var(--green100)} /* 오늘+선택=연두 유지 위에 같은 그림자 */
-.day .bdg{display:inline-block;font-size:9px;font-weight:700;border-radius:99px;padding:1.5px 6px;margin-top:2px;background:var(--g100);color:var(--g500)}
+.day .bdg{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:1.5px 6px;margin-top:2px;background:var(--g100);color:var(--g600)}
 .dots{position:absolute;top:33px;left:0;right:0;display:flex;justify-content:center;gap:3px;height:8px} /* §10.11 상단 고정 절대 배치 */
 .dots .d{width:7px;height:7px;border-radius:50%}
 .d.ok{background:var(--green500)}
@@ -226,27 +226,27 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .d.mx{background:var(--g300)}
 .selcard{margin-top:12px;background:#fff;border-radius:var(--r-md);box-shadow:0 2px 10px rgba(0,0,0,.08);padding:14px 18px;border:1.5px solid transparent} /* 투명 보더=빈 슬롯(dashed)과 총높이 일치 */
 .selcard.slot-empty{box-shadow:none;border:1.5px dashed var(--g200);background:none} /* 빈 슬롯=실카드와 같은 마크업·같은 높이, 신호만 점선(07-23 유성 "크기 정확히 같아야") */
-.selcard .sct{font-size:var(--fs-sm);font-weight:800;margin-bottom:14px} /* 16차 유성: 8→14 */
+.selcard .sct{font-size:var(--fs-sm);font-weight:700;margin-bottom:14px} /* 16차 유성: 8→14 */
 /* 17차 유성(토스 레퍼런스): 행=[아이콘][값 왼쪽·큰 글씨][라벨 오른쪽·회색] — 날짜(좌상)에서 눈이 왼쪽 라인만 타고 내려가게(구 우하향 동선 해소) */
 .selcard .crow{display:flex;align-items:center;gap:12px;min-width:0}
 .selcard .crow+.crow{margin-top:14px} /* 16차 gap 14 */
 .selcard .cic{width:30px;height:30px;border-radius:10px;background:var(--g100);display:flex;align-items:center;justify-content:center;flex:none;color:var(--g600)}
 .selcard .cic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .selcard .cv{font-size:var(--fs-body);font-weight:700;min-width:0}
-.selcard .cl{margin-left:auto;font-size:var(--fs-sm);color:var(--g500);font-weight:600;flex:none;padding-left:10px}
+.selcard .cl{margin-left:auto;font-size:var(--fs-sm);color:var(--g600);font-weight:600;flex:none;padding-left:10px}
 /* 21차 B안(유성 픽): 회사 밖에서 남긴 퇴근 = 시각 옆 뱃지. §4.15 weak(테두리 없는 연채움·알약·caption 볼드)+§4.14 weak-dark 색.
    ⚠️취소 칩(§4.17 .cchip)과 다른 스타일인 게 맞다 — 저건 누르는 버튼(흰+보더+그림자), 이건 상태 라벨(뱃지). */
 .selcard .rchip{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:4px 10px;border-radius:999px;background:var(--g100);color:var(--dark);font-size:var(--fs-caption);font-weight:700;vertical-align:middle}
 .selcard .rchip svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.legend{display:flex;gap:9px;justify-content:flex-end;margin:6px 2px 0;font-size:var(--fs-caption);color:var(--g500)} /* 16차 픽 O3: 미니 범례 — 그리드 바로 아래 우측 정렬(선·중앙 배치 폐지) */
+.legend{display:flex;gap:9px;justify-content:flex-end;margin:6px 2px 0;font-size:var(--fs-caption);color:var(--g600)} /* 16차 픽 O3: 미니 범례 — 그리드 바로 아래 우측 정렬(선·중앙 배치 폐지) */
 .legend i{font-style:normal;display:flex;align-items:center;gap:4px}
 .legend .dt3{width:7px;height:7px;border-radius:50%;display:inline-block}
 .prog{margin:2px 2px 14px}
 .prog{border-top:1px solid var(--g100);padding-top:12px;margin-top:14px} /* 16차 O3: 캘린더+카드 묶음과 근무 요약 사이 선(구 범례 border-top 이사) */
 .prog .pl{display:flex;justify-content:space-between;align-items:baseline;font-size:var(--fs-sm);margin-bottom:8px}
 .prog .pl .k{color:var(--g600);font-weight:600}
-.prog .pl .v{font-weight:800}
-.prog .pl .v small{color:var(--g500);font-weight:600}
+.prog .pl .v{font-weight:700}
+.prog .pl .v small{color:var(--g600);font-weight:600}
 .prog .track{height:8px;border-radius:99px;background:var(--g100);overflow:hidden}
 .prog .fill{height:100%;border-radius:99px;background:var(--green600);transition:width .4s}
 /* prog3(일차별 16칸 세그)=07-23 유성 지시로 폐지 — P1 시간 바만 유지 */
@@ -258,7 +258,7 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .dim.on{opacity:1;pointer-events:auto}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:250px;background:#fff;border-radius:20px 0 0 20px;padding:calc(24px + env(safe-area-inset-top)) 0 24px;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .25s cubic-bezier(.2,1,.3,1);z-index:601}
 .drawer.on{transform:translateX(0)}
-.drawer .dt2{font-size:var(--fs-caption);color:var(--g500);font-weight:700;padding:0 22px 10px}
+.drawer .dt2{font-size:var(--fs-caption);color:var(--g600);font-weight:700;padding:0 22px 10px}
 .mi{display:block;position:relative;padding:15px 12px;margin:0 10px;width:calc(100% - 20px);border-radius:14px;font-size:var(--fs-body);font-weight:600;color:var(--g900);cursor:pointer;background:none;border:0;font-family:inherit;text-align:left;-webkit-touch-callout:none;touch-action:manipulation} /* touch-callout:none = 내 정보 항목 5초 롱프레스(관리자) 시 iOS 콜아웃 차단(T1-1). 19차: 좌우 여백 10+패딩 12=텍스트 x 유지(22) */
 .mi::before{content:"";position:absolute;inset:0;border-radius:14px;background:var(--g100);opacity:0;transform:scale(.96);transition:opacity .12s ease,transform .12s ease} /* 19차 유성(토스 레퍼런스): 선택칸=전폭 칠 대신 인셋 라운드 — 아주 살짝 빠르게 부드럽게 등장 */
 .mi:active::before{opacity:1;transform:scale(1)}
@@ -268,7 +268,7 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .drawer .div{height:1px;background:var(--g100);margin:8px 22px}
 /* 문의 채팅 숫자(10-10 유성 「알약 숫자가 nav 문의 채팅 우상단에도 작게」) — 글자 오른쪽 위. 알약과 같은 숫자 */
 .mi .lab{position:relative}
-.mi .nb{position:absolute;left:100%;top:-7px;margin-left:3px;min-width:16px;height:16px;border-radius:8px;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;display:none;align-items:center;justify-content:center;padding:0 4px;font-variant-numeric:tabular-nums;line-height:1}
+.mi .nb{position:absolute;left:100%;top:-7px;margin-left:3px;min-width:16px;height:16px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;font-weight:700;display:none;align-items:center;justify-content:center;padding:0 4px;font-variant-numeric:tabular-nums;line-height:1}
 .mi .nb.show{display:inline-flex}
 /* 메뉴 아이콘 빨간 점(계획 §4 제안 1) — 메뉴는 거의 늘 닫혀 있어서 숫자만으론 앱 화면에서 안 보인다. 점은 숫자가 있을 때만 */
 #menuBtnMain,#menuBtn,.hd .goMenu{position:relative}
@@ -281,22 +281,19 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 #inqFrame{display:block;flex:1;width:100%;min-height:0;border:0;background:#fff}
 #s-inq.on{height:100vh;height:100dvh}
 .inqreg{display:flex;flex-direction:column;flex:1;min-height:0}   /* 폰 등록 화면(10-18) — 문의 채팅 화면 안 */
-.inqreg .ir-t{font-size:var(--fs-title);font-weight:800;letter-spacing:-.3px;margin-top:24px;word-break:keep-all}
+.inqreg .ir-t{font-size:var(--fs-title);font-weight:700;letter-spacing:-.3px;margin-top:24px;word-break:keep-all}
 .inqreg .ir-s{font-size:var(--fs-body);color:var(--g600);line-height:1.6;margin-top:10px;word-break:keep-all}
 .inqreg .btn{margin-top:auto}
 /* 닫힌 시트 5개(퇴근 확인, PC 확인, 미기록일, 반려, 날짜)는 화면 바로 아래 1.6~28px에 숨어 있어 위로 30px 번지는 그림자가 맨 아래에 띠로 비친다(10-10 실측).
-   문의 채팅에선 그 띠가 답장 입력 줄에 얹혀 보여서 이 화면에서만 끈다(유성 10-10 「그 문의 채팅방으로 들어왔을때만 안 그렇게」). 열린 시트(.on)는 그대로 */
-#app:has(#s-inq.on) .vsheet:not(.on),#app:has(#s-inq.on) .csheet:not(.on){box-shadow:none}
+   문의 채팅에선 그 띠가 답장 입력 줄에 얹혀 보여서 이 화면에서만 껐다(유성 10-10 「그 문의 채팅방으로 들어왔을때만 안 그렇게」, 뒤에 예약, 결과 발송도). 12-03부터 모든 화면 = <style> 맨 끝 F 줄 한 줄(화면별 세 줄은 뺌). 열린 시트(.on)는 그대로 */
 /* ── 예약 화면(11-07 38차 — 07 종료 안내 「네, 여쭤봐 주세요」 다음 흐름) = 문의 채팅과 같은 틀: 예약 페이지(booking/)를 이 화면 안 창으로(파일은 따로 = 3-G).
      머리(← 제목 − ≡)도 예약 페이지가 그린다. 메뉴 숫자 = 진행 중 카드 수, 초록(급한 대화가 아니라 조용히 — 36차 정한 것 10) ── */
 #bkFrame{display:block;flex:1;width:100%;min-height:0;border:0;background:#fff}
 #s-bk.on{height:100vh;height:100dvh}
-#app:has(#s-bk.on) .vsheet:not(.on),#app:has(#s-bk.on) .csheet:not(.on){box-shadow:none}
 .mi .nb.calm{background:var(--green700)}
 /* ── 검사 결과 발송(11-24 — 07 검사 결과지 메일 + 알림톡) = 예약과 같은 틀: result/ 페이지를 이 화면 안 창으로. 머리(← 제목 − ≡)도 그 페이지가 그린다. 메뉴 숫자 없음 ── */
 #rsFrame{display:block;flex:1;width:100%;min-height:0;border:0;background:#fff}
 #s-rs.on{height:100vh;height:100dvh}
-#app:has(#s-rs.on) .vsheet:not(.on),#app:has(#s-rs.on) .csheet:not(.on){box-shadow:none}
 
 /* ── 신청 ── */
 .seg3{display:flex;gap:8px;margin-bottom:18px}
@@ -304,34 +301,34 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .seg3 button.on{background:var(--green500);color:var(--ink-on-dark)}
 /* 값 선택 옵션카드(§4.9 면 문법 — 틴트+초록 볼드) = 세그(연차/병가 뷰 전환)와 다른 문법. 07-22(3) 유성: "같은 UI라 불편" 해소 */
 .optrow{display:flex;gap:8px}
-.optrow .opt{flex:1;border:0;border-radius:12px;padding:13px 0;font:inherit;font-size:var(--fs-body);font-weight:600;background:var(--g100);color:var(--g500);cursor:pointer;transition:background .15s,color .15s}
+.optrow .opt{flex:1;border:0;border-radius:10px;padding:13px 0;font:inherit;font-size:var(--fs-body);font-weight:600;background:var(--g100);color:var(--g600);cursor:pointer;transition:background .15s,color .15s}
 .optrow .opt.on{background:var(--green100);color:var(--green-dark);font-weight:700}
 .fld{margin-bottom:12px}
-.fld label{display:block;font-size:var(--fs-caption);color:var(--g500);font-weight:600;margin-bottom:6px}
+.fld label{display:block;font-size:var(--fs-caption);color:var(--g600);font-weight:600;margin-bottom:6px}
 .fbox{background:var(--g100);border-radius:14px;padding:16px 17px;font-size:var(--fs-title);font-weight:600;display:flex;justify-content:space-between;align-items:center;color:var(--g900);cursor:pointer;position:relative}
 .fbox .ph{color:var(--g400);font-weight:500} /* 07-23 유성: '날짜를 골라 주세요'=예시 텍스트 — 검정 금지 */
 .fbox svg{width:18px;height:18px;color:var(--g400)}
 .fbox input[type=date]{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
 .result{margin-top:34px;padding:0 2px;text-align:right}
-.result .rl{font-size:var(--fs-caption);color:var(--g500);font-weight:600}
+.result .rl{font-size:var(--fs-caption);color:var(--g600);font-weight:600}
 .result .rv{margin-top:6px;display:flex;align-items:baseline;gap:9px;justify-content:flex-end;flex-wrap:wrap}
 .result .old{font-size:var(--fs-body);color:var(--g400);font-weight:600}
-.result .old .pvsub{display:block;margin-top:4px;font-size:var(--fs-sm);font-weight:500;color:var(--g500)} /* 막힌 이유 아래 = 다음 행동 한 줄 */
+.result .old .pvsub{display:block;margin-top:4px;font-size:var(--fs-sm);font-weight:500;color:var(--g600)} /* 막힌 이유 아래 = 다음 행동 한 줄 */
 .result .arr{color:var(--g300)}
-.result .new{font-size:26px;font-weight:800;color:var(--green-dark);letter-spacing:-.5px}
+.result .new{font-size:26px;font-weight:700;color:var(--green-dark);letter-spacing:-.5px}
 .result .new small{font-size:var(--fs-body);font-weight:700}
-.pnote{font-size:var(--fs-caption);color:var(--g500);line-height:1.6;margin:12px 2px 0}
+.pnote{font-size:var(--fs-caption);color:var(--g600);line-height:1.6;margin:12px 2px 0}
 .result .rsub{font-size:var(--fs-caption);color:var(--warn-weak-fg);font-weight:600;text-align:right;margin-top:6px} /* 무급 경고 — 미리보기 박스 안(버튼 위 문단 폐지, 07-22(3) 유성) */
 .apply-cta{margin-top:auto;padding-top:16px}
-.apply-cta .sub{text-align:center;font-size:var(--fs-caption);color:var(--g500);margin-top:10px}
+.apply-cta .sub{text-align:center;font-size:var(--fs-caption);color:var(--g600);margin-top:10px}
 
 /* ── 나의 근태 ── */
 .mybody{background:var(--g50)}
 .stat3{display:flex;background:#fff;border-radius:var(--r-md);padding:16px 0;margin-bottom:16px;box-shadow:0 2px 10px rgba(0,0,0,.07)}
 .stat3 .st1{flex:1;text-align:center}
 .stat3 .st1+.st1{border-left:1px solid var(--g200)}
-.stat3 .sl{font-size:var(--fs-caption);color:var(--g500);font-weight:600}
-.stat3 .sv{font-size:var(--fs-h3);font-weight:800;margin-top:3px}
+.stat3 .sl{font-size:var(--fs-caption);color:var(--g600);font-weight:600}
+.stat3 .sv{font-size:var(--fs-h3);font-weight:700;margin-top:3px}
 .stat3 .sv.warn{color:var(--warn-weak-fg)}
 .stat3 .sv.gr{color:var(--green-dark)}
 .dcard{background:#fff;border-radius:var(--r-md);box-shadow:0 2px 10px rgba(0,0,0,.07);padding:16px 18px;margin-bottom:12px}
@@ -343,10 +340,10 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .bdg2.fix{background:var(--g100);color:var(--g600)}
 .dcard .dh .wdot{width:7px;height:7px;border-radius:50%;background:var(--warn);display:inline-block}
 .dcard .io{display:flex;gap:28px;font-size:var(--fs-body)}
-.dcard .io .k{font-size:var(--fs-caption);color:var(--g500);font-weight:600;display:block;margin-bottom:2px}
+.dcard .io .k{font-size:var(--fs-caption);color:var(--g600);font-weight:600;display:block;margin-bottom:2px}
 .dcard .io .t2{font-weight:700}
 .dcard .io .t2.late{color:var(--warn-weak-fg)}
-.dcard .io .t2.fix{color:var(--g500)}
+.dcard .io .t2.fix{color:var(--g600)}
 .dcard .io .t2.dim2{color:var(--g400)}
 
 /* ── 내 정보(07-22(3) 유성: 회색 배경+흰 박스, 나의 근태 .mybody와 같은 문법) ── */
@@ -357,28 +354,28 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .btn-out-sm:active{transform:scale(.95)}
 
 /* ── 스켈레톤(§5.4 — 첫 로딩 '—' 대체) ── */
-.sk-b{display:inline-block;background:var(--g100);border-radius:8px;background-image:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.7) 50%,rgba(255,255,255,0) 70%);background-size:300% 100%;background-repeat:no-repeat;animation:sksh 1.5s ease-in-out infinite;pointer-events:none}
+.sk-b{display:inline-block;background:var(--g100);border-radius:10px;background-image:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.7) 50%,rgba(255,255,255,0) 70%);background-size:300% 100%;background-repeat:no-repeat;animation:sksh 1.5s ease-in-out infinite;pointer-events:none}
 @keyframes sksh{0%{background-position:150% 0}70%,100%{background-position:-50% 0}}   /* 훑기(§5.4, 2026-10-01 깜빡임 skp 대체) — 배경색 위 흰 띠가 왼→오 */
 
 /* ── 신청 날짜 선택 시트(07-22(3) 유성: 네이티브 date input 폐지 — 앱 캘린더 문법 재사용) ── */
 .dsheet .dsnav{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:12px}
-.dsheet .dsnav .mt2{font-size:var(--fs-title);font-weight:800;letter-spacing:-.3px;min-width:110px;text-align:center}
+.dsheet .dsnav .mt2{font-size:var(--fs-title);font-weight:700;letter-spacing:-.3px;min-width:110px;text-align:center}
 .dsheet .grid .day{height:44px;padding:11px 0}
 .dsheet .day.off .n{color:var(--g300)}
 .dsheet .day.pick{background:#fff;box-shadow:0 1px 3px rgba(25,31,40,.08),0 8px 20px rgba(25,31,40,.10)} /* 13차 유성: 오늘(연두)과 색이 겹침 → 메인 캘린더 .day.sel 이중 그림자 문법 그대로 */
 .dsheet .day.cur.pick{background:var(--green100)} /* 오늘+선택=연두 유지 위에 같은 그림자(메인 .day.cur.sel과 동일) */
-.dsheet .day.pick .n{font-weight:800}
+.dsheet .day.pick .n{font-weight:700}
 
 /* ── PIN 키패드 (11차 2026-07-25: 태블릿 상담일지 #s-gate 구조 통이식 — 유성 "태블릿에서 쓰던 것과 다르다") ──
    구조: 제목·점=가운데 유동 공간(.g-head flex:1) / 키패드=아래 고정 / '몰라요'=키패드 밑.
    인터랙션: 입력 시작=제목 접힘(점이 올라옴)·오답=제목이 빨강 에러문구로 스왑+shake+키 재배치. */
 .pinov{position:fixed;inset:0;background:#fff;display:none;flex-direction:column;align-items:center;z-index:850;padding:max(20px,3vh) 16px calc(max(14px,2vh) + env(safe-area-inset-bottom));overflow:hidden}
 .pinov.on{display:flex}
-.pinov .pback{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;width:38px;height:38px;border:0;background:none;color:var(--g900);display:none;align-items:center;justify-content:center;cursor:pointer;z-index:2;border-radius:12px;transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
+.pinov .pback{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;width:38px;height:38px;border:0;background:none;color:var(--g900);display:none;align-items:center;justify-content:center;cursor:pointer;z-index:2;border-radius:10px;transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
 .pinov .pback:active{transform:scale(.82)}
 .pinov .pback svg{width:22px;height:22px}
 /* 창 없애기(−) — 좌상단 ←와 대칭 자리·같은 치수. 헤더 `.hd .ic`와 같은 모양이라 어느 화면에서든 같은 버튼으로 읽힌다. */
-.pinov .pmin{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:38px;height:38px;border:0;background:none;color:var(--g900);display:none;align-items:center;justify-content:center;cursor:pointer;z-index:2;border-radius:12px;transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
+.pinov .pmin{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:38px;height:38px;border:0;background:none;color:var(--g900);display:none;align-items:center;justify-content:center;cursor:pointer;z-index:2;border-radius:10px;transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
 .pinov .pmin:active{transform:scale(.82)}
 .pinov .pmin svg{width:22px;height:22px}
 .g-head{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:100%}
@@ -394,8 +391,8 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .g-forgot:active{transform:scale(.93)}
 /* 07-23 유성: 태블릿(상담일지 g-pad) 문법 그대로 이식 — 이중 링 점·투명 키+초록 그라데이션 리플(누른 키+랜덤 1개=숄더서핑 차단)·지움=← 입력 있을 때만 */
 .pindots{display:flex;gap:18px;margin:28px 0 8px}
-.pindots i{width:9px;height:9px;border-radius:50%;background:var(--g300);box-shadow:0 0 0 3px rgba(176,184,193,.16);transition:background .22s,box-shadow .3s cubic-bezier(.2,.7,.3,1)}
-.pindots i.f{background:var(--green600);box-shadow:0 0 0 3px rgba(58,138,95,.18)}
+.pindots i{width:9px;height:9px;border-radius:50%;background:var(--g300);box-shadow:0 0 0 3px rgba(176,184,193,.15);transition:background .22s,box-shadow .3s cubic-bezier(.2,.7,.3,1)}
+.pindots i.f{background:var(--green600);box-shadow:0 0 0 3px rgba(58,138,95,.15)}
 .pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(7px,1.3vh,12px) 14px;width:100%;max-width:min(336px,90vw)}
 .pinpad button{position:relative;height:clamp(50px,7.4vh,64px);border-radius:var(--r-md);background:transparent;border:0;font:inherit;font-size:27px;font-weight:500;color:var(--g900);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .18s cubic-bezier(.2,.7,.3,1)}
 .pinpad button:active{transform:scale(.9)}
@@ -421,28 +418,28 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .admscroll::-webkit-scrollbar-thumb:hover{background:var(--g500)}
 /* 07-23 유성: 관리자=회색 배경+흰 카드(§4.7 — 카드 안 행=헤어라인(table.at 기존), 섹션 사이=여백·선 없음) */
 .asec{background:#fff;border-radius:var(--r-md);box-shadow:0 2px 10px rgba(0,0,0,.07);padding:16px 18px;margin-bottom:16px}
-.asec h4{font-size:var(--fs-body);font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.asec h4{font-size:var(--fs-body);font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .asec h4 .cavt{font-size:var(--fs-caption);color:var(--g400);font-weight:500;margin-left:auto}
 table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
-.at th{text-align:left;color:var(--g500);font-weight:600;font-size:var(--fs-caption);padding:8px 8px;border-bottom:1px solid var(--g200);white-space:nowrap}
+.at th{text-align:left;color:var(--g600);font-weight:600;font-size:var(--fs-caption);padding:8px 8px;border-bottom:1px solid var(--g200);white-space:nowrap}
 .at td{padding:11px 8px;border-bottom:1px solid var(--g100);font-weight:600}
-.at td .sub2{display:block;font-size:var(--fs-caption);color:var(--g500);font-weight:500}
+.at td .sub2{display:block;font-size:var(--fs-caption);color:var(--g600);font-weight:500}
 .at .num{text-align:right;white-space:nowrap}
 .abadge{display:inline-block;font-size:var(--fs-caption);font-weight:700;border-radius:99px;padding:3px 10px;white-space:nowrap}
 .abadge.ok{background:var(--green-bg);color:var(--green-dark)}
-.abadge.no{background:var(--g100);color:var(--g500)}
+.abadge.no{background:var(--g100);color:var(--g600)}
 .abadge.warn{background:var(--warn-weak-bg);color:var(--warn-weak-fg)}
 .abtn{border:0;background:var(--green-bg);color:var(--green-dark);font:inherit;font-size:var(--fs-caption);font-weight:700;border-radius:99px;padding:7px 13px;cursor:pointer;white-space:nowrap}
 .abtn:active{transform:scale(.95)}
 .abtn.gray{background:var(--g100);color:var(--g600)}
 .schedrow{display:flex;gap:8px;align-items:center;background:var(--g50);border-radius:var(--r-md);padding:11px 14px;font-size:var(--fs-sm);font-weight:600;margin-bottom:6px;flex-wrap:wrap}
-.schedrow .wdname{width:26px;font-weight:800}
-.schedrow input[type=time]{border:0;background:#fff;border-radius:9px;padding:7px 9px;font:inherit;font-size:var(--fs-sm);font-weight:600}
+.schedrow .wdname{width:26px;font-weight:700}
+.schedrow input[type=time]{border:0;background:#fff;border-radius:10px;padding:7px 9px;font:inherit;font-size:var(--fs-sm);font-weight:600}
 .schedrow input[type=checkbox]{width:17px;height:17px;accent-color:var(--green600)}
-.ain{border:0;background:var(--g100);border-radius:11px;padding:11px 13px;font:inherit;font-size:var(--fs-sm);font-weight:600;outline:none}
+.ain{border:0;background:var(--g100);border-radius:10px;padding:11px 13px;font:inherit;font-size:var(--fs-sm);font-weight:600;outline:none}
 .ain:focus{box-shadow:0 0 0 2px var(--green500) inset}
 .arow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
-.anote{font-size:var(--fs-caption);color:var(--g500);line-height:1.6;margin-top:8px}
+.anote{font-size:var(--fs-caption);color:var(--g600);line-height:1.6;margin-top:8px}
 
 /* ── v6 일정 카드 (§10.10 — 1줄=오늘 필과 같은 높이, X는 absolute) ── */
 .pendcard{margin-top:12px;background:var(--g50);border-radius:var(--r-md);padding:14px 42px 14px 16px;display:flex;align-items:center;gap:10px;position:relative}
@@ -452,8 +449,8 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 .pendcard.fresh .ps{color:var(--green700);font-weight:600}
 .pendcard .pt2{flex:1;min-width:0}
 .pendcard b{display:block;color:var(--g800);font-size:var(--fs-body);font-weight:700;line-height:normal}
-.pendcard .ps{font-size:var(--fs-sm);color:var(--g500);margin-top:3px}
-.pendcard .px{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;background:none;color:var(--g400);cursor:pointer;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.pendcard .ps{font-size:var(--fs-sm);color:var(--g600);margin-top:3px}
+.pendcard .px{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;background:none;color:var(--g400);cursor:pointer;border-radius:10px;display:flex;align-items:center;justify-content:center}
 .pendcard .px svg{width:17px;height:17px}
 /* 15차 유성 픽 C: X 아이콘 → '취소' 칩(novice가 X를 취소로 못 읽음 — 4안 프리뷰 비교 후 확정). 18차 픽 V4: 흰+보더+헤어라인 그림자(§4.15 원칙 등재) */
 .pendcard .cchip{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:#fff;border:1px solid var(--g200);box-shadow:0 1px 3px rgba(25,31,40,.08);color:var(--g600);font:inherit;font-size:var(--fs-caption);font-weight:700;border-radius:99px;padding:7px 12px;cursor:pointer}
@@ -466,10 +463,10 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 /* ── OTP 문자 인증 화면 (§4.2-10 — 12차 2026-07-26: PIN 키패드 재사용 폐지, 상담일지 s-signup2 통이식) ── */
 .otpov{position:fixed;inset:0;background:#fff;display:none;flex-direction:column;z-index:855;padding:calc(64px + env(safe-area-inset-top)) 24px calc(14px + env(safe-area-inset-bottom))}
 .otpov.on{display:flex}
-.otpov .pback{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;width:38px;height:38px;border:0;background:none;color:var(--g900);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;border-radius:12px}
+.otpov .pback{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;width:38px;height:38px;border:0;background:none;color:var(--g900);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;border-radius:10px}
 .otpov .pback svg{width:24px;height:24px}
 .otpov h1{font-size:24px;font-weight:700;letter-spacing:-.6px;line-height:1.35;text-align:left} /* 태블릿 s-signup1·2 원본=좌측 정렬(14차 대조 정정 — 가운데는 게이트(g-titles)만) */
-.otpov .osub{text-align:center;font-size:var(--fs-sm);font-weight:600;color:var(--g500);margin-top:8px;min-height:20px} /* 타이머=중앙(§4.2-10)·자리 고정(0:00 돼도 유지 — 셀 위치 안 튐) */
+.otpov .osub{text-align:center;font-size:var(--fs-sm);font-weight:600;color:var(--g600);margin-top:8px;min-height:20px} /* 타이머=중앙(§4.2-10)·자리 고정(0:00 돼도 유지 — 셀 위치 안 튐) */
 .otpov .obody{flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding-top:26px}
 .otp-box{position:relative;display:flex;gap:7px;justify-content:center;width:fit-content;margin:8px auto 4px;transition:transform .45s cubic-bezier(.4,0,.2,1)}
 .otp-cell{width:clamp(40px,12.8vw,50px);height:60px;border-radius:var(--r-md);background:var(--g100);display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:700;color:var(--green);transition:background .25s ease, box-shadow .25s ease}
@@ -502,9 +499,9 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 .otpov.suc-textout h1,.otpov.suc-textout .osub,.otpov.suc-textout .pback,.otpov.suc-textout .ofoot,.otpov.suc-textout .onote{opacity:0;transition:opacity .35s ease;pointer-events:none}
 .otpov.suc-slide{transform:translateX(-100%);transition:transform .42s cubic-bezier(.4,0,.2,1)}
 #otpIn{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:none;background:none;font-size:16px;cursor:pointer;color:transparent;caret-color:transparent}
-.otpov .onote{display:flex;align-items:center;justify-content:center;gap:6px;font-size:var(--fs-sm);font-weight:600;color:var(--g500);margin-top:12px;min-height:20px;text-align:center}
+.otpov .onote{display:flex;align-items:center;justify-content:center;gap:6px;font-size:var(--fs-sm);font-weight:600;color:var(--g600);margin-top:12px;min-height:20px;text-align:center}
 .otpov .onote.err{color:var(--red)}
-.otpov .onote .eic{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:800;flex:none}
+.otpov .onote .eic{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:700;flex:none}
 .otpov .onote .lk{border:0;background:none;font:inherit;color:var(--green-dark);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .otpov .ofoot{margin-top:auto;display:flex;flex-direction:column;gap:10px;align-items:center}
 .otpov .ofoot .lk-resend{border:0;background:none;font:inherit;font-size:var(--fs-sm);font-weight:700;color:var(--green-dark);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}
@@ -516,11 +513,11 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 
 /* ── 본인 확인 화면 (14차 — 몰라요=태블릿 s-signup1 통이식: 밑줄형 tfield·OS 키보드. 게이트 키패드 전화 모드 폐기) ── */
 .tfield{margin:26px 0 0}
-.tfield label{display:block;font-size:var(--fs-sm);font-weight:600;color:var(--g500);margin:0 0 6px;transition:color .15s}
+.tfield label{display:block;font-size:var(--fs-sm);font-weight:600;color:var(--g600);margin:0 0 6px;transition:color .15s}
 .tfield.focus label{color:var(--green)}
 .tin-wrap{position:relative;border-bottom:2px solid var(--g200);transition:border-color .15s}
 .tfield.focus .tin-wrap{border-color:var(--green)}
-.tin-wrap input{width:100%;border:none;background:none;outline:none;font-family:inherit;font-size:22px;font-weight:600;color:var(--g900);padding:2px 40px 5px 0;caret-color:var(--green)}
+.tin-wrap input{width:100%;border:none;background:none;outline:none;font-family:inherit;font-size:21px;font-weight:600;color:var(--g900);padding:2px 40px 5px 0;caret-color:var(--green)}
 .tin-wrap input::placeholder{color:var(--g300);font-weight:500}
 .tin-wrap .clr{position:absolute;right:0;top:11px;width:15px;height:15px;border-radius:50%;background:var(--g300);border:none;display:none;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .tfield.has-val .clr{display:flex}
@@ -536,10 +533,10 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 /* ── v6 중앙 모달 (§4.4 — 취소 확인) ── */
 .mdim{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s;z-index:640}
 .mdim.on{opacity:1;pointer-events:auto}
-.cmodal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);width:calc(100% - 84px);max-width:320px;background:#fff;border-radius:20px;padding:24px 22px 18px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:641;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.cmodal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);width:calc(100% - 84px);max-width:320px;background:#fff;border-radius:20px;padding:24px 22px 18px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:641;box-shadow:0 12px 40px rgba(0,0,0,.15)}
 .cmodal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
-.cmodal .mt2{font-size:var(--fs-h3);font-weight:800;letter-spacing:-.3px;line-height:1.4}
-.cmodal .ms2{font-size:var(--fs-sm);color:var(--g500);margin-top:8px} /* 13차 유성: 6→8 (공용 클래스 — 취소·관리자 확인·OTP 만료 모달 셋 다) */
+.cmodal .mt2{font-size:var(--fs-h3);font-weight:700;letter-spacing:-.3px;line-height:1.4}
+.cmodal .ms2{font-size:var(--fs-sm);color:var(--g600);margin-top:8px} /* 13차 유성: 6→8 (공용 클래스 — 취소·관리자 확인·OTP 만료 모달 셋 다) */
 .cmodal .mbtns{display:flex;gap:8px;margin-top:16px} /* 13차 유성: 18→16 */
 .cmodal .mbtns .btn{padding:14px;font-size:var(--fs-body)}
 .btn.gray{background:var(--g100);color:var(--g600)}
@@ -556,7 +553,7 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
    19·20차 빌드에서도 재현 = 21차 회귀 아님. 화면 콘텐츠 길이에 따라 랜덤하게 터지는 잠복 버그였다.
    🔄 2026-11-18 크롬 157 헤드리스로 다시 잼 = 재현 못 함(030b550 옛 판도 349px) — 예방으로 그대로 둔다.
    크롬이 바뀌면 다시 재기: node tools/화면실측/시트높이재현.cjs (본 레포) */
-.vsheet{position:fixed;left:50%;transform:translateX(-50%) translateY(130%);width:min(calc(100% - 16px),calc(var(--maxw) - 16px));bottom:calc(8px + env(safe-area-inset-bottom));height:auto;background:#fff;border-radius:24px;box-shadow:0 -6px 30px rgba(25,31,40,.16);transition:transform .28s cubic-bezier(.2,1,.3,1);z-index:621}
+.vsheet{position:fixed;left:50%;transform:translateX(-50%) translateY(130%);width:min(calc(100% - 16px),calc(var(--maxw) - 16px));bottom:calc(8px + env(safe-area-inset-bottom));height:auto;background:#fff;border-radius:24px;box-shadow:0 -6px 30px rgba(25,31,40,.15);transition:transform .28s cubic-bezier(.2,1,.3,1);z-index:621}
 .vsheet.on{transform:translateX(-50%) translateY(0)}
 .vsheet.grab{transition:none}
 .vsheet.noclose{padding:26px 22px 22px} /* 닫기 불가 = 핸들 없음, 상단 26px */
@@ -569,10 +566,10 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 .vsheet.on>*:nth-child(4){animation-delay:.36s}
 .vsheet.on>*:nth-child(5){animation-delay:.46s}
 .vsheet.on>*:nth-child(6){animation-delay:.56s}
-.vsheet .cdate{font-size:var(--fs-sm);color:var(--g500);font-weight:600;margin-bottom:3px}
+.vsheet .cdate{font-size:var(--fs-sm);color:var(--g600);font-weight:600;margin-bottom:3px}
 .vsheet .ct{font-size:var(--fs-sheet);font-weight:700;letter-spacing:-.5px;line-height:1.4;margin-bottom:13px} /* 옛 = 20px, 800, -.3, 줄간격 1.2(두 줄 사이 24px) */
 .vsheet .cb{font-size:var(--fs-body);color:var(--green-dark);font-weight:700;margin-bottom:10px}
-.vsheet .cm{font-size:var(--fs-sm);color:var(--g600);line-height:1.65;background:var(--g50);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.vsheet .cm{font-size:var(--fs-sm);color:var(--g600);line-height:1.65;background:var(--g50);border-radius:10px;padding:12px 14px;margin-bottom:14px}
 .vsheet .btn{margin-top:8px}
 .vsheet.on.settled>*{animation:none} /* 등장이 끝난 시트 = 아이 등장 애니메이션 끔(shake가 먹히게) */
 .vsheet.on.settled>.shake{animation:shake .28s cubic-bezier(.36,.07,.19,.97)}
@@ -582,7 +579,7 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 #matSheet .msub{font-size:var(--fs-body);font-weight:400;color:var(--g600);line-height:1.6;margin-bottom:22px}
 #matSheet .tlink.later{display:block;width:100%;font-size:15px;font-weight:600;color:var(--g500);padding:14px;margin:4px 0 0} /* 「나중에」 버튼 = 09 .s-later 실값이 정본(docs/1 §4.16, 디자인 프리뷰 .sheet.ag .lk) */
 #dsFoot .tlink{display:block;margin:6px auto 0}
-.vsheet .cs2{font-size:var(--fs-sm);color:var(--g500);margin:10px 2px 0;text-align:center}
+.vsheet .cs2{font-size:var(--fs-sm);color:var(--g600);margin:10px 2px 0;text-align:center}
 
 /* ── 미기록일 옵션카드 (26차-13, 유성 08-15) — 3칸을 좌→우로 고르고 **아래 확정 버튼 하나** ──
    전엔 [사무실]만 초록 fill이라 §4.14 "화면당 1차 액션 1개"가 곧 "이걸 누르세요"로 읽혔다(유성 신고).
@@ -606,21 +603,21 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
    §4.9 "세그먼트 선택 표시는 미끄러진다 — 껐다 켜지지 않는다"(유성 07-28) 문법을 pdfpng `initSegSlide`에서
    그대로 가져왔다: 흰 필 한 장(::before)이 --sw/--sx를 받아 이동하고, 글자는 색만 바뀐다.
    ⚠️폴백 필수 — 폭을 아직 못 잰 순간(--sw:0)엔 `.slide`를 빼서 옛 방식(칸 배경)으로 보인다. 선택이 안 보이는 프레임 금지. */
-.tw-ap{display:flex;gap:6px;background:var(--g100);border-radius:12px;padding:4px;margin-bottom:12px;position:relative;isolation:isolate}
+.tw-ap{display:flex;gap:6px;background:var(--g100);border-radius:10px;padding:4px;margin-bottom:12px;position:relative;isolation:isolate}
 .tw-ap::before{content:'';position:absolute;z-index:0;top:4px;bottom:4px;left:0;width:var(--sw,0);
-  transform:translateX(var(--sx,0));background:#fff;border-radius:9px;box-shadow:0 1px 4px rgba(0,0,0,.1);
+  transform:translateX(var(--sx,0));background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.1);
   opacity:0;transition:transform .32s cubic-bezier(.22,.85,.25,1),width .32s cubic-bezier(.22,.85,.25,1),opacity .18s}
 .tw-ap.slide::before{opacity:1}
-.tw-ap span{position:relative;z-index:1;flex:1;text-align:center;border-radius:9px;padding:8px 0;font-size:var(--fs-sm);font-weight:600;color:var(--g500);transition:color .22s;user-select:none}
+.tw-ap span{position:relative;z-index:1;flex:1;text-align:center;border-radius:10px;padding:8px 0;font-size:var(--fs-sm);font-weight:600;color:var(--g600);transition:color .22s;user-select:none}
 .tw-ap span.on{color:var(--green-dark)}
 .tw-ap:not(.slide) span.on{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .tw-box{position:relative;display:flex;gap:6px;align-items:center;justify-content:center;margin-bottom:4px;cursor:text}
-.tw-cell{width:50px;height:58px;border-radius:12px;background:var(--g100);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:var(--green-dark);position:relative}
+.tw-cell{width:50px;height:58px;border-radius:10px;background:var(--g100);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:var(--green-dark);position:relative}
 .tw-cell.filled{background:#fff;box-shadow:0 0 0 1px var(--g200) inset}
 .tw-cell.ghost{color:var(--g300)}
 .tw-cell.active::after{content:'';position:absolute;width:2px;height:26px;background:var(--green600);animation:twBlink 1.1s step-end infinite}
 .tw-cell.pop{animation:twPop .18s ease-out}
-.tw-colon{font-size:22px;font-weight:800;color:var(--g400)}
+.tw-colon{font-size:21px;font-weight:700;color:var(--g400)}
 .tw-in{position:absolute;inset:0;opacity:0;border:0;font-size:16px;color:transparent;caret-color:transparent}
 @keyframes twBlink{0%,100%{opacity:1}50%{opacity:0}}
 @keyframes twPop{0%{transform:scale(.8)}100%{transform:scale(1)}}
@@ -628,7 +625,7 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 /* ── v6 캘린더: 확정=회색 날짜+빨간 텍스트, 대기=회색 점, 미체크=링, 점 줄=상단 고정(§10.11) ── */
 .day{position:relative}
 .day.leave .n{color:var(--g300);opacity:.6}
-.lvtxt{position:absolute;top:31px;left:0;right:0;font-size:10px;font-weight:700;color:var(--red);letter-spacing:-.2px;text-align:center}
+.lvtxt{position:absolute;top:31px;left:0;right:0;font-size:12px;font-weight:700;color:var(--red);letter-spacing:-.2px;text-align:center}
 .d.pd{background:var(--g300)}
 .d.ring{background:none;border:1.6px solid var(--g900);width:8px;height:8px}
 .d.ring.rok{border-color:var(--green500)}
@@ -640,7 +637,7 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 .doneov .ds{white-space:pre-line;text-align:center;line-height:1.5}
 
 /* ── v6.1 월 휠 피커(07-22 유성 — 연도월 탭→드래그 스크럽, 끊김 없이) ── */
-.mwheel{position:fixed;left:50%;transform:translateX(-50%);top:calc(56px + env(safe-area-inset-top));width:190px;height:220px;background:#fff;border-radius:16px;box-shadow:0 10px 34px rgba(0,0,0,.18);z-index:650;overflow:hidden;display:none;touch-action:none}
+.mwheel{position:fixed;left:50%;transform:translateX(-50%);top:calc(56px + env(safe-area-inset-top));width:190px;height:220px;background:#fff;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.15);z-index:650;overflow:hidden;display:none;touch-action:none}
 .mwheel.on{display:block}
 .mwheel .mfade{position:absolute;left:0;right:0;height:66px;pointer-events:none;z-index:2}
 .mwheel .mfade.top{top:0;background:linear-gradient(#fff,rgba(255,255,255,0))}
@@ -706,6 +703,10 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
   body:has(#app > .doneov.on, #app > .otpov.on, #app > .pinov.on)::before{opacity:0}   /* 흰 전면 화면(완료 800, 잠금 850, 본인 확인 855)이 막(620~640)을 덮으면 바깥도 밝게 — 유휴 잠금 때 확인 창이 열려 있던 경우 */
   body:has(#app > .otpov-exdim.on)::before{opacity:1}   /* 858 = 흰 전면 화면 위 — 순서 = 위 층이 뒤 줄 */
 }
+
+/* 12-02 검수 5단계(유성 12-03 「권장대로」) F = 닫힌 시트 그림자가 모든 화면 맨 아래에 띠로 번지던 것(10-10엔 문의 채팅만 껐다) / G = 나의 근태 휴가 칸이 카드 끝에 붙던 것 */
+.vsheet:not(.on),.csheet:not(.on){box-shadow:none!important}
+#s-my .stat3 .st1{padding:0 8px;min-width:0}#s-my .stat3 .sv{font-size:17px}
 </style>
 </head>
 <body>

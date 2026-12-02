@@ -51,8 +51,8 @@ button{font-family:inherit}
    연차 내역(s-ledger)과 같은 3칸 문법(왼쪽 ← / 제목 / 오른쪽 아이콘 두 칸 = 38+2+38)이라 제목이 연차 내역과 같은 자리에 온다. −는 PC 프로그램 안에서만 */
 .hd{display:flex;align-items:center;justify-content:space-between;padding:18px 24px 6px;min-height:52px;flex:none;background:#fff}
 .hd .rt{display:flex;gap:2px}
-.hd .t{font-size:var(--fs-title);font-weight:800;letter-spacing:-.3px;line-height:normal}
-.hd .ic{width:38px;height:38px;border-radius:12px;background:none;border:0;display:flex;align-items:center;justify-content:center;color:var(--g900);cursor:pointer;flex:none;padding:0;transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
+.hd .t{font-size:var(--fs-title);font-weight:700;letter-spacing:-.3px;line-height:normal}
+.hd .ic{width:38px;height:38px;border-radius:10px;background:none;border:0;display:flex;align-items:center;justify-content:center;color:var(--g900);cursor:pointer;flex:none;padding:0;transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
 .hd .ic:active{transform:scale(.82)}
 .hd .ic svg{width:22px;height:22px}
 svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -63,17 +63,17 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .mdot.on{display:block}
 
 /* 세그 — 행정 = 대기 / 내 대화, 한유성 = 대기 / 맡은 대화(10-10 유성 「한유성 문의채팅에 세그 넣자 … 행정인력 이름으로 나누지마」 — D17 ④ 「목록 하나」를 바꿈) */
-.seg{display:flex;margin:6px 18px 8px;background:var(--g100);border-radius:12px;padding:3px;flex:none}
-.seg button{flex:1;border:0;background:none;padding:8px 0;border-radius:9px;font-size:14px;font-weight:500;color:var(--g600);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.seg{display:flex;margin:6px 18px 8px;background:var(--g100);border-radius:10px;padding:3px;flex:none}
+.seg button{flex:1;border:0;background:none;padding:8px 0;border-radius:10px;font-size:14px;font-weight:500;color:var(--g600);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
 .seg button.on{background:#fff;color:var(--g900);font-weight:600;box-shadow:0 1px 3px rgba(25,31,40,.08)}
-.seg .n{font-size:11.5px;font-weight:700;min-width:18px;height:18px;border-radius:9px;color:#fff;display:none;align-items:center;justify-content:center;padding:0 5px;font-variant-numeric:tabular-nums}
+.seg .n{font-size:11.5px;font-weight:700;min-width:18px;height:18px;border-radius:10px;color:#fff;display:none;align-items:center;justify-content:center;padding:0 5px;font-variant-numeric:tabular-nums}
 .seg .n.show{display:inline-flex}
 .seg .n.red{background:var(--red)}
 .seg .n.grn{background:var(--green700)}
 
 /* 뼈대(§5.4) = 앱 .sk-b 그대로(훑기) — 서버가 답하기 전엔 「없어요」 대신 이것(10-10 유성 「스켈레톤이라도 걸려야하는데 문의채팅이 없다고 나와」).
    목록 뼈대 = 실제 줄(.it)과 같은 마크업에 막대만 — 글줄 높이를 1.6em으로 잡아 줄 높이가 실물과 같다(시험이 잰다) */
-.sk-b{display:inline-block;background:var(--g100);border-radius:8px;background-image:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.7) 50%,rgba(255,255,255,0) 70%);background-size:300% 100%;background-repeat:no-repeat;animation:sksh 1.5s ease-in-out infinite;pointer-events:none}
+.sk-b{display:inline-block;background:var(--g100);border-radius:10px;background-image:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.7) 50%,rgba(255,255,255,0) 70%);background-size:300% 100%;background-repeat:no-repeat;animation:sksh 1.5s ease-in-out infinite;pointer-events:none}
 @keyframes sksh{0%{background-position:150% 0}70%,100%{background-position:-50% 0}}
 @media (prefers-reduced-motion:reduce){.sk-b{animation:none}}
 .it.sk{pointer-events:none}
@@ -108,11 +108,11 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 /* 톡톡 = 네이버 초록 N, 카카오 = 노랑 말풍선(디자인 5차 그대로 — 출처는 이 동그라미가 말하고, 이름 줄 뱃지는 곳 이름만) */
 .src.nv{background:#03c75a} .src.kk{background:#fee500}
 .it .body{flex:1;min-width:0}
-.it .l1{display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:600;min-width:0}
+.it .l1{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;min-width:0}
 /* 이름 줄(2단계, 10-11 유성 「B(+A)」 — prototype/26_문의알리미_카드이름_프리뷰.html) = 이름 굵게(붙인 이름 > 닉네임 > 원래 이름) + 원래 이름 뱃지.
    긴 닉네임은 이름만 줄임표로 잘리고 뱃지는 그대로(flex:none) */
 .it .l1 .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.it .l1 .tag{font-size:11px;font-weight:600;color:var(--g700);background:var(--g100);border-radius:6px;padding:0 6px;white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:3px}
+.it .l1 .tag{font-size:12px;font-weight:600;color:var(--g700);background:var(--g100);border-radius:6px;padding:0 6px;white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:3px}
 /* 고정 = 이름 줄 칩 + 채운 핀, 글자 g900 굵게(유성 10-11 「고정 표기가 약해」). 대기 = 핀 + 고정한 사람, 내 대화 = 핀 + 「고정」 */
 .it .l1 .tag.pin{color:var(--g900);font-weight:700;padding:0 6px 0 5px}
 .it .l1 .tag.pin svg{width:11px;height:11px;fill:currentColor;stroke:none}
@@ -124,7 +124,7 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .it .el{font-size:11.5px;color:var(--g600);white-space:nowrap}
 .it.late .el{color:var(--warn-weak-fg);font-weight:600}
 /* 안 읽은 수(10-12 유성 「카톡처럼 … 빨간색 원안에 흰색 텍스트로 … 몇분전 아래에」 — 옛 빨간 점 .u를 바꿈) = 세그 숫자(.seg .n.red)와 같은 동그라미 */
-.it .ub{font-size:11.5px;font-weight:700;min-width:18px;height:18px;border-radius:9px;color:#fff;background:var(--red);display:inline-flex;align-items:center;justify-content:center;padding:0 5px;font-variant-numeric:tabular-nums}
+.it .ub{font-size:11.5px;font-weight:700;min-width:18px;height:18px;border-radius:10px;color:#fff;background:var(--red);display:inline-flex;align-items:center;justify-content:center;padding:0 5px;font-variant-numeric:tabular-nums}
 /* 상담 완료(10-28 유성 — 검토 = prototype/26_문의채팅_상담완료_사전검토_프리뷰.html): 숫자 자리 = 원 없이 초록 체크(5안 중 B — 빨간 숫자보다 조용하게, 진하기 10 대 100),
    완료한 줄 = 회색 동그라미 + 이름 보통 굵기 + 글자 g600(대안 D — 줄 진하기 47, 글자 대비 4.62 / 아이콘 4.19). 위 글자 = 마지막 대화 시각(답장 전, 2분 넘음, 답장함 대신) */
 .it .ub.ok{background:none;padding:0;width:18px}
@@ -135,16 +135,16 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .it.dim .l2{color:var(--g600)}
 /* 이름 붙이기 = 그 줄 이름 자리에서 바로 적기(Enter 저장, Esc 취소, 밖을 누르면 저장). 이름이 있으면 칸 오른쪽에 되돌리기 ↩(유성 10-11) */
 .renw{position:relative;display:block;width:100%;min-width:0}
-.it .ren{font:inherit;font-size:14.5px;font-weight:600;border:1.5px solid var(--green600);background:#fff;border-radius:8px;padding:0 6px;width:100%;outline:none;color:var(--g900);user-select:text}
+.it .ren{font:inherit;font-size:15px;font-weight:600;border:1.5px solid var(--green600);background:#fff;border-radius:10px;padding:0 6px;width:100%;outline:none;color:var(--g900);user-select:text}
 .renw.has .ren{padding-right:30px}
 .rv{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:24px;height:24px;border:0;background:none;border-radius:6px;color:var(--g600);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform .12s}
 .rv:hover{background:var(--g100);color:var(--g900)}
 .rv:active{transform:translateY(-50%) scale(.9)}
 .rv svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-/* 오른쪽 클릭 메뉴 = 흰 바탕, radius 12, 그림자 = §5.3 목록 줄 누름과 같은 2겹(§3.4 상한 안) */
-.cm{position:absolute;z-index:20;background:#fff;border-radius:12px;padding:5px;min-width:160px;box-shadow:0 1px 4px rgba(25,31,40,.06),0 6px 18px rgba(25,31,40,.14);display:none}
+/* 오른쪽 클릭 메뉴 = 흰 바탕, radius 10, 그림자 = §5.3 목록 줄 누름과 같은 2겹(§3.4 상한 안) */
+.cm{position:absolute;z-index:20;background:#fff;border-radius:10px;padding:5px;min-width:160px;box-shadow:0 1px 4px rgba(25,31,40,.06),0 6px 18px rgba(25,31,40,.14);display:none}
 .cm.on{display:block}
-.cm button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;text-align:left;font:inherit;font-size:14px;font-weight:500;color:var(--g800);padding:8px 10px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.cm button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;text-align:left;font:inherit;font-size:14px;font-weight:500;color:var(--g800);padding:8px 10px;border-radius:10px;cursor:pointer;white-space:nowrap}
 .cm button:hover{background:var(--g100)}
 .cm button:active{background:var(--g200)}
 .cm svg{width:16px;height:16px;color:var(--g600);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -169,9 +169,9 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .rh .hn{min-width:0;flex:1 1 auto}
 .rh .nm{font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px;min-width:0}
 .rh .nm #rNm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}   /* 머리는 늘 한 줄 — 넘치면 이름만 「…」(카톡 방 이름과 같은 꼴, 11-18 감사 E) */
-.rh .nm .use{display:none;font-size:11px;font-weight:600;color:var(--green700);box-shadow:inset 0 0 0 1px var(--green200);border-radius:6px;padding:1px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rh .nm .use{display:none;font-size:12px;font-weight:600;color:var(--green700);box-shadow:inset 0 0 0 1px var(--green200);border-radius:6px;padding:1px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .rh .nm .use.on{display:inline-block}
-.rh .nm .tag{display:none;font-size:11px;font-weight:600;color:var(--g700);background:var(--g100);border-radius:6px;padding:0 6px;white-space:nowrap;flex:none}   /* 카드 방 = 목록 줄 뱃지와 같은 칩(서해구, 카카오 — .it .l1 .tag 실값) */
+.rh .nm .tag{display:none;font-size:12px;font-weight:600;color:var(--g700);background:var(--g100);border-radius:6px;padding:0 6px;white-space:nowrap;flex:none}   /* 카드 방 = 목록 줄 뱃지와 같은 칩(서해구, 카카오 — .it .l1 .tag 실값) */
 .rh .nm .tag.on{display:inline-block}
 .rh .st{font-size:var(--fs-caption);color:var(--g600);display:flex;align-items:center;gap:5px}
 .rh .st i{width:7px;height:7px;border-radius:50%;background:var(--green600);flex:none}
@@ -216,7 +216,7 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .me .bub.rc{background:var(--g100);color:var(--g600)}   /* 거둔 답장 흔적(10-12) — 받은함에만, 학부모 화면엔 없음 */
 /* 우리 쪽 마지막 말풍선의 오른쪽 아래만 6px이던 꼬리 모서리는 뺐다 — 「오른쪽이 일부 잘려 있는 듯」(유성 10-10). 실측으로는 잘린 곳 0
    (실제 창 = 125%에서 CSS 368px, 말풍선 오른쪽 끝 354 = 대화 칸 안쪽 끝, 자르는 조상 끝 368), 오른쪽에서 모양이 다른 곳은 그 모서리 하나였다 */
-.meta2{font-size:11px;color:var(--g600);white-space:nowrap;margin-bottom:2px;display:flex;flex-direction:column;align-items:flex-end;line-height:1.35}
+.meta2{font-size:12px;color:var(--g600);white-space:nowrap;margin-bottom:2px;display:flex;flex-direction:column;align-items:flex-end;line-height:1.35}
 .them .meta2{align-items:flex-start}
 .meta2 .rd{color:var(--green700);font-weight:600}
 .meta2 .bad{color:var(--red);font-weight:600}
@@ -230,12 +230,12 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .comp{border-top:1px solid var(--g100);padding:8px 10px 10px;background:#fff;flex:none}
 .comp .line{display:flex;gap:8px;align-items:flex-end}
-.taw{flex:1;min-width:0;position:relative;border-radius:16px;overflow:hidden}
+.taw{flex:1;min-width:0;position:relative;border-radius:14px;overflow:hidden}
 .taw::before,.taw::after{content:"";position:absolute;left:0;right:0;height:22px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:1}
 .taw::before{top:0;background:var(--sf-top)}
 .taw::after{bottom:0;background:var(--sf-bot)}
 .taw.more::after,.taw.moreTop::before{opacity:1}
-.ta{display:block;width:100%;resize:none;background:var(--g100);border:1.5px solid transparent;border-radius:16px;padding:8px 12px;font-size:14px;font-family:inherit;line-height:1.45;color:var(--g900);outline:none;max-height:100px;scrollbar-width:none;transition:background .15s,border-color .15s;user-select:text}
+.ta{display:block;width:100%;resize:none;background:var(--g100);border:1.5px solid transparent;border-radius:14px;padding:8px 12px;font-size:14px;font-family:inherit;line-height:1.45;color:var(--g900);outline:none;max-height:100px;scrollbar-width:none;transition:background .15s,border-color .15s;user-select:text}
 .ta::-webkit-scrollbar{width:0;height:0}
 .ta::placeholder{color:var(--g500)}
 .ta:focus{background:#fff;border-color:var(--green600)}
@@ -270,7 +270,7 @@ body.fileon .ta{padding-right:40px}
 .taw .clip:active{transform:scale(.86)}
 .taw .clip svg{width:19px;height:19px}
 /* 자주 쓰는 답변(⑤ 10-23 — 정본 = 생각공작소 prototype/26_문의채팅_자주쓰는답변_첫화면질문_사전계획_프리뷰.html ⑤ 탭 t1~t4): 클립 옆 말풍선 단추 → 입력 줄 위 오른쪽 목록.
-   26이 faq:1을 주는 판일 때만(body.faqon). 목록 = 흰 바탕, radius 16, 그림자 = 오른쪽 클릭 메뉴(.cm)와 같은 2겹. 줄 = 제목 굵게 + 첫 줄 회색 한 줄 */
+   26이 faq:1을 주는 판일 때만(body.faqon). 목록 = 흰 바탕, radius 14, 그림자 = 오른쪽 클릭 메뉴(.cm)와 같은 2겹. 줄 = 제목 굵게 + 첫 줄 회색 한 줄 */
 .comp{position:relative}
 .taw .faqb{position:absolute;right:3px;bottom:3px;width:32px;height:32px;border:0;background:none;border-radius:10px;color:var(--g600);display:none;align-items:center;justify-content:center;cursor:pointer;z-index:2;padding:0;transition:transform .16s,color .15s}
 body.faqon .taw .faqb{display:flex}
@@ -280,7 +280,7 @@ body.faqon.fileon .ta{padding-right:74px}
 .taw .faqb:hover,.taw .faqb.on{color:var(--g900)}
 .taw .faqb:active{transform:scale(.86)}
 .taw .faqb svg{width:19px;height:19px}
-.fql{position:absolute;right:10px;bottom:calc(100% + 6px);width:min(340px,calc(100% - 20px));max-height:min(460px,64vh);display:none;flex-direction:column;background:#fff;border-radius:16px;box-shadow:0 1px 4px rgba(25,31,40,.06),0 6px 18px rgba(25,31,40,.14);z-index:15;overflow:hidden}
+.fql{position:absolute;right:10px;bottom:calc(100% + 6px);width:min(340px,calc(100% - 20px));max-height:min(460px,64vh);display:none;flex-direction:column;background:#fff;border-radius:14px;box-shadow:0 1px 4px rgba(25,31,40,.06),0 6px 18px rgba(25,31,40,.14);z-index:15;overflow:hidden}
 .fql.on{display:flex}
 .fql .fh{display:flex;align-items:center;gap:10px;padding:10px 10px 6px 16px;flex:none;min-height:46px}
 .fql .fh .tt{font-size:13px;color:var(--g600);flex:none}
@@ -290,22 +290,22 @@ body.faqon.fileon .ta{padding-right:74px}
 .fql .fq::placeholder{color:var(--g500)}
 .fql .sw{flex:0 1 auto}   /* 스크롤 칸 = 막대 없이 위아래 초록 흐림(§4.13-6, fadeWatch) */
 .fql .fs{overflow-y:auto;padding:0 6px 6px;scrollbar-width:none;min-height:0}
-.fql .fg{font-size:12px;font-weight:600;color:var(--g500);padding:10px 10px 4px}   /* 「기본 답변」 / 「저장한 답변」 칸 이름 */
+.fql .fg{font-size:12px;font-weight:600;color:var(--g600);padding:10px 10px 4px}   /* 「기본 답변」 / 「저장한 답변」 칸 이름 */
 .fql .fw{position:relative}
 .fql .fw.mine .fi{padding-right:74px}   /* 고치기, 빼기 단추 자리 — 늘 비워 둬서 마우스를 올려도 글이 안 밀린다 */
 .fql .fx{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:flex;gap:2px;opacity:0;pointer-events:none;transition:opacity .15s}
 .fql .fw:hover .fx,.fql .fw.sel .fx,.fql .fx:focus-within{opacity:1;pointer-events:auto}
-.fql .fx button{width:30px;height:30px;border:0;background:none;border-radius:8px;color:var(--g500);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform .12s}
+.fql .fx button{width:30px;height:30px;border:0;background:none;border-radius:10px;color:var(--g600);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform .12s}
 .fql .fx button:hover{background:var(--g200);color:var(--g800)}
 .fql .fx button.del:hover{background:var(--danger-weak-bg);color:var(--danger-weak-fg)}
 .fql .fx button:active{transform:scale(.9)}
 .fql .fx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.fql .fi b mark{background:none;color:var(--green700);font-weight:800}
+.fql .fi b mark{background:none;color:var(--green700);font-weight:700}
 .fql .fs::-webkit-scrollbar{width:0}
 .fql .fi{display:block;width:100%;text-align:left;border:0;background:none;border-radius:10px;padding:10px;cursor:pointer;font:inherit}
 .fql .fi:hover,.fql .fi.sel{background:var(--g100)}
 .fql .fi:active{background:var(--g200)}
-.fql .fi b{display:block;font-size:14.5px;font-weight:700;color:var(--g900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fql .fi b{display:block;font-size:15px;font-weight:700;color:var(--g900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fql .fi span{display:block;font-size:13px;color:var(--g600);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fql .fi.new{animation:fqNew 1.2s ease}
 @keyframes fqNew{0%,40%{background:var(--green50,#eef7f1)}100%{background:none}}
@@ -325,7 +325,7 @@ body.faqon.fileon .ta{padding-right:74px}
 .fql .ftw::after{bottom:0;background:var(--sf-bot)}
 .fql .ftw.more::after,.fql .ftw.moreTop::before{opacity:1}
 .fql .fbt{display:flex;gap:8px;margin-top:12px}
-.fql .fbt button{flex:1;height:40px;border:0;border-radius:12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:transform .12s}
+.fql .fbt button{flex:1;height:40px;border:0;border-radius:10px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:transform .12s}
 .fql .fbt button:active{transform:scale(.97)}
 .fql .fbt .no{background:var(--g100);color:var(--g600)}
 .fql .fbt .go{background:var(--green600);color:#fff}
@@ -338,17 +338,17 @@ body.faqon.fileon .ta{padding-right:74px}
 .atts{display:none;gap:8px;padding:2px 0 8px;overflow-x:auto;scrollbar-width:none}
 .atts::-webkit-scrollbar{height:0}
 .atts.on{display:flex}
-.chip{position:relative;flex:none;display:flex;align-items:center;gap:8px;max-width:210px;background:var(--g50);border:1px solid var(--g200);border-radius:12px;padding:6px 32px 6px 6px}
-.chip .th{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none;background:var(--g100);display:block}
+.chip{position:relative;flex:none;display:flex;align-items:center;gap:8px;max-width:210px;background:var(--g50);border:1px solid var(--g200);border-radius:10px;padding:6px 32px 6px 6px}
+.chip .th{width:40px;height:40px;border-radius:10px;object-fit:cover;flex:none;background:var(--g100);display:block}
 .chip .cn{min-width:0;font-size:12.5px;line-height:1.35}
 .chip .cn b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip .cn span{display:block;color:var(--g600);font-size:11.5px}
 .chip .cx{position:absolute;top:5px;right:5px;width:22px;height:22px;border:0;border-radius:50%;background:var(--g200);color:var(--g700);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .chip .cx svg{width:12px;height:12px}
-.pi{width:34px;height:40px;border-radius:6px;background:var(--danger-weak-bg);color:var(--danger-weak-fg);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.pi{width:34px;height:40px;border-radius:6px;background:var(--danger-weak-bg);color:var(--danger-weak-fg);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
 .chip.wait .th,.aimg:not(.ok){background-image:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.7) 50%,rgba(255,255,255,0) 70%);background-size:300% 100%;background-repeat:no-repeat;animation:sksh 1.5s ease-in-out infinite}
 .aimg.bad{animation:none;background-image:none}
-.drop{position:absolute;inset:8px;z-index:6;background:rgba(233,248,238,.94);border:2px dashed var(--green600);border-radius:16px;display:none;align-items:center;justify-content:center;color:var(--green700);font-weight:700;font-size:15px;pointer-events:none}
+.drop{position:absolute;inset:8px;z-index:6;background:rgba(233,248,238,.94);border:2px dashed var(--green600);border-radius:14px;display:none;align-items:center;justify-content:center;color:var(--green700);font-weight:700;font-size:15px;pointer-events:none}
 .room.dragging .drop{display:flex}
 .att{display:block;border:0;padding:0;margin:0;background:none;cursor:pointer;font:inherit;color:inherit;text-align:left;transition:transform .08s}
 .att:active{transform:scale(.96)}   /* §5.3 카드, 사진 타일 = .96 */
@@ -356,7 +356,7 @@ body.faqon.fileon .ta{padding-right:74px}
 .aimg{width:220px;max-width:100%;max-height:300px;border-radius:18px;overflow:hidden;position:relative;background-color:var(--g100)}
 .aimg img{display:block;width:100%;height:100%;object-fit:cover}
 .aimg .again{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12.5px;color:var(--g600)}
-.apdf{display:flex;gap:10px;align-items:center;width:230px;max-width:100%;background:#fff;border:1px solid var(--g200);border-radius:16px;padding:10px 12px;box-shadow:0 1px 3px rgba(25,31,40,.06)}
+.apdf{display:flex;gap:10px;align-items:center;width:230px;max-width:100%;background:#fff;border:1px solid var(--g200);border-radius:14px;padding:10px 12px;box-shadow:0 1px 3px rgba(25,31,40,.06)}
 .apdf .cn{flex:1;min-width:0}
 .apdf .cn b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
 .apdf .cn span{display:block;font-size:11.5px;color:var(--g600);margin-top:2px}
@@ -364,8 +364,8 @@ body.faqon.fileon .ta{padding-right:74px}
 .view{position:absolute;inset:0;z-index:8;background:rgba(17,20,24,.94);display:none;align-items:center;justify-content:center;padding:52px 12px 12px}
 .view.on{display:flex}
 .view .vb{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
-.view img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
-.view iframe{width:100%;height:100%;border:0;border-radius:8px;background:#fff}
+.view img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px}
+.view iframe{width:100%;height:100%;border:0;border-radius:10px;background:#fff}
 .view .vx{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .view .vx svg{width:20px;height:20px}
 .view .vx{transition:transform .12s}
@@ -382,13 +382,13 @@ body.faqon.fileon .ta{padding-right:74px}
 .atoast.act{display:flex;align-items:center;gap:14px;text-align:left}
 .atoast.act.on{pointer-events:auto}
 .atoast.act button{flex:none;border:0;background:none;font:inherit;font-size:14.5px;font-weight:700;color:var(--green400);padding:0;cursor:pointer}
-/* 가운데 확인 창(§4.4 — 근태 앱 .cmodal 값 그대로: 폭 100%-84 최대 320, radius 20, 제목 20px 800, 부제 13.5 g500 8px 위, 버튼 줄 16px 위, 글 왼쪽 정렬) */
+/* 가운데 확인 창(§4.4 — 근태 앱 .cmodal 값 그대로: 폭 100%-84 최대 320, radius 20, 제목 fs-h3 700, 부제 fs-sm g600 8px 위, 버튼 줄 16px 위, 글 왼쪽 정렬) */
 .mdim{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
 .mdim.on{opacity:1;pointer-events:auto}
-.cmodal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);width:calc(100% - 84px);max-width:320px;background:#fff;border-radius:20px;padding:24px 22px 18px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:31;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.cmodal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);width:calc(100% - 84px);max-width:320px;background:#fff;border-radius:20px;padding:24px 22px 18px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:31;box-shadow:0 12px 40px rgba(0,0,0,.15)}
 .cmodal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
-.cmodal .mt2{font-size:var(--fs-h3);font-weight:800;letter-spacing:-.3px;line-height:1.4;overflow-wrap:anywhere}
-.cmodal .ms2{font-size:var(--fs-sm);color:var(--g500);margin-top:8px}
+.cmodal .mt2{font-size:var(--fs-h3);font-weight:700;letter-spacing:-.3px;line-height:1.4;overflow-wrap:anywhere}
+.cmodal .ms2{font-size:var(--fs-sm);color:var(--g600);margin-top:8px}
 .cmodal .mbtns{display:flex;gap:8px;margin-top:16px}
 .cmodal .mb{flex:1;border:0;border-radius:15px;padding:14px;font:inherit;font-size:var(--fs-body);font-weight:700;cursor:pointer;transition:transform .12s}
 .cmodal .mb:active{transform:scale(.97)}
@@ -399,7 +399,7 @@ body.faqon.fileon .ta{padding-right:74px}
 .edbar.on{display:flex}
 .edbar svg{width:15px;height:15px;flex:none;color:var(--green700);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .edbar b{font-weight:700;color:var(--g900);flex:none}
-.edbar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--g500)}
+.edbar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--g600)}
 .edbar button{border:0;background:var(--g100);color:var(--g700);font:inherit;font-size:12.5px;font-weight:600;border-radius:99px;padding:4px 10px;cursor:pointer;flex:none}
 
 /* 아이 찾기 띠(10-15 유성 「나머지는 다 괜찮다. go」 — prototype/26_문의채팅_아이찾기카드_4방향_프리뷰.html 「A 다시」 3차).
@@ -411,7 +411,7 @@ body.faqon.fileon .ta{padding-right:74px}
 .kb-row:hover{background:#fafbfc}
 .kb-st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;white-space:nowrap;flex:none}
 .kb-st i{width:8px;height:8px;border-radius:50%;flex:none}
-.kb-st.big{font-size:14.5px}   /* 신청 없음 = 띠 줄의 유일한 글(10-23 유성 「신청없음을 더 키우고」) */
+.kb-st.big{font-size:15px}   /* 신청 없음 = 띠 줄의 유일한 글(10-23 유성 「신청없음을 더 키우고」) */
 .kb-st.none.big{color:var(--g800)}
 .kb-st.wait{color:var(--warn-weak-fg)}.kb-st.wait i{background:var(--warn)}
 .kb-st.assigned{color:var(--green700)}.kb-st.assigned i{background:#fff;box-shadow:inset 0 0 0 2px var(--green600)}
@@ -437,7 +437,7 @@ body.faqon.fileon .ta{padding-right:74px}
 .kb-kid .kh span:last-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kb-kid .kh b{font-weight:700}
 .kb-dl{display:grid;grid-template-columns:34px 1fr;gap:4px 10px;margin:0;font-size:13.5px}
-.kb-dl dt{color:var(--g500)}
+.kb-dl dt{color:var(--g600)}
 .kb-dl dd{margin:0;color:var(--g900);min-width:0;overflow-wrap:anywhere}
 .kb-foot{display:flex;border-top:1px solid var(--g100)}
 .kb-foot button{flex:1;height:44px;border:0;background:none;font:inherit;font-size:13.5px;font-weight:600;color:var(--g700);cursor:pointer}
@@ -453,18 +453,18 @@ body.faqon.fileon .ta{padding-right:74px}
 .kb-in{width:100%;border:0;background:var(--g100);border-radius:10px;padding:10px 12px 10px 36px;font:inherit;font-size:14px;color:var(--g900);outline:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238b95a1' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cline x1='20' y1='20' x2='16.5' y2='16.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:12px center}
 .kb-in:focus{box-shadow:inset 0 0 0 1.5px var(--green600);background-color:#fff}
 .kb-in::placeholder{color:var(--g500)}
-.kb-rw{position:relative;margin-top:6px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px #eceef1,0 8px 20px rgba(25,31,40,.10);overflow:hidden;display:none}
+.kb-rw{position:relative;margin-top:6px;border-radius:10px;background:#fff;box-shadow:0 0 0 1px #eceef1,0 8px 20px rgba(25,31,40,.10);overflow:hidden;display:none}
 .kb-rw.show{display:block}
 .kb-res{list-style:none;margin:0;padding:4px 0;max-height:280px;overflow:auto;scrollbar-width:none}
 .kb-res::-webkit-scrollbar{width:0}
 .kb-res li{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;font-size:13.5px}
 .kb-res li.on,.kb-res li:hover{background:var(--g100)}
 .kb-res .n{flex:none;font-weight:600}
-.kb-res .n mark{background:none;color:var(--green700);font-weight:800}
+.kb-res .n mark{background:none;color:var(--green700);font-weight:700}
 .kb-res .m{flex:1;min-width:0;color:var(--g600);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
-.kb-res .p{flex:none;color:var(--g500);font-size:12px;font-variant-numeric:tabular-nums}
+.kb-res .p{flex:none;color:var(--g600);font-size:12px;font-variant-numeric:tabular-nums}
 .kb-res .p mark{background:none;color:var(--green700);font-weight:700}
-.kb-res .empty{color:var(--g500);cursor:default}
+.kb-res .empty{color:var(--g600);cursor:default}
 .kb-res .empty:hover{background:none}
 #room.kbon .thread{padding-top:64px}   /* 띠가 첫 말풍선을 가리지 않게 */
 #room.kbon.kbcue .thread{padding-top:96px}   /* + 선생님 연락 줄 */
@@ -485,7 +485,7 @@ body.faqon.fileon .ta{padding-right:74px}
 .wa .word{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--g800);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .wa .word i{width:7px;height:7px;border-radius:50%;background:var(--warn);flex:none}
 .wa .lnk{border:0;background:none;padding:0;font:inherit;font-size:12.5px;color:var(--g600);text-decoration:underline;text-underline-offset:2px;cursor:pointer;flex:none}
-.wa .ok{flex:none;height:30px;padding:0 14px;border:0;border-radius:9px;background:#fff;color:var(--g900);font:inherit;font-size:13px;font-weight:700;box-shadow:0 0 0 1px var(--g200),0 2px 6px rgba(25,31,40,.10);cursor:pointer;transition:transform .12s}
+.wa .ok{flex:none;height:30px;padding:0 14px;border:0;border-radius:10px;background:#fff;color:var(--g900);font:inherit;font-size:13px;font-weight:700;box-shadow:0 0 0 1px var(--g200),0 2px 6px rgba(25,31,40,.10);cursor:pointer;transition:transform .12s}
 .wa .ok:active{transform:scale(.97);background:var(--g50)}
 .wa .why{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s var(--ease)}
 .wa .why.open{grid-template-rows:1fr}
@@ -493,17 +493,17 @@ body.faqon.fileon .ta{padding-right:74px}
 .wa .why.vis>div{overflow:visible}   /* 다 펼친 뒤엔 마우스 설명이 위로 삐져나와도 안 잘리게 */
 .wa .brief{margin:7px 0 5px;font-size:13px;color:var(--g800)}
 .wa .facts{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0 0 2px;font-size:12.5px}
-.wa .facts dt{color:var(--g500);white-space:nowrap}
+.wa .facts dt{color:var(--g600);white-space:nowrap}
 .wa .facts dd{margin:0;color:var(--g800);min-width:0;overflow-wrap:anywhere}
 .wa .paren{font-size:11.5px;color:var(--g400)}
 .wa .tip{position:relative;cursor:help;text-decoration:underline dotted var(--g300);text-underline-offset:3px}
-.wa .tipbox{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%) translateY(4px);width:236px;background:var(--g800);color:#f9fbfa;font-size:12px;line-height:1.5;padding:9px 11px;border-radius:10px;box-shadow:0 6px 18px rgba(25,31,40,.2);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:5;text-align:left;white-space:normal}
+.wa .tipbox{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%) translateY(4px);width:236px;background:var(--g800);color:#f9fbfa;font-size:12px;line-height:1.5;padding:9px 11px;border-radius:10px;box-shadow:0 6px 18px rgba(25,31,40,.15);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:5;text-align:left;white-space:normal}
 .wa .tipbox::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--g800)}
 .wa .tip:hover .tipbox,.wa .tip:focus .tipbox{opacity:1;transform:translateX(-50%)}
 .wa .done{font-size:12.5px;color:var(--g700);min-height:30px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .wa .done b{color:var(--green700);display:inline-flex;align-items:center;gap:4px}
 .wa .done svg{width:13px;height:13px}
-.wa .ld{font-size:12.5px;color:var(--g500);min-height:30px;display:flex;align-items:center}
+.wa .ld{font-size:12.5px;color:var(--g600);min-height:30px;display:flex;align-items:center}
 @media (prefers-reduced-motion:reduce){.kb-more,.kb-chev,.wa .why,.wa .tipbox{transition:none}.ta.fill{animation:none}}
 </style>
 </head>
