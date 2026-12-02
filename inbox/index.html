@@ -18,7 +18,7 @@
     없으면 행정 서명(att_inq, 알약이 근태 조회 때마다 갱신). 둘 다 없으면 안내만.
   · 이 페이지는 박동(on)을 안 보낸다 — 출근 여부를 아는 건 알약이고, 여기서 보내면 알약의 「출근 중」을 덮어쓴다(26 _sPoll_).
   · 2단계(10-11 유성 「B(+A)」·「go」, 26 브랜치 26-cards와 같이 배포): 톡톡·카카오 카드(r.ch) = 회사폰 알림을 26이 받아 만든 줄. 누르면 그 센터
-    파트너센터 채팅을 브라우저로(서버가 준 주소만) + 대기면 내 대화로 빨려 들기. 카드엔 「답장 전」·2분 없음(우리가 답했는지 모름) — 안 읽은 수만(10-12 카톡식, 누르면 읽음 = s_seen).
+    파트너센터 채팅을 브라우저로(서버가 준 주소만) + 대기면 내 대화로 빨려 들기. 카드엔 「답장 전」·2분 없음(우리가 답했는지 모름 — 카카오만 1시간 기다림, 12-02 v173 isLate) — 안 읽은 수만(10-12 카톡식, 누르면 읽음 = s_seen).
     이름 줄 = 이름 굵게 + 원래 이름 뱃지(서해구·연수구·미추홀구·카카오·홈페이지). 오른쪽 클릭 = 맨 위에 고정 / 이름 붙이기 / 대기로 돌려놓기(내 대화, 행정만).
     정본 = prototype/26_문의알리미_카드이름_프리뷰.html · 고정과이름 = prototype/26_문의채팅_고정과이름_검토_프리뷰.html. 감시 = scripts/19 tests/문의카드.test.js
 -->
@@ -714,11 +714,21 @@ var S = { tab: 'wait', wait: [], mine: [], live: {}, gver: '', cur: null, busy: 
 // seen = 이 창에서 읽은 줄 {id: 그때 마지막 시각} — 서버 목록이 읽음보다 늦게 와도 숫자가 다시 안 뜬다(새 글이 오면 시각이 바뀌어 다시 셈). skew = 서버 시각 − 이 PC 시각(10-12)
 function rowsOfTab(){ return S.tab === 'wait' ? S.wait : S.mine; }   // 한유성도 같은 두 칸 — mine = 누가 맡았든 맡은 대화
 function ownerName(emp){ return S.names[emp] || '행정'; }   // 이름을 아직 모르면(구판 26·19) 「행정」
-// 톡톡·카카오 카드(r.ch = 'nv'|'kk', 26 2단계) = 답은 파트너센터에서 해서 우리가 답했는지 모른다 → 「답장 전」·「2분 넘음」에 안 든다(5차). 안 읽은 수는 카드도 같이(10-12 — 봤는지는 안다)
+// 톡톡·카카오 카드(r.ch = 'nv'|'kk', 26 2단계) = 답은 파트너센터에서 해서 우리가 답했는지 모른다 → 「답장 전」·「2분 넘음」에 안 든다(5차, 카카오 기다림은 12-02 아래 isLate). 안 읽은 수는 카드도 같이(10-12 — 봤는지는 안다)
 function isCard(r){ return !!(r && r.ch); }
 // 상담 완료 중 = 26이 준 dn.on(완료한 뒤 학부모 새 글 없음). 완료한 방은 「2분 넘음」도 맨 위 붙음도 아니다(10-28 — 전화로 끝낸 방이 영영 맨 위에 남던 것)
 function isDone(r){ return !!(r && r.dn && r.dn.on); }
-function isLate(r){ return !isCard(r) && !isDone(r) && r.lastWho === 'v' && nowS() - new Date(r.lastAt).getTime() >= LATE_MS; }
+// 카카오 카드도 기다림(12-02 v173 — 유성 「권장대로」, 계획 prototype/26_문의채팅_다음한마디카드_사전계획_프리뷰.html 「지금」): 답은 카카오 화면에서 보내 받은함이 모른다 →
+//   학부모 마지막 글 1시간 뒤 주황 「N시간 기다림」 + 맨 위, 지우는 길 = 상담 완료(10-28 메뉴 그대로). 1시간 = 답하러 파트너센터를 오가는 사이엔 안 켜지게(홈페이지 2분은 실시간 채팅).
+//   12-01 0시(한국) 전 글은 빼요 — 그 전 카카오 방 6곳(10-28~11-25 마지막 글, 완료 표시 없음)이 첫날 한꺼번에 주황이 되지 않게. 톡톡 카드는 그대로(우리 답이 붙는 방, 안 붙는 방이 섞임).
+//   ⛔카카오 화면 안쪽 주소를 읽는 잇기는 안 지음 = 카카오비즈니스 이용약관 제19조 ② 1, 2(12-02 원문 대조). 알약 2분 다시 알림도 카드는 그대로 없음(widget INQ_LATE_MS)
+var KK_LATE_MS = 60 * 60000, KK_LATE_FROM = Date.parse('2026-11-30T15:00:00Z');
+function isLate(r){
+  if (!r || isDone(r) || r.lastWho !== 'v') return false;
+  var t = new Date(r.lastAt).getTime();
+  if (isCard(r)) return r.ch === 'kk' && t >= KK_LATE_FROM && nowS() - t >= KK_LATE_MS;
+  return nowS() - t >= LATE_MS;
+}
 // 순서 = 마지막 메시지 순(서버) · 「2분 넘음」 맨 위 → 고정 → 나머지(서버도 고정을 먼저 보내지만, 방금 누른 고정이 서버 답 전에 바로 올라가게 여기서도)
 function ordered(L){ return L.map(function(r, i){ return { r: r, i: i }; }).sort(function(a, b){ return ((isLate(b.r) ? 1 : 0) - (isLate(a.r) ? 1 : 0)) || ((b.r.pin ? 1 : 0) - (a.r.pin ? 1 : 0)) || (a.i - b.i); }).map(function(x){ return x.r; }); }
 function baseOf(r){ return isCard(r) ? (r.base || '') : '홈페이지'; }
@@ -741,7 +751,7 @@ function rowHtml(r){
   // 오른쪽 칸 = 위 글자(시각 / 「답장 전」 / 「N분 기다림」(옛 2분 넘음) / 「답장함」) + 아래 안 읽은 수(카톡처럼, 10-12 — 0이면 없음). 카드도 같은 자리
   var right, ub = unreadOf(r) > 0 ? '<span class="ub">' + (unreadOf(r) > 99 ? '99+' : unreadOf(r)) + '</span>' : '';
   if (isDone(r)) right = '<span class="el">' + esc(ago(r.lastAt)) + '</span>' + (ub || '<span class="ub ok" title="상담 완료">' + DONE_SVG + '</span>');   // 상담 완료(10-28) = 마지막 대화 시각 + 체크
-  else if (isCard(r)) right = '<span class="el">' + esc(ago(r.lastAt)) + '</span>' + ub;   // 카드 = 마지막 알림 시각 + 안 읽은 수(답했는지는 몰라도 봤는지는 안다)
+  else if (isCard(r) && !isLate(r)) right = '<span class="el">' + esc(ago(r.lastAt)) + '</span>' + ub;   // 카드 = 마지막 알림 시각 + 안 읽은 수(답했는지는 몰라도 봤는지는 안다)
   else if (r.lastWho === 'v') right = '<span class="el">' + (isLate(r) ? waitText(r) : (S.tab === 'mine' ? '답장 전' : esc(ago(r.lastAt)))) + '</span>' + ub;
   else right = '<span class="el">답장함</span>' + ub;
   var l1 = S.editing === r.id
@@ -1549,6 +1559,11 @@ T.addEventListener('contextmenu', function(e){
   cm.style.top = Math.max(8, Math.min(y, ar.height - cm.offsetHeight - 8)) + 'px';
 });
 T.addEventListener('scroll', function(){ if (cmSeq) closeCm(); });
+// 맨 아래 붙음 지키기(12-02 — 대기 중 답 줄, 근거 펼침, 띠, 여러 줄 입력이 대화 칸을 줄이면 맨 아래 학부모 글이 가려지던 것, 계획 프리뷰 「필요한가」 사진 ③):
+//   맨 아래(30px 안)를 보던 중에 칸 크기가 바뀌면 다시 맨 아래. 위로 올려 보던 중이면 그대로
+var tAtB = true;
+T.addEventListener('scroll', function(){ tAtB = T.scrollTop + T.clientHeight >= T.scrollHeight - 30; });
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(function(){ if (tAtB) T.scrollTop = T.scrollHeight; }).observe(T);
 function recallMsg(seq){
   var id = R.id, m = msgBySeq(seq); if (!id || !m) return;
   var keep = { text: m.text, file: m.file }, c = cid(), t0 = Date.now(), over = false;
