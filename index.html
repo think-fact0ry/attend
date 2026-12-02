@@ -104,6 +104,13 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .row .l{color:var(--g700);flex:none} /* 10차 유성: g600→g700 */
 .row .v{font-weight:700;color:var(--g900);text-align:right}
 .row .v.gr{color:var(--green-dark)}
+.row.tap{cursor:pointer}
+.row.tap .v{display:flex;align-items:center;gap:4px}
+.row.tap .v svg{width:16px;height:16px;color:var(--g400);flex:none}
+.row.tap:active{opacity:.6}
+.row .v.ph{color:var(--g400);font-weight:500}
+#calMatRow .v{white-space:nowrap}
+@media (max-width:400px){ #calMatRow .s{display:none} #calMatRow .a{display:block} #calMatRow .l .a+.a,#calMatRow .two2 .a+.a{margin-top:6px} #calMatRow .two2{text-align:right} } /* 폰 360 = 한 줄에 안 들어감(실측) → 이름과 날을 두 줄로 짝 맞춤 */
 .bplus{color:var(--green600)}
 .btn{width:100%;border:0;border-radius:15px;padding:17px;font:inherit;font-size:var(--fs-title);font-weight:700;cursor:pointer;transition:transform .12s;position:relative;overflow:hidden}
 .btn:active{transform:scale(.97)}
@@ -206,6 +213,7 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .day .n{font-size:var(--fs-body);font-weight:700;line-height:1.2}
 .day.off .n{color:var(--g300);opacity:.6}
 .day.hol .n{color:var(--red)}
+.day.mat .n{color:var(--green600)} /* 재료준비날, 재료나눔날 = 공휴일처럼 글자색만(유성 12-02) */
 .day.cur{background:var(--green100)} /* v6: 메인 .today 필 CSS와 충돌(8px 밀림 실측) → .cur로 분리 */
 .day.sel{background:#fff;box-shadow:0 1px 3px rgba(25,31,40,.08),0 8px 20px rgba(25,31,40,.10)} /* 11차 유성 픽=시안 3 이중 그림자(가까운+먼, §3.4 램프 내) — 보더 선택 폐지 */
 .day.cur.sel{background:var(--green100)} /* 오늘+선택=연두 유지 위에 같은 그림자 */
@@ -397,8 +405,8 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .pinpad button.empty{pointer-events:none}
 .pinpad .ripple{position:absolute;left:50%;top:50%;width:175%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle, rgba(58,138,95,.42) 0%, rgba(58,138,95,.16) 42%, rgba(58,138,95,0) 70%);transform:translate(-50%,-50%) scale(.2);pointer-events:none;z-index:0;animation:grip .58s ease-out forwards}
 @keyframes grip{0%{transform:translate(-50%,-50%) scale(.2);opacity:.95}100%{transform:translate(-50%,-50%) scale(1.75);opacity:0}}
-.shake{animation:shake .4s}
-@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.shake{animation:shake .28s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(1px)}} /* §4.9 표준 */
 
 /* ── 관리자 ── */
 .abody{padding:20px 24px calc(24px + env(safe-area-inset-bottom));flex:1;overflow-x:auto}
@@ -562,10 +570,18 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 .vsheet.on>*:nth-child(5){animation-delay:.46s}
 .vsheet.on>*:nth-child(6){animation-delay:.56s}
 .vsheet .cdate{font-size:var(--fs-sm);color:var(--g500);font-weight:600;margin-bottom:3px}
-.vsheet .ct{font-size:var(--fs-h3);font-weight:800;letter-spacing:-.3px;margin-bottom:13px}
+.vsheet .ct{font-size:var(--fs-sheet);font-weight:700;letter-spacing:-.5px;line-height:1.4;margin-bottom:13px} /* 옛 = 20px, 800, -.3, 줄간격 1.2(두 줄 사이 24px) */
 .vsheet .cb{font-size:var(--fs-body);color:var(--green-dark);font-weight:700;margin-bottom:10px}
 .vsheet .cm{font-size:var(--fs-sm);color:var(--g600);line-height:1.65;background:var(--g50);border-radius:12px;padding:12px 14px;margin-bottom:14px}
 .vsheet .btn{margin-top:8px}
+.vsheet.on.settled>*{animation:none} /* 등장이 끝난 시트 = 아이 등장 애니메이션 끔(shake가 먹히게) */
+.vsheet.on.settled>.shake{animation:shake .28s cubic-bezier(.36,.07,.19,.97)}
+#matSheet.under{z-index:619} /* 날짜 고르기가 위에 뜬 동안 = 그 딤(620) 아래 */
+#matSheet .ct{margin-bottom:22px} /* docs/1 「제목 → 첫 줄 간격 > 줄 ↔ 줄 간격」 + 06, 09, 22 시트 h2 아래 22 */
+#matSheet .ct.hs{margin-bottom:8px} /* 부제가 붙으면 제목 ↔ 부제 8(§4.4 부제 간격과 같음), 부제 아래 22 */
+#matSheet .msub{font-size:var(--fs-body);font-weight:400;color:var(--g600);line-height:1.6;margin-bottom:22px}
+#matSheet .tlink.later{display:block;width:100%;font-size:15px;font-weight:600;color:var(--g500);padding:14px;margin:4px 0 0} /* 「나중에」 버튼 = 09 .s-later 실값이 정본(docs/1 §4.16, 디자인 프리뷰 .sheet.ag .lk) */
+#dsFoot .tlink{display:block;margin:6px auto 0}
 .vsheet .cs2{font-size:var(--fs-sm);color:var(--g500);margin:10px 2px 0;text-align:center}
 
 /* ── 미기록일 옵션카드 (26차-13, 유성 08-15) — 3칸을 좌→우로 고르고 **아래 확정 버튼 하나** ──
@@ -769,6 +785,7 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
       <div class="rows">
         <div class="row"><span class="l">연차 사용</span><span class="v" id="calUsed">—</span></div>
         <div class="row"><span class="l">남은 연차</span><span class="v gr" id="calLeft">—</span></div>
+        <div class="row tap" id="calMatRow"><span class="l"><span class="a">재료준비날</span><span class="s"> / </span><span class="a">재료나눔날</span></span><span class="v" id="calMat">—</span></div>
       </div>
     </div>
   </section>
@@ -951,6 +968,7 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
   <div class="blockdim" id="blockDim"></div>
   <div class="vsheet noclose" id="missSheet"></div>
   <div class="vsheet close" id="rejSheet"></div>
+  <div class="vsheet close" id="matSheet"></div>
   <div class="blockdim" id="dsDim"></div>
   <div class="vsheet close dsheet" id="dateSheet">
     <div class="handle"></div>
@@ -961,6 +979,7 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
     </div>
     <div class="wdrow"><span class="wd">일</span><span class="wd">월</span><span class="wd">화</span><span class="wd">수</span><span class="wd">목</span><span class="wd">금</span><span class="wd">토</span></div>
     <div class="grid" id="dsGrid"></div>
+    <div id="dsFoot"></div>
   </div>
   <div class="mwheel" id="mWheel">
     <div class="mfade top"></div><div class="mfade bot"></div><div class="msel"></div>
@@ -1670,6 +1689,7 @@ function punchWhy(btn) {
   // 26차-13(유성 08-15): 미기록일 확정 버튼 — 못 누르는 사유가 **하나뿐**이라 문구가 갈리지 않는다
   //   (§4.9 "사유를 모르면 shake만"의 반대 경우 = 사유가 명확하니 말해 준다)
   if (btn.id === 'missConfirm') return '아직 고르지 않았어요. 위에서 하나를 골라 주세요';
+  if (btn.id === 'matGo') return '아직 날짜를 고르지 않았어요';
   if (!btn.closest('.punch')) return '';                 // 신청하기(날짜 미선택)=shake만 유지(이 라운드 범위 밖)
   if (state.punching) return '기록하는 중이에요. 잠시만 기다려 주세요';
   var r = state.status; if (!r) return '';
@@ -2059,7 +2079,7 @@ function initSheetDrag(sh, onClose) {
     // ⚠️07-23 실사고: setPointerCapture가 시트 안 모든 탭을 삼켜 .day(날짜 셀)·.mchev(월 이동) 클릭이 죽었음 — 인터랙티브 요소는 캡처 제외
     //   26차-14: `.tw-ap`(오전/오후 표시) 추가 — button→span이 되면서 이 목록에 안 들어 있으면 탭이 시트 드래그로 먹힌다
     //   11-04: `.mopt`(퇴근 시트의 늦은 퇴근 3칸) 추가 — 빠지면 칸 누름이 시트 끌기로 먹힌다(가드 목록 ①)
-    if (e.target.closest('.btn') || e.target.closest('input') || e.target.closest('.day') || e.target.closest('.mchev') || e.target.closest('.tw-ap') || e.target.closest('.mopt')) return;
+    if (e.target.closest('.btn') || e.target.closest('input') || e.target.closest('.day') || e.target.closest('.mchev') || e.target.closest('.tw-ap') || e.target.closest('.mopt') || e.target.closest('.fbox') || e.target.closest('.tlink')) return;
     startY = e.clientY; dy = 0; sh.classList.add('grab'); try { sh.setPointerCapture(e.pointerId); } catch (err) { }
   });
   sh.addEventListener('pointermove', function (e) {
@@ -2328,7 +2348,7 @@ function renderOverlays(r) {
     info.textContent = kDateShort(miss.date) + ' 기록이 비어 있어요. 출근한 뒤에 남길 수 있어요';
     return;
   }
-  if (!miss) { hideBlockSheet(); info.style.display = 'none'; return; }
+  if (!miss) { hideBlockSheet(); info.style.display = 'none'; matMaybeAsk(); return; }
   info.style.display = 'none';
   showMissSheet(miss, r);
 }
@@ -2587,7 +2607,7 @@ function renderCal(r) {
       leaveTxt = confirmedReq ? confirmedReq.kind : (evLeave.hours === 2 ? (evLeave.type === '병가' ? '병가' : '반차') : evLeave.type);
     }
     var el = document.createElement('div');
-    el.className = 'day' + (d.work ? '' : ' off') + (d.hol ? ' hol' : '') + (leaveTxt ? ' leave' : '') + (d.date === r.today ? ' cur' : '') + (d.date === state.calSel ? ' sel' : '');
+    el.className = 'day' + (d.work ? '' : ' off') + (d.hol ? ' hol' : '') + (matKindOn(d.date) ? ' mat' : '') + (leaveTxt ? ' leave' : '') + (d.date === r.today ? ' cur' : '') + (d.date === state.calSel ? ' sel' : '');
     var n = +d.date.slice(8, 10);
     var dots = d.dots.map(function (k) {
       if (k === 'mx') return '<span class="d ring ' + (d.late ? 'rla' : 'rok') + '"></span>'; // 퇴근미체크=링(출근 상태색)
@@ -2622,9 +2642,10 @@ function renderCal(r) {
       var rchip = sel.remoteOut ? '<span class="rchip">' + IC.phone + '직접 입력</span>' : '';
       parts.push(calRow(IC.inout, segTxt + rchip, '출퇴근', sel.late ? 'color:var(--warn-weak-fg)' : '')); // 라벨 '출근~퇴근'→'출퇴근'(17차 유성)
       parts.push(calRow(IC.clock, fmtMin(sel.workedMin), '근무'));
-    } else if (!sel.leaves.length) {
+    } else if (!sel.leaves.length && !matKindOn(sel.date)) {
       parts.push(calRow(IC.none, '기록이 없어요', '', 'color:var(--g400);font-weight:600'));
     }
+    if (matKindOn(sel.date)) parts.push(calRow(IC.leaf, MAT_NAME[matKindOn(sel.date)], '일정', 'color:var(--green-dark)'));
     sel.leaves.forEach(function (l) {
       if (l.pending) return; // 대기 신청은 아래 requests 줄에서
       parts.push(calRow(IC.leaf, l.hours === 4 ? '하루 4h' : '반차 2h', l.type, 'color:var(--green-dark)'));
@@ -2678,7 +2699,190 @@ function renderCal(r) {
   $('progFill').style.width = pct + '%';
   $('calUsed').textContent = fmtMin(r.monthDedMin + (r.monthUnpaidMin || 0)) + (r.monthUnpaidMin ? ' (무급 ' + fmtMin(r.monthUnpaidMin) + ' 포함)' : '');
   $('calLeft').innerHTML = fmtBal(r.balance);
+  matCalRow(r.month.ym);
 }
+
+/* ── 재료준비날, 재료나눔날(유성 12-02) — 근태 기록이 아니다. 부재중 카톡 「○까지 확인」이 그날을 건너뛰는 데만 쓴다.
+   로그인 직후 닫을 수 있는 시트로 묻고(못 닫는 시트가 먼저), 나의 근태 캘린더 아래 요약 줄에서 고친다.
+   한 달에 재료준비날 하루, 재료나눔날 하루. 프리뷰 사본은 기억만(실제 = 19 서버 이벤트 「재료날」). ── */
+var MAT_NAME = { prep: '재료준비날', share: '재료나눔날' };
+var MAT_ASK_FROM = '2027-01';            // 로그인 시트는 1월부터(12월 = 12/11 준비, 12/14 나눔으로 정해짐 — 유성 12-02). 데모 &matask=1이면 아무 달이나
+function matState(ym) {                  // 그 달 두 날 = 이 사람 「재료날」 마지막 줄(19 `_matday_`, 25 `_matOff_`와 같은 규칙)
+  var out = { prep: '', share: '' }, evs = (state.db && state.db.events) || [];
+  for (var i = 0; i < evs.length; i++) { var e = evs[i]; if (e.type === '재료날' && e.val && e.val.ym === ym) out = { prep: e.val.prep || '', share: e.val.share || '' }; }
+  return out;
+}
+var matLaterMem = {};                    // 로그인 시트를 그날 다시 안 띄움 — localStorage att_mat_later:<사번>(공용 PC = 계정마다, 막히면 이 창 안 기억)
+function matLaterKey() { return 'att_mat_later:' + (store.emp || ''); }
+function matLaterGet() { var k = matLaterKey(); try { return DEMO ? (matLaterMem[k] || '') : (localStorage.getItem(k) || matLaterMem[k] || ''); } catch (e) { return matLaterMem[k] || ''; } }
+function matLaterSet(d) { var k = matLaterKey(); matLaterMem[k] = d; if (DEMO) return; try { localStorage.setItem(k, d); } catch (e) { } }
+var matCtx = null;                       // { ym, fromLogin, saved, draft }
+var MAT_CAL_SVG = '<svg class="li" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
+var MAT_CHEV_SVG = '<svg class="li" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>';
+function matKindOn(date) {
+  var m = matState(date.slice(0, 7));
+  return m.prep === date ? 'prep' : (m.share === date ? 'share' : '');
+}
+function matDayLab(d) { return (+d.slice(8, 10)) + '일 (' + '일월화수목금토'[new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)).getDay()] + ')'; }
+function matPred(ym) { // 예측 = 셋째 주 월요일(나눔), 그 앞 금요일(준비). 그 월요일이 근무일이 아니면 다음 주(8월 = 8/17 대체공휴일 → 8/24)
+  var db = state.db, swaps = AttEngine.swapOverrides(db.events, db.settings);
+  var mons = AttEngine.monthDates(ym).filter(function (d) { return new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)).getDay() === 1; });
+  var share = mons[2];
+  if (share && !AttEngine.dayPlan(share, db.settings, swaps).work && mons[3]) share = mons[3];
+  return { share: share, prep: AttEngine.addDays(share, -3) };
+}
+function matMaybeAsk() {
+  if (ovBusy || !state.db || state.db.exempt) return;   // 근태 면제 계정(한유성, 시험 계정) = 재료날 없음
+  var today = applyToday(), ym = today.slice(0, 7);
+  if ((ym < MAT_ASK_FROM && !(DEMO && /[?&]matask=1/.test(location.search))) || matLaterGet() === today) return;
+  var m = matState(ym);
+  if (m.prep && m.share) return;                         // 둘 다 적힌 달은 안 묻는다
+  if (today > (m.share || matPred(ym).share)) return;    // 그달 재료나눔날이 지났으면 안 묻는다(다음 달 1일부터)
+  matOpen(ym, true);
+}
+function matOpen(ym, fromLogin) {
+  var saved = matState(ym);
+  matCtx = { ym: ym, fromLogin: fromLogin, saved: { prep: saved.prep || '', share: saved.share || '' }, draft: { prep: saved.prep || '', share: saved.share || '' } };
+  ovBusy = true;
+  matRender();
+  var sh = $('matSheet');
+  initSheetDrag(sh, function () { matClose(true); });
+  $('blockDim').classList.add('on');
+  sh.classList.remove('settled');
+  setTimeout(function () { sh.classList.add('on'); }, 20);
+  setTimeout(function () { sh.classList.add('settled'); }, 1200);   // 순차 등장(마지막 지연 .56s + .6s) 뒤 — 그 전엔 shake가 등장 애니메이션에 먹힌다
+}
+function matRender() {
+  var c = matCtx, sh = $('matSheet'), pred = matPred(c.ym), M = +c.ym.slice(5, 7);
+  function fld(k) {
+    var v = c.draft[k];
+    return '<div class="fld"><label>' + MAT_NAME[k] + '</label><div class="fbox" data-k="' + k + '">' +
+      (v ? '<span>' + matDayLab(v) + '</span>' : '<span class="ph">예측 ' + matDayLab(pred[k]) + '</span>') + MAT_CAL_SVG + '</div></div>';
+  }
+  // 「적기」 = 아직 안 적힌 날이 있을 때만. 이미 적힌 날을 바꾸거나 비우는 건 가운데 확인 창(§4.4)에서 바로 남긴다
+  var changed = c.draft.prep !== c.saved.prep || c.draft.share !== c.saved.share;
+  var needGo = !(c.saved.prep && c.saved.share);
+  // 제목: 로그인 + 둘 다 빈 달 = 두 줄 질문 + 부제 / 하나만 적힌 다음 날 = 남은 하나만 묻는 한 줄 / 캘린더 = 요약 줄 이름
+  var miss = !c.saved.prep && !c.saved.share ? '' : (!c.saved.prep ? 'prep' : (!c.saved.share ? 'share' : ''));
+  var head = !c.fromLogin ? '<div class="ct">' + M + '월 재료준비날 / 재료나눔날</div>'
+    : miss ? '<div class="ct">' + M + '월 ' + MAT_NAME[miss] + '이 정해졌나요?</div>'
+    : '<div class="ct hs">' + M + '월 재료준비날과<br>재료나눔날이 정해졌나요?</div><div class="msub">하루만 정해졌다면 그날만 적어 주세요</div>';
+  sh.innerHTML = '<div class="handle"></div>' + head +
+    fld('prep') + fld('share') +
+    (needGo ? '<button class="btn fill" id="matGo"' + (changed ? '' : ' disabled') + '>적기</button>' : '') +
+    (c.fromLogin ? '<button class="tlink later" id="matLater">아직 안 정해졌어요</button>' : '');
+  Array.prototype.forEach.call(sh.querySelectorAll('.fbox'), function (b) { b.addEventListener('click', function () { matPickOpen(b.dataset.k); }); });
+  if (needGo) sh.querySelector('#matGo').addEventListener('click', matSave);
+  if (c.fromLogin) sh.querySelector('#matLater').addEventListener('click', function () { matClose(true); });
+}
+function matDrop() { // 잠금 = 재료 시트·날짜 시트를 조용히 내림(그날 「아직」 표시 안 남김 — 다음 로그인에 다시 물음)
+  if (ds.open) closeDateSheet();
+  var sh = $('matSheet');
+  if (sh.classList.contains('on')) { sh.classList.remove('on', 'under'); $('blockDim').classList.remove('on'); ovBusy = false; }
+  matCtx = null;
+}
+function matClose(later) {
+  var sh = $('matSheet');
+  if (!sh.classList.contains('on')) return;
+  sh.classList.remove('on'); $('blockDim').classList.remove('on'); ovBusy = false;
+  if (matCtx && matCtx.fromLogin) { matLaterSet(applyToday()); if (later) toast('다음 날 다시 여쭤볼게요'); }
+}
+$('blockDim').addEventListener('click', function () { if ($('matSheet').classList.contains('on')) matClose(true); });
+function matPickOpen(k) {
+  ds.mat = { k: k }; ds.ym = matCtx.ym; ds.open = true;
+  $('dsPrev').style.visibility = $('dsNext').style.visibility = 'hidden';   // 그달만 고른다
+  matBuildDs();
+  $('blockDim').classList.remove('on');                                     // 딤은 한 겹만(날짜 시트 딤)
+  $('matSheet').classList.add('under');                                     // 뒤 시트도 그 딤 아래로(안 내리면 폰에서 윗부분이 밝게 비친다)
+  $('dsDim').classList.add('on');
+  setTimeout(function () { $('dateSheet').classList.add('on'); }, 20);
+}
+function matBuildDs() {
+  var db = state.db, today = applyToday(), k = ds.mat.k, other = k === 'prep' ? 'share' : 'prep';
+  var swaps = AttEngine.swapOverrides(db.events, db.settings);
+  $('dsTitle').textContent = (+ds.ym.slice(5, 7)) + '월 ' + MAT_NAME[k];
+  var g = $('dsGrid'); g.innerHTML = '';
+  var first = new Date(+ds.ym.slice(0, 4), +ds.ym.slice(5, 7) - 1, 1).getDay();
+  for (var b = 0; b < first; b++) { var bd = document.createElement('div'); bd.className = 'day blank'; g.appendChild(bd); }
+  var pre = matCtx.draft[k] || (function () { var p = matPred(ds.ym)[k]; return p; })();
+  AttEngine.monthDates(ds.ym).forEach(function (d) {
+    var can = AttEngine.dayPlan(d, db.settings, swaps).work && d >= today && d !== matCtx.draft[other];
+    var el = document.createElement('div');
+    el.className = 'day' + (can ? '' : ' off blank') + (can && d === pre ? ' pick' : '') + (d === today ? ' cur' : '');
+    el.innerHTML = '<span class="n">' + (+d.slice(8, 10)) + '</span>';
+    if (can) el.addEventListener('click', function () {
+      var was = matCtx.saved[k];
+      if (was && d !== was) {               // 이미 적힌 날 → 바꿀지 묻고 바로 남김(유성 12-02 「x일인데 이 날로 교체할까요?」)
+        openConfirm(matDayLab(d) + matRo(d) + ' 바꿀까요?', MAT_NAME[k] + '은 지금 ' + matDayLab(was) + '이에요', '바꾸기',
+          function () { matCommit(k, d); }, { keep: '그대로 두기', tone: 'green' });
+        return;
+      }
+      matCtx.draft[k] = d; closeDateSheet(); matRender();
+    });
+    g.appendChild(el);
+  });
+  $('dsFoot').innerHTML = matCtx.draft[k] ? '<button class="tlink" id="matClear">날짜 비우기</button>' : '';
+  if (matCtx.draft[k]) $('matClear').addEventListener('click', function () {
+    var was = matCtx.saved[k];
+    if (was) {
+      openConfirm(MAT_NAME[k] + '을 비울까요?', '지금 ' + matDayLab(was) + '이에요', '비우기',
+        function () { matCommit(k, ''); }, { keep: '그대로 두기', tone: 'green' });
+      return;
+    }
+    matCtx.draft[k] = ''; closeDateSheet(); matRender();
+  });
+}
+function matRo(d) { return '목금'.indexOf(matDayLab(d).slice(-2, -1)) >= 0 ? '으로' : '로'; } // 「14일 (월)로」, 「18일 (금)으로」
+function matStoreSet(ym, v, onFail) { // 낙관 반영(로컬 원장에 먼저) → 19 `matday`. 실패 = 되돌리고 창으로(완료 토스트를 이미 봤으므로 §4.5)
+  var ev = { at: localStamp(), emp: store.emp, date: applyToday(), type: '재료날', val: { ym: ym, prep: v.prep || '', share: v.share || '' } };
+  var rollback = optimisticEvents([ev]);
+  var recal = function () { if ($('s-cal').classList.contains('on')) loadCal(); };
+  state.applying = true;                 // 비행 중 폴링이 서버 원장(아직 이 줄 없음)으로 되돌리는 레이스 차단(missWrite와 같음)
+  api('matday', { ym: ym, prep: ev.val.prep, share: ev.val.share, cid: cid() }, true).then(function (rr) {
+    state.applying = false;
+    if (!rr.ok) { rollback(); recal(); if (onFail) onFail(); openAlert('재료날이 남지 않았어요', rr.error || '잠시 후 다시 시도해 주세요'); return; }
+    rollback.settle(); adoptOrSync(rr, recal);
+  }).catch(function () { state.applying = false; rollback(); recal(); if (onFail) onFail(); openAlert('재료날이 남지 않았어요', '연결이 안 돼요'); });
+}
+function matCommit(k, d) { // 적힌 날 바꾸기, 비우기 = 확인 창 뒤 바로 남김(다른 칸에 고르던 날은 그대로 둠)
+  var c = matCtx, v = { prep: c.saved.prep, share: c.saved.share }, was = c.saved[k];
+  v[k] = d;
+  matStoreSet(c.ym, v, function () {   // 서버가 안 받음 = 시트가 열려 있으면 그 칸도 옛 날로
+    if (matCtx !== c) return;
+    c.saved[k] = was; c.draft[k] = was;
+    if ($('matSheet').classList.contains('on')) matRender();
+  });
+  c.saved[k] = d; c.draft[k] = d;
+  closeDateSheet();
+  toast(d ? MAT_NAME[k] + '을 ' + (+d.slice(8, 10)) + '일로 바꿨어요' : MAT_NAME[k] + '을 비웠어요', true);
+  if (c.saved.prep && c.saved.share && c.draft.prep === c.saved.prep && c.draft.share === c.saved.share) matClose(false); else matRender();
+  if ($('s-cal').classList.contains('on')) loadCal();
+}
+function matSave() {
+  var c = matCtx, set = [];
+  ['prep', 'share'].forEach(function (k) {
+    if (c.draft[k] && c.draft[k] !== c.saved[k]) set.push(MAT_NAME[k] + ' ' + (+c.draft[k].slice(8, 10)) + '일');
+  });
+  matStoreSet(c.ym, c.draft);
+  matClose(false);
+  var left = !c.draft.prep ? 'prep' : (!c.draft.share ? 'share' : '');
+  toast(set.join(', ') + '로 적었어요' + (left && c.fromLogin ? '\n' + MAT_NAME[left] + '은 다음 날 다시 여쭤볼게요' : ''), true);
+  if ($('s-cal').classList.contains('on')) loadCal();
+}
+function matCalRow(ym) { // 캘린더 아래 요약 줄 — 보는 달 기준. 지난 달은 적힌 게 있을 때만 보이고 못 고친다
+  var row = $('calMatRow'), v = $('calMat'), today = applyToday(), m = matState(ym);
+  if (state.db && state.db.exempt) { row.style.display = 'none'; return; }   // 면제 계정엔 요약 줄도 없음
+  var open = ym >= today.slice(0, 7);
+  if (!open && !m.prep && !m.share) { row.style.display = 'none'; return; }
+  row.style.display = '';
+  row.classList.toggle('tap', open);
+  row.dataset.ym = open ? ym : '';
+  var A = function (d) { return '<span class="a">' + (d ? matDayLab(d).replace(' ', '') : '—') + '</span>'; };
+  var txt = (m.prep || m.share) ? '<span class="two2">' + A(m.prep) + '<span class="s"> / </span>' + A(m.share) + '</span>' : '아직 안 적었어요';
+  v.className = 'v' + ((m.prep || m.share) ? '' : ' ph');
+  v.innerHTML = txt + (open ? MAT_CHEV_SVG : '');
+}
+$('calMatRow').addEventListener('click', function () { var ym = this.dataset.ym; if (ym) matOpen(ym, false); });
 
 /* ── 신청 ── */
 var apply = { kind: '연차', hours: 4, half: 'front', date: '' };
@@ -2726,6 +2930,7 @@ function dsHasPick(ym) { // 그 달에 고를 수 있는 날이 있나(근무일
 }
 function openDateSheet() {
   if (!state.db) { syncNow(function () { openDateSheet(); }); return; }
+  ds.mat = null;
   ds.ym = (apply.date || applyToday()).slice(0, 7);
   // 월말·근태 시작 전이면 이번 달에 고를 날이 없음 → 고를 수 있는 첫 달로 열기(연차=앞으로, 병가=뒤로)
   for (var t = 0; t < 3 && !dsHasPick(ds.ym); t++) ds.ym = apply.kind === '연차' ? nextYm(ds.ym) : prevYm(ds.ym);
@@ -2734,8 +2939,11 @@ function openDateSheet() {
   $('dsDim').classList.add('on');
   setTimeout(function () { $('dateSheet').classList.add('on'); }, 20);
 }
-function closeDateSheet() { ds.open = false; $('dateSheet').classList.remove('on'); $('dsDim').classList.remove('on'); }
+function closeDateSheet() { ds.open = false; $('dateSheet').classList.remove('on'); $('dsDim').classList.remove('on');
+  if (ds.mat) { ds.mat = null; $('dsFoot').innerHTML = ''; $('dsPrev').style.visibility = $('dsNext').style.visibility = ''; $('matSheet').classList.remove('under'); $('blockDim').classList.add('on'); }
+}
 function buildDsCal() {
+  if (ds.mat) { matBuildDs(); return; }
   var db = state.db, today = applyToday();
   var swaps = AttEngine.swapOverrides(db.events, db.settings);
   $('dsTitle').textContent = ymTitle(ds.ym);
@@ -2971,6 +3179,7 @@ function loadMe() {
 }
 // 진입/잠금 해제 공용(2차) — PIN 4자리 → login(전 구성원 매치·emp+세션 토큰 발급). 등록코드 폐기. 취소 없음.
 function loginGate() {
+  matDrop();
   go('main'); inqUnload(); mainSkeleton();   // 문의 채팅 안 창도 내린다(학부모 글이 잠금 뒤에 남지 않게 — 10-10)
   clearTimeout(idleTimer); idleTimer = null;   // 잠긴 동안 묵은 유휴 타이머가 터져 키패드를 다시 띄우지(입력 중인 숫자를 날리지) 않게 — 잠금 길이 lockNow만이 아니다(서버 거절·부팅·알약)
   pinPrompt({
@@ -3014,6 +3223,7 @@ function closeTopLayer() {
     pinHelpers.close(); return true;
   }
   if ($('dateSheet').classList.contains('on')) { closeDateSheet(); return true; }
+  if ($('matSheet').classList.contains('on')) { matClose(true); return true; }
   if ($('rejSheet').classList.contains('on')) { $('rejSheet').classList.remove('on'); $('blockDim').classList.remove('on'); return true; }
   if ($('outSheet').classList.contains('on')) { hideSheet(); return true; }
   if ($('pcSheet').classList.contains('on')) { hidePcSheet(); return true; }
@@ -3846,6 +4056,7 @@ function demoEv(date, type, val, flag, src) {
     demoEv('2026-08-13', '반려', { target: 'demo-rej', memo: '그날 서해구 행사 지원이 있어요. 8월 다른 주는 다 괜찮으니 편한 날짜로 다시 신청해 주세요.' });
   }
   demoEv(today, '출근', '11:02:00'); // 오늘 근무 중
+  if (/[?&]mat=set/.test(location.search)) demoEv(today, '재료날', { ym: '2026-08', prep: '2026-08-21', share: '2026-08-24' }); // 재료날 적힌 달(12-02)
 })();
 function demoSync() {
   // ⚠️events=state.db와 참조 공유(도장 낙관 렌더가 이 공유에 의존, 07-24) — 낙관 쓰기 액션(request·cancel)은 아래서 tmp 이벤트를 '채택'하지 append 금지(12차)
@@ -3855,6 +4066,7 @@ function demoApi(action, data) {
   data = data || {};
   var today = '2026-08-14', E = AttEngine;
   if (action === 'sync') return Promise.resolve(demoSync());
+  if (action === 'matday') { demoEv(today, '재료날', { ym: data.ym, prep: data.prep || '', share: data.share || '' }); return Promise.resolve({ ok: true }); } // 실서버처럼 원장에 남김(같은 값이 두 줄이어도 마지막 줄이 이김)
   if (action === 'punch') {
     // 07-24 낙관적 렌더: 이벤트는 doPunch가 이미 로컬 원장에 넣었다 → 여기서 또 넣으면 2번 찍힌다.
     //   응답은 서버 시각만 돌려준다(실서버와 동일 계약). `&pf=1`=실패 응답(롤백 확인용 씬).
