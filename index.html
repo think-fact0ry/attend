@@ -1572,6 +1572,9 @@ function calView(ym) { // 서버 _month_와 같은 모양
 }
 // sync 페이로드(원장+설정) 채택 — sync·login 응답이 같은 모양이라 한 곳에서만 조립한다(형태가 갈리면 조용히 어긋난다)
 function adoptSync(r) {
+  // 12-02 검수 A4: 퇴근 1.5초 잠금(lockNow = state.db를 비움) 뒤에 도착한 쓰기 응답이 잠금 화면 뒤에서 원장을 다시 채우던 것.
+  //   syncNow는 보낼 때 잠금을 보지만, 쓰기 응답(adoptOrSync)은 여기로 바로 온다. 다음 로그인 sync가 진실을 다시 받는다.
+  if (localStorage.getItem('att_locked') && !DEMO) return null;
   if (!IS_HOST && r && 'inq' in r) inqAdopt(r);   // 한유성 문의 폰(10-18) — 조회마다 새 보기 서명(폰 열쇠를 실어 보냈을 때만 서버가 inq 칸을 준다)
   state.db = {
     // 아직 확답이 안 온 낙관 이벤트를 서버본 **위에** 다시 얹는다 — 다른 요청의 응답이 내 방금 기록을
@@ -1589,17 +1592,20 @@ function adoptSync(r) {
   return c;
 }
 function adoptOrSync(r, cb) { // 쓰기 응답에 sync 페이로드가 얹혀 오면(2026-07-25 서버 계약) 추가 왕복 없이 채택, 아니면 예전처럼 sync
-  if (r && r.events && r.settings) { var c = adoptSync(r); if (cb) cb(c); }
+  if (r && r.events && r.settings) { var c = adoptSync(r); if (c && cb) cb(c); }
   else syncNow(cb);
 }
 function syncNow(cb) {
   if (localStorage.getItem('att_locked') && !DEMO) return; // 잠금 중 재적재 금지(9차 폴링 가드의 전 경로판 — 11차)
+  var sent = writeSeq;
   api('sync').then(function (r) {
+    if (sent !== writeSeq) { if (cb && cb.again) cb.again(); else syncNow(cb); return; }   // 보낸 뒤 쓰기가 오갔다 = 옛 원장일 수 있는 응답(위 writeSeq) → 버리고 다시. 폴링은 처음부터(cb.again — 기준선, 비행 중 가드를 새로 잡게. 12-02 리뷰)
     if (!r.ok) {
       if (r.code === 'auth') { hostDiag('pin-server-rejected'); localStorage.removeItem('att_token'); loginGate(); return; } // 서버가 세션을 거절 = 남은 후보 둘 중 나머지
       toast(r.error); return;
     }
     var c = adoptSync(r);
+    if (!c) return;   // 그사이 잠김 = 채택 안 함(A4) — 콜백에 null을 넘기면 pollSnap이 터져 잠금 화면에 거짓 「연결이 안 돼요」(12-02 리뷰)
     if (cb) cb(c);
   }).catch(function () { toast('연결이 안 돼요. 새로고침해 주세요'); });
 }
@@ -1613,7 +1619,23 @@ function instId() {
   if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()).slice(0, 12); localStorage.setItem('att_inst', v); }
   return v;
 }
+/* 🔢 writeSeq(12-02 검수 A1 — 「비행 중 상태를 늦은 응답이 덮음」 다섯 번째 부류, 알약 26차-10 `sent`와 같은 모양·같은 이름):
+     원장을 바꾸는 쓰기가 **나갈 때와 끝날 때마다** +1. 조회(sync)는 보낼 때 값을 잡고, 도착했을 때 다르면
+     「내가 보낸 뒤에 쓰기가 오갔다 = 이 응답은 그 쓰기 전 원장일 수 있다」로 보고 버린 뒤 다시 읽는다.
+     옛 판은 pollTick이 **보낼 때만** punching·applying을 봤다 → 조회가 먼저 나가고 그 뒤 쓰기가 끝나면
+     옛 조회가 취소한 카드·남긴 미기록일을 되살렸다(다음 60초 조회까지). 쓰기 목록 = 원장(근태이력)에 줄을 남기는 액션. */
+var writeSeq = 0;
+function isLedgerWrite(action) {
+  return /^(punch|amend|request|cancel|ack|extwork|more|matday)$/.test(action) || (/^admin_/.test(action) && !/^admin_(summary|weekly15)$/.test(action));
+}
 function api(action, data, isWrite) {
+  if (isLedgerWrite(action)) {
+    writeSeq++;
+    return apiRaw(action, data, isWrite).then(function (r) { writeSeq++; return r; }, function (e) { writeSeq++; throw e; });
+  }
+  return apiRaw(action, data, isWrite);
+}
+function apiRaw(action, data, isWrite) {
   if (DEMO) return demoApi(action, data);
   var body = Object.assign({ action: action, token: store.token, emp: store.emp, inst: instId() }, data || {});
   var dev = store.dev;
@@ -1883,6 +1905,9 @@ function doPunch(kind, timeHm) {
     var i = db.events.indexOf(optimistic);
     if (i >= 0) db.events.splice(i, 1);
     $('doneOv').classList.remove('on');
+    // 12-02 검수 A8: 낙관 출근 렌더가 밀린 미기록일(닫을 수 없음)이나 재료날 시트를 띄웠는데 출근이 실패하면, 옛 판은 ovBusy 때문에
+    //   다시 그려도 시트가 그대로 남아 출근 버튼을 덮었다(21차 「출근 전엔 안 띄움」의 실패 길). 출근 전 상태로 걷고 다시 그린다
+    if (kind === 'in') { hideBlockSheet(); matDrop(); ovBusy = false; }
     if (localStorage.getItem('att_locked')) { toast('퇴근이 기록되지 않았어요. 로그인해서 다시 확인해 주세요'); return; } // 낙관적 잠금 후 실패 — 잠금 화면 위 토스트만(뒤에서 데이터 재적재 금지)
     if (resync || state.db !== db) refreshMain();
     else { var c2 = compose(); state.status = c2; renderMain(c2); }
@@ -2349,7 +2374,8 @@ function renderOverlays(r) {
     info.textContent = kDateShort(miss.date) + ' 기록이 비어 있어요. 출근한 뒤에 남길 수 있어요';
     return;
   }
-  if (!miss) { hideBlockSheet(); info.style.display = 'none'; matMaybeAsk(); return; }
+  // 12-02 검수 A10: 재료날 시트도 위 21차 규칙대로 오늘 출근 뒤에(옛 판은 출근 전 11시에 출근 버튼까지 덮었다). 출근 직후 재렌더에서 뜬다
+  if (!miss) { hideBlockSheet(); info.style.display = 'none'; if (!beforeTodayIn) matMaybeAsk(); return; }
   info.style.display = 'none';
   showMissSheet(miss, r);
 }
@@ -2518,11 +2544,13 @@ function pollTick(immediate) {
   var prev = pollKey;
   var prevCards = state.status ? (state.status.cards || []) : [];
   var prevRejN = state.status ? (state.status.rejections || []).length : 0;
-  syncNow(function (c) {
+  var cb = function (c) {
     var k = pollSnap(c);
     pollKey = k;
     if (prev && k !== prev) { var m = describeChange(prevCards, prevRejN, c); if (m) toast(m, m !== '바뀐 내용을 반영했어요'); }
-  });
+  };
+  cb.again = function () { pollTick(immediate); };   // 쓰기 뒤 다시 물을 땐 기준선부터 새로(안 그러면 내 쓰기를 「바뀐 내용」으로 알림)
+  syncNow(cb);
 }
 setInterval(function () { pollTick(false); }, 60000);
 document.addEventListener('visibilitychange', function () { if (!document.hidden) pollTick(true); });
@@ -2585,7 +2613,11 @@ $('calNext').addEventListener('click', function () { state.calYm = shiftYm(state
   function end(e) {
     if (startY === null) return;
     wheel.classList.remove('grab');
-    if (!moved && e && e.target.closest('.mitem')) select(months.indexOf(e.target.closest('.mitem').dataset.ym), false);
+    // 12-02 검수 A18: pointerdown에서 바퀴가 포인터를 잡아서(setPointerCapture) pointerup의 target은 늘 바퀴 자신이다
+    //   → 옛 판은 누른 달을 못 찾아 가운데 달을 다시 골랐다(누름이 아무 일도 안 함). 누른 자리의 요소로 찾는다
+    var hit = (!moved && e) ? document.elementFromPoint(e.clientX, e.clientY) : null;
+    hit = hit && hit.closest ? hit.closest('.mitem') : null;
+    if (hit) select(months.indexOf(hit.dataset.ym), false);
     else select(Math.round((BASE - offY) / ITEM), true);
     startY = null;
   }
@@ -2704,7 +2736,7 @@ function renderCal(r) {
 }
 
 /* ── 재료준비날, 재료나눔날(유성 12-02) — 근태 기록이 아니다. 부재중 카톡 「○까지 확인」이 그날을 건너뛰는 데만 쓴다.
-   로그인 직후 닫을 수 있는 시트로 묻고(못 닫는 시트가 먼저), 나의 근태 캘린더 아래 요약 줄에서 고친다.
+   로그인 직후 닫을 수 있는 시트로 묻고(못 닫는 시트가 먼저 — 단 오늘 출근 전이면 출근 뒤에: 12-02 검수 A10, 21차 「출근 버튼을 덮지 않는다」), 나의 근태 캘린더 아래 요약 줄에서 고친다.
    한 달에 재료준비날 하루, 재료나눔날 하루. 프리뷰 사본은 기억만(실제 = 19 서버 이벤트 「재료날」). ── */
 var MAT_NAME = { prep: '재료준비날', share: '재료나눔날' };
 var MAT_ASK_FROM = '2027-01';            // 로그인 시트는 1월부터(12월 = 12/11 준비, 12/14 나눔으로 정해짐 — 유성 12-02). 데모 &matask=1이면 아무 달이나
@@ -3037,6 +3069,8 @@ function optimisticEvents(evs) {
   evs.forEach(function (e) { state.db.events.push(e); inflight.push({ e: e, at: at }); });
   var c = state.status = compose(); renderMain(c); pollKey = pollSnap(c);
   var fn = function rollback() { // 이미 sync가 원장을 갈아끼웠으면 indexOf=-1 → 자연 no-op(서버 진실 우선)
+    // 12-02 검수 A4: 쓰기 중에 잠겼으면(lockNow = state.db null) 원장이 없다 — 옛 판은 여기서 터져 실패 알림이 안 떴다
+    if (!state.db) { evs.forEach(dropInflight); return; }
     evs.forEach(function (e) { var i = state.db.events.indexOf(e); if (i >= 0) state.db.events.splice(i, 1); dropInflight(e); });
     var c2 = state.status = compose(); renderMain(c2); pollKey = pollSnap(c2);
   };
@@ -3046,6 +3080,9 @@ function optimisticEvents(evs) {
   return fn;
 }
 function openAlert(title, sub) { // 단순 알림 다이얼로그(버튼 1 — §4.5). 낙관 완료를 이미 본 뒤의 실패는 토스트론 부족
+  // 12-02 검수 A4: 잠긴 뒤(퇴근 1.5초 잠금 등)의 실패는 창이 잠금 화면(850) 밑(641)에 깔려 안 보였다 →
+  //   도장 rollback(「퇴근이 기록되지 않았어요. 로그인해서 다시 확인해 주세요」)과 같이 잠금 화면 위 토스트로.
+  if (localStorage.getItem('att_locked') && !DEMO) { toast(title + '. 로그인해서 다시 확인해 주세요'); return; }
   $('acTitle').textContent = title; $('acSub').textContent = sub;
   $('acGo').textContent = '확인'; $('acGo').style.background = 'var(--green600)'; acFn = null;
   $('acKeep').style.display = 'none';
@@ -3233,7 +3270,8 @@ function closeTopLayer() {
   }
   if ($('dateSheet').classList.contains('on')) { closeDateSheet(); return true; }
   if ($('matSheet').classList.contains('on')) { matClose(true); return true; }
-  if ($('rejSheet').classList.contains('on')) { $('rejSheet').classList.remove('on'); $('blockDim').classList.remove('on'); return true; }
+  // 12-02 검수 A6: 옛 판은 시트만 내려 ovBusy가 굳었다(미기록일·재료날 시트가 새로고침까지 안 뜸) → 「확인했어요」와 같은 길
+  if ($('rejSheet').classList.contains('on')) { var rk = $('rejOk'); if (rk) rk.click(); else { $('rejSheet').classList.remove('on'); $('blockDim').classList.remove('on'); ovBusy = false; } return true; }
   if ($('outSheet').classList.contains('on')) { hideSheet(); return true; }
   if ($('pcSheet').classList.contains('on')) { hidePcSheet(); return true; }
   if ($('drawer').classList.contains('on')) { closeDrawer(); return true; }
