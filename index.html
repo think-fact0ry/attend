@@ -1579,6 +1579,7 @@ function adoptSync(r) {
     events: (r.events || []).concat(inflightEvents()), settings: r.settings, today: r.today, nowHms: r.nowHms,
     name: r.name, deviceOk: r.deviceOk, pinSet: r.pinSet, anyPinSet: r.anyPinSet, devices: r.devices || [], atLocal: Date.now(),
     exempt: !!r.exempt, // 근태 면제(서버 `_isExemptMember_` = 한유성·시험 계정 홍길동, 10-09·10-29) — 미기록일 시트를 안 띄운다
+    mat: r.mat,         // 센터 재료날(19 _matAll_, 12-02 밤) — 칸 없는 옛 서버·데모 = undefined → matState가 이 사람 이벤트로
     inqViewer: 'inqViewer' in r ? !!r.inqViewer : !!r.exempt // 문의 보기 계정 = 한유성만(10-29 — 면제 ≠ 관리자, 서버 _isAdminMember_). 보기 서명·문의 폰 화면은 이걸로. 칸 없는 옛 서버 = 옛 판정(면제 = 한유성뿐)
   };
   var c = compose();
@@ -2707,8 +2708,15 @@ function renderCal(r) {
    한 달에 재료준비날 하루, 재료나눔날 하루. 프리뷰 사본은 기억만(실제 = 19 서버 이벤트 「재료날」). ── */
 var MAT_NAME = { prep: '재료준비날', share: '재료나눔날' };
 var MAT_ASK_FROM = '2027-01';            // 로그인 시트는 1월부터(12월 = 12/11 준비, 12/14 나눔으로 정해짐 — 유성 12-02). 데모 &matask=1이면 아무 달이나
-function matState(ym) {                  // 그 달 두 날 = 이 사람 「재료날」 마지막 줄(19 `_matday_`, 25 `_matOff_`와 같은 규칙)
-  var out = { prep: '', share: '' }, evs = (state.db && state.db.events) || [];
+// 센터 날(12-02 밤 유성 「누군가가 그 체크를 했을 경우 모든 행정인력들이 보는 캘린더에 그 날짜가 박혀야해. 그리고 누군가도 쉽게 수정할 수 있어야해」):
+//   그 달 두 날 = 19 `mat`(누가 적었든 그 달 마지막 줄 — 19 `_matAll_`, 25 `_matOff_`와 같은 규칙) / 내가 보내는 중이면 그 값(matPending) /
+//   `mat`을 안 주는 옛 서버·데모 = 이 사람 이벤트 마지막 줄
+var matPending = {};
+function matState(ym) {
+  if (matPending[ym]) return { prep: matPending[ym].prep || '', share: matPending[ym].share || '' };
+  var out = { prep: '', share: '' }, db = state.db || {};
+  if (db.mat) { db.mat.forEach(function (x) { if (x && x.ym === ym) out = { prep: x.prep || '', share: x.share || '' }; }); return out; }
+  var evs = db.events || [];
   for (var i = 0; i < evs.length; i++) { var e = evs[i]; if (e.type === '재료날' && e.val && e.val.ym === ym) out = { prep: e.val.prep || '', share: e.val.share || '' }; }
   return out;
 }
@@ -2836,13 +2844,15 @@ function matRo(d) { return '목금'.indexOf(matDayLab(d).slice(-2, -1)) >= 0 ? '
 function matStoreSet(ym, v, onFail) { // 낙관 반영(로컬 원장에 먼저) → 19 `matday`. 실패 = 되돌리고 창으로(완료 토스트를 이미 봤으므로 §4.5)
   var ev = { at: localStamp(), emp: store.emp, date: applyToday(), type: '재료날', val: { ym: ym, prep: v.prep || '', share: v.share || '' } };
   var rollback = optimisticEvents([ev]);
+  matPending[ym] = ev.val;               // 센터 목록(db.mat)은 서버 응답에 새로 오니, 그때까지 이 값을 보여 줌
   var recal = function () { if ($('s-cal').classList.contains('on')) loadCal(); };
+  var undo = function () { delete matPending[ym]; rollback(); recal(); if (onFail) onFail(); };
   state.applying = true;                 // 비행 중 폴링이 서버 원장(아직 이 줄 없음)으로 되돌리는 레이스 차단(missWrite와 같음)
   api('matday', { ym: ym, prep: ev.val.prep, share: ev.val.share, cid: cid() }, true).then(function (rr) {
     state.applying = false;
-    if (!rr.ok) { rollback(); recal(); if (onFail) onFail(); openAlert('재료날이 남지 않았어요', rr.error || '잠시 후 다시 시도해 주세요'); return; }
-    rollback.settle(); adoptOrSync(rr, recal);
-  }).catch(function () { state.applying = false; rollback(); recal(); if (onFail) onFail(); openAlert('재료날이 남지 않았어요', '연결이 안 돼요'); });
+    if (!rr.ok) { undo(); openAlert('재료날이 남지 않았어요', rr.error || '잠시 후 다시 시도해 주세요'); return; }
+    rollback.settle(); adoptOrSync(rr, function (c) { delete matPending[ym]; recal(c); });
+  }).catch(function () { state.applying = false; undo(); openAlert('재료날이 남지 않았어요', '연결이 안 돼요'); });
 }
 function matCommit(k, d) { // 적힌 날 바꾸기, 비우기 = 확인 창 뒤 바로 남김(다른 칸에 고르던 날은 그대로 둠)
   var c = matCtx, v = { prep: c.saved.prep, share: c.saved.share }, was = c.saved[k];
@@ -2871,7 +2881,6 @@ function matSave() {
 }
 function matCalRow(ym) { // 캘린더 아래 요약 줄 — 보는 달 기준. 지난 달은 적힌 게 있을 때만 보이고 못 고친다
   var row = $('calMatRow'), v = $('calMat'), today = applyToday(), m = matState(ym);
-  if (state.db && state.db.exempt) { row.style.display = 'none'; return; }   // 면제 계정엔 요약 줄도 없음
   var open = ym >= today.slice(0, 7);
   if (!open && !m.prep && !m.share) { row.style.display = 'none'; return; }
   row.style.display = '';
