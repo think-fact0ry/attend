@@ -377,9 +377,9 @@ function readId(){
 
 /* ══════════ 07 부르기 ══════════
    POST(text/plain) {action, a: 서명, v, …} — 응답은 글자로 받아 직접 해석(가끔 구글 HTML) */
-function call(body, ms){
+function call(body, ms, who){   // who = 보내기를 시작한 때의 서명(12-02 리뷰 — 퇴근 뒤 숨긴 창이 다음 사람 서명으로 보내지 않게)
   if (EX) return window.RS_EX(body);   // 예시 화면 = 07 fetch 0
-  var id = readId();
+  var id = who || readId();
   if (!id) { var e0 = new Error('NO_ID'); e0.noid = true; return Promise.reject(e0); }
   var b = {}; Object.keys(body).forEach(function(k){ b[k] = body[k]; }); b.a = id; b.v = SCREEN_V;
   var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
@@ -674,11 +674,12 @@ function paintSheet(){
     else { var k = findItem(S.sheet.id); inner = k ? (S.sheet.t === 'sent' && !S.sheet.resend ? sentSheet(k) : kidSheet(k, S.sheet.resend)) : ''; }
     if (!inner) { S.sheet = null; on = false; }
   }
-  var ob = sh.querySelector('.sbw .sbd'), top = ob && S.sheet && S.sheet.t === 'chk' && sh.getAttribute('data-k') === S.sheet.id ? ob.scrollTop : 0;
-  sh.innerHTML = inner; sh.setAttribute('data-k', S.sheet ? S.sheet.id : '');
+  // 같은 시트를 다시 그리면(번호 답, 결과 확인, 보내기 끝) 보던 자리 그대로 — 12-02 검수 R3: 옛 판은 확인할 파일 시트만 지켜 아이 시트는 앞 판을 펼쳐 내려가면 맨 위로 튀었다
+  var key = S.sheet ? S.sheet.t + '|' + (S.sheet.resend ? 1 : 0) + '|' + S.sheet.id : '', ob = sh.querySelector('.sbd'), top = ob && key && sh.getAttribute('data-k') === key ? ob.scrollTop : 0;
+  sh.innerHTML = inner; sh.setAttribute('data-k', key);
   sh.classList.toggle('on', on); $('sdim').classList.toggle('on', on);
   if (on) wireDrag();
-  var nb = sh.querySelector('.sbw .sbd');
+  var nb = sh.querySelector('.sbd');
   if (nb) { nb.scrollTop = top; nb.addEventListener('scroll', sbFade); sbFade(); requestAnimationFrame(sbFade); }
 }
 // 시트 몸통 띠 켜기(§4.13-6) — 그릴 때, 굴릴 때, 시트가 올라온 뒤(높이가 그때 정해짐)
@@ -825,11 +826,14 @@ function canSend(){ return S.on === true && S.mode !== 'off'; }
 function cantWhy(){ return S.on !== true ? '지금은 보낼 수 없어요' : S.mode === 'off' ? '지금은 보내기가 꺼져 있어요' : ''; }
 function startJob(k, files, kinds){
   var id = idOf(k); if (S.jobs[id]) return null;
-  var o = { id: id, job: newJob(), k: k, files: files, kinds: kinds, again: 0, t0: Date.now(), fires: 0, state: 'q' };
+  var o = { id: id, job: newJob(), k: k, files: files, kinds: kinds, again: 0, t0: Date.now(), fires: 0, state: 'q', who: readId() };
   S.jobs[id] = o; delete S.fail[id]; delete S.stuck[id]; delete S.unsure[id]; delete S.sel[id];
-  S.queue.push(o); pump();
+  S.queue.push(o); pump(); busyTell();
   return o;
 }
+// 앱에 「보내는 중 N」(12-02 검수 R1) — 퇴근, 잠금 때 앱이 이 창을 빼지 않고 숨겨 두었다가 0이면 뺀다
+var busySaid = 0;
+function busyTell(){ var n = Object.keys(S.jobs).length; if (n === busySaid) return; busySaid = n; toApp({ type: 'busy', n: n }); }
 function pump(){
   var run = Object.keys(S.jobs).filter(function(id){ return S.jobs[id].state === 'run'; }).length;
   while (run < CONC && S.queue.length) { var o = S.queue.shift(); if (S.jobs[o.id] !== o) continue; o.state = 'run'; o.t0 = Date.now(); fire(o); run++; }
@@ -837,7 +841,7 @@ function pump(){
 function body(o){ return { action: 'rs_send', job: o.job, tab: o.k.tab, svc: o.k.svc, label: o.k.label, b6: o.k.b6, stage: o.k.stage, files: o.files }; }
 function fire(o){
   o.fires++;
-  call(body(o), SEND_TIMEOUT_MS).then(function(r){
+  call(body(o), SEND_TIMEOUT_MS, o.who).then(function(r){
     if (S.jobs[o.id] !== o) return;
     if (r && r.why === 'run') { askLater(o); return; }
     done(o, r);
@@ -855,7 +859,7 @@ function askLater(o){
     if (Date.now() - o.t0 > RES_POLL_FOR_MS) { stuck(o); return; }
     setTimeout(function(){
       if (S.jobs[o.id] !== o) return;
-      call({ action: 'rs_res', job: o.job }).then(function(x){
+      call({ action: 'rs_res', job: o.job }, 0, o.who).then(function(x){
         if (S.jobs[o.id] !== o) return;
         if (x && x.state === 'done') { done(o, x.res); return; }
         if (x && x.state === 'none' && ++none >= 2) { none = 0; fire(o); return; }
@@ -865,7 +869,7 @@ function askLater(o){
     }, RES_POLL_MS);
   })();
 }
-function release(o){ if (S.jobs[o.id] === o) delete S.jobs[o.id]; pump(); }
+function release(o){ if (S.jobs[o.id] === o) delete S.jobs[o.id]; pump(); busyTell(); }
 // 결과를 끝내 못 받음 = 카드에 「눌러서 다시 확인」(같은 번호로 묻고, 모르면 같은 번호로 다시 부름 — 두 통 안 감)
 function stuck(o){ release(o); S.stuck[o.id] = o; batchEnd(false); paintList(); if (S.sheet) paintSheet(); }
 function end(o, msg, reload){ release(o); S.fail[o.id] = msg; batchEnd(false); paintList(); if (S.sheet) paintSheet(); if (reload) load(true); }

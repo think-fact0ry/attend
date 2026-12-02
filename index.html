@@ -1311,8 +1311,11 @@ function bkVis(on) {
    · 메뉴 칸은 문의 채팅과 같은 때 보인다(11-27 v162, 유성 「바로 있었으면 해」 — 옛 판은 4.5초 미리 부르기 + 07 첫 답을 기다려 문의 채팅보다 6.4초 늦게 생김, 실측).
      07이 거절(off)한 기기만 숨긴 채 시작 = 마지막 답을 att_rs_off에 기억(07 열쇠를 뺐거나 옛 배포). 거절 뒤 안 창이 다시 물어 on이면 다시 보임
    · 잠기면 안 창을 뺀다 — 아이 이름, 보호자 메일 주소가 잠금 뒤에 남지 않게. 보내는 중에 잠겨도 07은 끝까지 한다(장부에 남음).
+     ⚠️예외(12-02 검수 R1, 유성 「창을 숨겨 끝까지 보냄」): 안 창이 보내는 중(busy = 대기열 + 보내는 중 수)이면 빼지 않고 숨겨 둔다(display none, 메시지 무시)
+     → 대기열이 비면(busy 0) 그때 빼고, 3분(RS_DYING_MS)이 지나면 그냥 뺀다. 옛 판 = 4명 이상 고르고 바로 퇴근하면 동시 3을 넘는 아이가 말없이 안 나갔다
    · 메뉴 숫자 없음(할 일 목록이 아니라 찾기 화면). 화면 = result/(정본 주석은 그 파일 머리) */
-var rsUi = { frame: null, ready: false, preT: null, on: null, sig: '' };   // on = 이번에 07이 한 답(null = 아직 안 물음 → 마지막 답 att_rs_off)
+var RS_DYING_MS = 180000;
+var rsUi = { frame: null, ready: false, preT: null, on: null, sig: '', busy: 0, dying: [] };   // on = 이번에 07이 한 답(null = 아직 안 물음 → 마지막 답 att_rs_off)
 function rsLastOff() { try { return localStorage.getItem('att_rs_off') === '1'; } catch (e) { return false; } }
 function rsKeepOff(off) { try { if (off) localStorage.setItem('att_rs_off', '1'); else localStorage.removeItem('att_rs_off'); } catch (e) { } }
 function rsSync() {
@@ -1344,8 +1347,16 @@ function rsUnload() {
   clearTimeout(rsUi.preT); rsUi.preT = null;
   rsUi.ready = false; rsUi.on = null;
   if (!rsUi.frame) return;
-  try { rsUi.frame.remove(); } catch (e) { }
-  rsUi.frame = null;
+  var f = rsUi.frame; rsUi.frame = null;
+  if (rsUi.busy > 0) {   // 보내는 중 = 숨겨서 끝까지(R1) — 화면엔 안 보이고(display none = 안 창의 shownNow도 거짓), 다음 로그인은 새 창
+    rsUi.busy = 0; f.removeAttribute('id'); f.style.display = 'none';
+    var d = { f: f, t: setTimeout(function () { rsDyingDrop(f); }, RS_DYING_MS) }; rsUi.dying.push(d);
+    return;
+  }
+  try { f.remove(); } catch (e) { }
+}
+function rsDyingDrop(f) {
+  rsUi.dying = rsUi.dying.filter(function (d) { if (d.f !== f) return true; clearTimeout(d.t); try { f.remove(); } catch (e) { } return false; });
 }
 function rsPost(o) { if (!rsUi) return; o.tf = 'rs'; try { if (rsUi.frame && rsUi.frame.contentWindow) rsUi.frame.contentWindow.postMessage(o, location.origin); } catch (e) { } }
 function rsVis(on) {
@@ -1481,8 +1492,12 @@ function takeInqGo() {
   });
   // 검사 결과 발송 안 창이 보내는 것 — 예약과 같은 창 신호 + on(07이 서명을 받음)·off(거절, 07 옛 배포)
   window.addEventListener('message', function (e) {
-    if (!rsUi.frame || e.source !== rsUi.frame.contentWindow || e.origin !== location.origin) return;
+    if (e.origin !== location.origin) return;
+    var dy = rsUi.dying.filter(function (x) { return x.f.contentWindow === e.source; })[0];
+    if (dy) { var dd = e.data || {}; if (dd.tf === 'rs' && dd.type === 'busy') { if (!(dd.n > 0)) rsDyingDrop(dy.f); else { clearTimeout(dy.t); dy.t = setTimeout(function () { rsDyingDrop(dy.f); }, RS_DYING_MS); } } return; }   // 숨겨 둔 창 = 보내는 수만 듣는다(R1). 하나 끝날 때마다 3분을 다시 잰다 — 대기열이 길면 첫 3분에 잘리지 않게(12-02 리뷰, 아이마다 자체 상한이 있어 끝없이 남지 않음)
+    if (!rsUi.frame || e.source !== rsUi.frame.contentWindow) return;
     var d = e.data || {}; if (d.tf !== 'rs') return;
+    if (d.type === 'busy') { rsUi.busy = +d.n || 0; return; }
     if (d.type === 'back') { go('main'); refreshMain(); }
     else if (d.type === 'menu') openDrawer();
     else if (d.type === 'close') { try { window.chrome.webview.postMessage(JSON.stringify({ type: 'close' })); } catch (x) { } }
