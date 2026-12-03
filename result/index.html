@@ -140,6 +140,7 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .sr .st.ok{color:var(--green700)}
 .sr .st.wt{color:var(--g600)}
 .sr .st.warn{color:var(--warn-weak-fg)}
+.sr .l3 .mw{color:var(--warn-weak-fg)}   /* 메일 돌아옴, 못 보냄(12-03) */
 .sr.hl{animation:hl 1.6s var(--ease)}
 @keyframes hl{0%{background:var(--green100)}100%{background:transparent}}
 .foot{font-size:var(--fs-caption);color:var(--g600);text-align:center;margin-top:2px}
@@ -565,9 +566,12 @@ function chkWhy(c){ return c.why === 'same' ? (sameOne(c) ? '같은 이름 아�
 function josa(w, a, b){ var c = String(w || '').charCodeAt(String(w || '').length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b; }
 function chkRow(c){ return '<button type="button" class="row' + (c.isNew ? ' new' : '') + '" data-c="' + esc(c.id) + '"><div class="fname">' + esc(c.file) + '</div><div class="l3">' + esc(c.at ? c.at + ' 저장' : '') + '</div><div class="l3 bad">' + esc(chkWhy(c)) + '</div></button>'; }
 function stCls(st){ return st === '열어 봄' ? ' ok' : (st === '확인 중' || st === '시험') ? ' wt' : (st === '못 받음' || st === '못 보냄' || st === '잠김') ? ' warn' : ''; }
+// 보낸 결과지 줄의 메일 한 마디(07 ml — 12-03 유성 「발송이 잘 됐는지 확인이 되어야」). 돌아옴, 못 보냄 = 주황
+function mailBad(w){ return /돌아옴|못 보냄/.test(w || ''); }
+function mailBit(w){ return w ? ', <span' + (mailBad(w) ? ' class="mw"' : '') + '>' + esc(w) + '</span>' : ''; }
 function sentRows(list){
   return '<div class="sent">' + list.map(function(s){
-    return '<button type="button" class="sr' + (s.hl ? ' hl' : '') + '" data-s="' + esc(idOf(s)) + '"><div class="lf"><div class="c1"><span class="nm">' + esc(s.label) + '</span>' + cbHtml(s) + endChip(s) + '</div><div class="l3">' + esc(s.at) + ' ' + esc(s.stage) + '</div></div><span class="st' + stCls(s.st) + '">' + esc(stL(s.st)) + '</span></button>';
+    return '<button type="button" class="sr' + (s.hl ? ' hl' : '') + '" data-s="' + esc(idOf(s)) + '"><div class="lf"><div class="c1"><span class="nm">' + esc(s.label) + '</span>' + cbHtml(s) + endChip(s) + '</div><div class="l3">' + esc(s.at) + ' ' + esc(s.stage) + mailBit(s.ml) + '</div></div><span class="st' + stCls(s.st) + '">' + esc(stL(s.st)) + '</span></button>';
   }).join('') + '</div>';
 }
 function skelCards(){ var one = '<div class="kc skc"><div class="lf"><span class="sk-b" style="width:42%;height:22px"></span><span class="sk-b" style="width:64%;height:16px;margin-top:6px"></span><span class="sk-b" style="width:52%;height:14px;margin-top:6px"></span></div></div>'; return '<div class="gh">보낼 결과지</div>' + one + one + one; }
@@ -760,7 +764,9 @@ function tlWords(tl){
 }
 function sentSheet(s){
   var h = shead(s) + '<div class="sbd">' + kvBase(s);
-  h += '<dl class="kv tlv">' + tlWords(s.tl).map(function(x){ return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>';
+  var tw = tlWords(s.tl), hasMail = tw.some(function(x){ return /^메일/.test(x[0]); });
+  if (s.ml && !hasMail) tw.push([s.ml, '']);   // 보내는 중, 주소 없음, 안 보냄 = 07 tl에 없는 것(12-03)
+  h += '<dl class="kv tlv">' + tw.map(function(x){ return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>';
   if (s.st === '못 받음') h += '<div class="note warn">보호자 번호를 확인한 뒤 다시 보내 주세요</div>';
   if (s.st === '잠김') h += '<div class="note warn">생년월일을 여러 번 틀려서 링크가 잠겼어요. 다시 보내면 새 링크가 가요</div>';
   (s.files || []).forEach(function(nm, i){ h += '<div class="fr" style="cursor:default"><span class="fn"><b>' + esc(nm) + '</b><span>보낸 결과지</span></span>' + (s.job ? openBtn('data-ojob="' + esc(s.job) + '" data-oi="' + i + '"') : '') + '</div>'; });
@@ -914,7 +920,22 @@ function ok(o, r){
   if (S.sheet && S.sheet.id === id) { S.sheet = null; paintSheet(); setTimeout(function(){ finishCard(id); }, 320); }
   else finishCard(id);
   if (r.mode === 'test' && r.tw) setTimeout(function(){ toast('대표님 폰 시험 카톡은 못 갔어요. ' + r.tw); }, 1700);   // 시험 보내기는 됐고(사본, 링크) 알림톡만 못 감(틀 승인 전, 번호 없음 — 07 _rsTestTalk_). 카드 접힘 뒤에
+  mailNow(o);
   setTimeout(function(){ load(true); if (S.q) find(S.q, true); }, 1500);   // 07 목록과 맞춤(보낸 사본 이름, 작업 번호 — 열기, 지난 링크 닫기에 씀)
+}
+// 보낸 바로 뒤 메일(12-03 유성 「카톡은 갔다고 나오는데, 메일이 5분 뒤」) — 07 rs_mail이 그 줄만 지금 보냄(22 한 통 10~30초). 기다리지 않고 끝나면 목록을 다시 받아 줄에 「메일 보냄」.
+//  돌아옴, 못 보냄 = 토스트. 실패, 옛 07(모르는 동작) = 조용히(5분 순회가 줍는다)
+//  busy = 07이 다른 메일(같이 보낸 앞 아동, 5분 순회)로 22를 기다리는 중 → 8초마다 다시, 12번까지(한 번에 셋 = 앞 둘이 20초씩, 12-03 리뷰 1). 그래도면 순회 몫
+var MAIL_TIMEOUT_MS = 90000, MAIL_RETRY_MS = 8000, MAIL_RETRY_MAX = 12;   // 12 = 순회 한 판(40초 + 마지막 한 통)까지 겹쳐도(재리뷰)
+function mailNow(o, n){
+  if (EX) return;
+  call({ action: 'rs_mail', job: o.job }, MAIL_TIMEOUT_MS, o.who).then(function(r){
+    if (!r || !r.ok) return;
+    if (r.later && r.busy && (n || 0) < MAIL_RETRY_MAX) { setTimeout(function(){ mailNow(o, (n || 0) + 1); }, MAIL_RETRY_MS); return; }
+    var x = S.extra[o.id]; if (x) x.ml = r.ml || '';
+    if (mailBad(r.ml)) toast((o.k.name || o.k.label) + ' ' + (/돌아옴/.test(r.ml) ? '메일이 돌아왔어요. 보낸 결과지에서 까닭을 봐 주세요' : '메일을 못 보냈어요. 보낸 결과지에서 까닭을 봐 주세요'));
+    load(true);
+  }, function(){});
 }
 function finishCard(id){
   var el = document.querySelector('.kc[data-k="' + cssEsc(id) + '"]');
