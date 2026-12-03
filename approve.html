@@ -60,11 +60,11 @@
 html,body{height:100%}
 body{font-family:'Pretendard Variable',Pretendard,-apple-system,sans-serif;background:#fff;color:var(--g900);word-break:keep-all;-webkit-font-smoothing:antialiased}
 #app{max-width:var(--maxw);margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
-.hd{font-size:var(--fs-title);font-weight:800;letter-spacing:-.3px;padding:2px 0 0}
+.hd{font-size:var(--fs-title);font-weight:700;letter-spacing:-.3px;padding:2px 0 0}
 .body{flex:1;display:flex;flex-direction:column}
 .hero{padding:26px 4px 18px}
-.hero .hl{font-size:var(--fs-sm);color:var(--g500);font-weight:600}
-.hero .hv{font-size:var(--fs-h1);font-weight:800;letter-spacing:-.7px;margin-top:5px;line-height:1.3}
+.hero .hl{font-size:var(--fs-sm);color:var(--g600);font-weight:600}
+.hero .hv{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.7px;margin-top:5px;line-height:1.3}
 .rows{background:var(--g50);border-radius:var(--r-md);padding:4px 18px}
 .row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;font-size:var(--fs-body);gap:12px}
 .row+.row{border-top:1px solid var(--g200)}
@@ -78,7 +78,7 @@ body{font-family:'Pretendard Variable',Pretendard,-apple-system,sans-serif;backg
 .btn.gray{background:var(--g100);color:var(--g600)}
 .cta{margin-top:auto;padding-top:16px;display:flex;flex-direction:column;gap:9px}
 .memo{margin-top:14px;display:none}
-.memo input{width:100%;border:0;background:var(--g100);border-radius:12px;padding:13px 15px;font:inherit;font-size:var(--fs-body);outline:none}
+.memo input{width:100%;border:0;background:var(--g100);border-radius:10px;padding:13px 15px;font:inherit;font-size:var(--fs-body);outline:none}
 .memo input:focus{box-shadow:0 0 0 2px var(--green500) inset}
 .done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
 .circ{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
@@ -86,8 +86,8 @@ body{font-family:'Pretendard Variable',Pretendard,-apple-system,sans-serif;backg
 .circ polyline{stroke-dasharray:1;stroke-dashoffset:1;animation:drawchk .4s ease-out .25s forwards}
 @keyframes drawchk{to{stroke-dashoffset:0}}
 @keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
-.done .dt{font-size:var(--fs-h2);font-weight:800;letter-spacing:-.5px;text-align:center}
-.done .ds{font-size:var(--fs-title);color:var(--g500);margin-top:-8px;text-align:center;line-height:1.5}
+.done .dt{font-size:var(--fs-h2);font-weight:700;letter-spacing:-.5px;text-align:center}
+.done .ds{font-size:var(--fs-title);color:var(--g600);margin-top:-8px;text-align:center;line-height:1.5}
 .loading{flex:1;display:flex;align-items:center;justify-content:center;color:var(--g400);font-size:var(--fs-sm)}
 
 /* ── PC 폰 목업(docs/1 §3.8 — 2026-07-25 전파, index.html §13-12 블록의 approve판) ──

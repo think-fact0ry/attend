@@ -80,7 +80,7 @@ body.inq #inqw.hot #inqN{background:#fff;color:var(--red)}
 body.open #panel{display:block}
 /* − : 작게. 히트 영역을 넉넉히(유성 "잘 안 눌려") */
 #mini{position:absolute;top:4px;right:4px;z-index:9;transition:transform .16s cubic-bezier(.2,.7,.3,1);width:34px;height:34px;border:0;background:transparent;
-  color:var(--g500);font:inherit;font-size:22px;font-weight:600;line-height:1;cursor:pointer;border-radius:9px;
+  color:var(--g600);font:inherit;font-size:21px;font-weight:600;line-height:1;cursor:pointer;border-radius:10px;
   display:flex;align-items:center;justify-content:center;padding:0}
 #mini:hover{background:var(--g100);color:var(--g700)}
 #mini:active{background:var(--g200);transform:scale(.86)}
@@ -115,13 +115,13 @@ body.open #panel{display:block}
 .pindots{position:absolute;left:0;right:0;top:38px;display:flex;gap:15px;justify-content:center;
   transition:transform .34s cubic-bezier(.4,0,.2,1)}
 .pindots.up{transform:translateY(-22px)}
-.pindots i{width:8px;height:8px;border-radius:50%;background:var(--g300);box-shadow:0 0 0 3px rgba(176,184,193,.16);
+.pindots i{width:8px;height:8px;border-radius:50%;background:var(--g300);box-shadow:0 0 0 3px rgba(176,184,193,.15);
   transition:background .22s,box-shadow .3s cubic-bezier(.2,.7,.3,1)}
-.pindots i.f{background:var(--green600);box-shadow:0 0 0 3px rgba(58,138,95,.18)}
-.pindots.ok i{background:var(--green600);box-shadow:0 0 0 5px rgba(58,138,95,.22)}
+.pindots i.f{background:var(--green600);box-shadow:0 0 0 3px rgba(58,138,95,.15)}
+.pindots.ok i{background:var(--green600);box-shadow:0 0 0 5px rgba(58,138,95,.15)}
 .pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 6px;width:100%}
-.pinpad button{position:relative;height:42px;border-radius:11px;background:transparent;border:0;font:inherit;
-  font-size:19px;font-weight:500;color:var(--g900);display:flex;align-items:center;justify-content:center;
+.pinpad button{position:relative;height:42px;border-radius:10px;background:transparent;border:0;font:inherit;
+  font-size:20px;font-weight:500;color:var(--g900);display:flex;align-items:center;justify-content:center;
   cursor:pointer;overflow:hidden;transition:transform .18s cubic-bezier(.2,.7,.3,1);touch-action:manipulation}
 .pinpad button:active{transform:scale(.9)}
 /* 지움 — 숫자보다 작고 연하게(유성) */
@@ -144,17 +144,17 @@ body.open #panel{display:block}
 .okmark{width:64px;height:64px;border-radius:50%;background:var(--green600);margin:0 auto 14px;
   display:flex;align-items:center;justify-content:center;animation:pop .42s cubic-bezier(.2,1.3,.4,1) both}
 .okmark svg{width:32px;height:32px}
-.okname{font-size:16px;font-weight:700;color:var(--g900);letter-spacing:-.4px;
+.okname{font-size:15px;font-weight:700;color:var(--g900);letter-spacing:-.4px;
   animation:rise .3s ease .12s both}
 @keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
 
 /* ── 2단계: 출근·퇴근 ── */
-#sAct .ph,#sAsk .ph,#sCells .ph{font-size:12px;font-weight:700;color:var(--g500);letter-spacing:-.2px}
-#sAct .pv,#sAsk .pv{font-size:21px;font-weight:800;color:var(--g900);letter-spacing:-.6px;margin:3px 0 13px;font-variant-numeric:tabular-nums}
+#sAct .ph,#sAsk .ph,#sCells .ph{font-size:12px;font-weight:700;color:var(--g600);letter-spacing:-.2px}
+#sAct .pv,#sAsk .pv{font-size:21px;font-weight:700;color:var(--g900);letter-spacing:-.6px;margin:3px 0 13px;font-variant-numeric:tabular-nums}
 /* ── 늦은 퇴근 물음(C안 2026-11-04 유성 「권장대로」) — 값 = prototype/19_근태_늦은퇴근_연장확인_4방향_프리뷰.html C 실값.
      소정을 채운 순간 알약이 두 번 흔들리고(exe) 그 자리에서 커져 「퇴근하기 / 더 일할게요」를 묻는다. 머리 글자는 − 버튼 자리를 비운다. ── */
 #sAsk .ph,#sCells .ph{padding-right:30px}
-.pq{font-size:17px;font-weight:800;color:var(--g900);letter-spacing:-.5px;margin:3px 0 12px;line-height:1.35}
+.pq{font-size:17px;font-weight:700;color:var(--g900);letter-spacing:-.5px;margin:3px 0 12px;line-height:1.35}
 .pcells{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .pcell{border:0;background:var(--g100);color:var(--g700);font:inherit;font-size:12px;font-weight:700;letter-spacing:-.3px;padding:11px 2px 9px;border-radius:10px;
   cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;white-space:nowrap;transition:transform .12s}
@@ -166,7 +166,7 @@ body.grow .step,body.grow .step > *{animation:none}
 @keyframes pgrow{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){body.grow #panel{animation:none}}
 .pb{display:block;width:100%;border:0;background:var(--green600);color:#fff;font:inherit;font-size:15px;
-  font-weight:600;padding:12px;border-radius:11px;cursor:pointer;letter-spacing:-.3px}
+  font-weight:600;padding:12px;border-radius:10px;cursor:pointer;letter-spacing:-.3px}
 .pb:active{background:var(--green700)}
 .pb:disabled{background:#b7e0c8;cursor:default}
 /* 유성 "'근태 앱 열기' 버튼이 안 보여" → 연한 면을 깔아 버튼으로 읽히게 */
@@ -278,7 +278,7 @@ var act = null, actAt = 0;
      그래서 08-15에 배포한 알약 수정이 **그 PC에서 한 번도 실행되지 않은 채** "아직도 안 고쳐졌다"가 됐다.
      ⇒ 날짜가 바뀌면 알약이 스스로 다시 읽는다. 자정=세션 종료 규칙과 이미 같은 결이라 잃는 것도 없다
        (act가 없을 때만 = 아무도 쓰는 중이 아닐 때만). 호스트는 `ready`에 auth·앱상태를 다시 밀어준다. */
-var PILL_VER = 'v178';                     // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
+var PILL_VER = 'v181';                     // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
 function ymdLocal(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 var BOOT_DAY = ymdLocal();
 var ACT_IDLE_MS = 60 * 60 * 1000;
