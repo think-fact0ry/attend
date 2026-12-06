@@ -16,7 +16,9 @@
       as(kb('김하나', '미추', '오감', '150301', '김선생', '사전'), { re: false, files: { result: [f('R1', '사정평가결과서_오감_김하나_150301.pdf')], pat: [f('P1', '부모양육태도검사_김하나_150301.pdf')] }, sends: [] }),
       as(kb('이도담', '미추', '오감', '220202', '김선생', '사전'), { re: false, files: { result: [f('R2', '사정평가결과서_오감_이도담.pdf')], pat: [f('P2', '부모양육태도검사_이도담.pdf')] }, sends: [] }),
       as(kb('박새봄', '서구', '오감', '230303', '이선생', '사전', SG), { re: false, files: { result: [f('R3', '사정평가결과서_오감_박새봄.pdf')], pat: [f('P3', '부모양육태도검사_박새봄.pdf')] }, sends: [] }),
-      as(kb('최바다', '행복', '아청', '160505', '박선생', '사후', ND), { re: false, files: { result: [f('R4', '사후평가결과서_아청_최바다.pdf')], pat: [] }, sends: [] })
+      as(kb('최바다', '행복', '아청', '160505', '박선생', '사후', ND), { re: false, files: { result: [f('R4', '사후평가결과서_아청_최바다.pdf')], pat: [] }, sends: [] }),
+      // 12-07 오래된 결과지 = 빨강 ! (저장된 지 5개월 — 체크 대신 카드가 열림, 「보내지 않을 때」 이 파일 지우기)
+      as(kb('한소리', '미추', '오감', '210520', '이선생', '사전'), { re: false, old: 5, wait: 'result', files: { result: [], pat: [f('P5', '부모양육태도검사_한소리.pdf', '6/9 10:41')] }, sends: [] })
     ],
     chk: [{ id: 'X1', file: '사정평가결과서_오감_정하늘.pdf', at: '11/28 11:20', stage: '사전', svc: '오감', kind: 'result', name: '정하늘', why: 'same', fix: true,
       cands: [kb('정하늘', '미추', '오감', '210303', '김선생', '사전'), kb('정하늘', '서구', '오감', '200101', '이선생', '사전', SG)] }],
@@ -29,6 +31,7 @@
       '오감|박새봄|230303': { p: '010-****-3333', why: '', m: '', mw: '' },
       '아청|최바다|160505': { p: '010-****-4444', why: '', m: '', mw: '' },
       '오감|윤솔|190202': { p: '010-****-5555', why: '', m: '', mw: '' },
+      '오감|한소리|210520': { p: '010-****-8888', why: '', m: '', mw: '' },
       '오감|정하늘|210303': { p: '010-****-6666', why: '', m: '', mw: '' },
       '오감|정하늘|200101': { p: '010-****-7777', why: '', m: '', mw: '' }
     },
@@ -53,7 +56,7 @@
       age();
       var q = String(b.q || '').replace(/\s/g, '');
       if (q) return { ok: true, mode: 'live', todo: clone(S.todo.filter(function(k){ return k.label.indexOf(q) >= 0; })), chk: [], sent: clone(S.sent.filter(function(k){ return k.label.indexOf(q) >= 0; })), fileErr: '' };
-      return { ok: true, mode: 'live', todo: clone(S.todo), chk: clone(S.chk), sent: clone(S.sent), fileErr: '', mv: 1, nw: 1 };
+      return { ok: true, mode: 'live', todo: clone(S.todo), chk: clone(S.chk), sent: clone(S.sent), fileErr: '', mv: 2, nw: 1 };
     }
     if (act === 'rs_phones') {
       var out = {}; (b.kids || []).forEach(function(k){ var key = k.svc + '|' + k.label + '|' + k.b6; out[key] = S.phones[key] || { p: '', why: '번호 없음', m: '', mw: '' }; });
@@ -90,6 +93,13 @@
       if (!n0) return { ok: false, why: 'kid' };
       S.todo = S.todo.filter(function(k){ return k !== n0; });
       return { ok: true };
+    }
+    if (act === 'rs_move' && b.ids) {   // 12-07 보낼 결과지 카드 지우기 = 고른 파일만 빼고, 파일이 다 빠진 카드는 목록에서
+      var mk = S.todo.filter(function(k){ return k.tab === b.tab && k.label === b.label && k.b6 === b.b6 && k.stage === b.stage; })[0];
+      if (!mk) return { ok: false, why: 'kid' };
+      ['result', 'pat'].forEach(function(kd){ mk.files[kd] = (mk.files[kd] || []).filter(function(x){ return b.ids.indexOf(x.id) < 0; }); });
+      if (!mk.files.result.length && !mk.files.pat.length) S.todo = S.todo.filter(function(k){ return k !== mk; });
+      return { ok: true, moved: b.ids.slice() };
     }
     if (act === 'rs_move') {
       var m = S.chk.filter(function(x){ return x.id === b.id; })[0];

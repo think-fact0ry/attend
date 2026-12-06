@@ -9,7 +9,7 @@
   · 무엇 = 첫 화면에 「보낼 결과지」 카드(결과지 폴더에 저장됐는데 아직 안 보낸 아동 단계) + 「확인할 파일」(같은 이름 아동, 서류철에 없는 이름) + 「최근 보낸 결과지」(30일).
     카드 오른쪽 칸(84×100)을 눌러 고르고 아래 바 「N명 결과지 보내기」 → 아동마다 07이 사본 + 장부 한 줄(열쇠) + 알림톡(버튼 = kr /result/?k=열쇠, 보호자가 아이 생년월일로 엶).
     카드를 누르면 아래 시트(파일 고르기, 앞 판, 보낸 판, 휴대폰 번호). 보낸 결과지 → 시트(보호자가 받음, 열어 봄, 지난 링크 닫기, 다시 보내기). 확인할 파일 → 「이 아동인가요」(07이 파일 이름 끝에 생년을 붙임).
-  · 서버 = 생각공작소 scripts/07_아동서류화일관리/결과지발송.js — rs_list(목록, q = 검색), rs_phones, rs_file(열기), rs_fix, rs_move(11-28 「이 파일 지우기」 — 07이 mv를 실을 때만), rs_send, rs_res, rs_off. 요청마다 v:3(07 RS_SCREEN_V3 — 옛 07이면 rs_list = action = 꺼짐).
+  · 서버 = 생각공작소 scripts/07_아동서류화일관리/결과지발송.js — rs_list(목록, q = 검색), rs_phones, rs_file(열기), rs_fix, rs_move(11-28 「이 파일 지우기」 — 07이 mv를 실을 때만. 12-07 mv 2 = 보낼 결과지 카드도 ids 여럿 + 그 아이 보내기 잠금, 빨강 ! = 07 old 개월), rs_send, rs_res, rs_off. 요청마다 v:3(07 RS_SCREEN_V3 — 옛 07이면 rs_list = action = 꺼짐).
   · 정본 = 생각공작소 prototype/07_검사결과지_화면시안/app.html(6판), prototype/07_검사결과지_짓기계획_프리뷰.html(실물이 바꾼 규칙 둘), docs/6_백로그_원장_검사결과지발송.md.
   · 근태 앱(attend/index.html)의 「검사 결과 발송」 화면 안 창(iframe)으로만 산다 — 예약(booking/)과 같은 틀(창 신호는 부모를 거침, 따로 열리면 앱으로 돌려보냄).
   · 신원 = 문의 채팅과 같은 서명(att_inq — 19가 등록 PC + 한유성 폰에서만 줌). 07이 같은 키(INQ_KEY)로 확인. 07이 서명을 안 받으면(auth, 옛 배포) 꺼짐 → 앱에 off(메뉴 칸 숨김), 10분마다 다시.
@@ -225,6 +225,20 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .bang:hover .tip,.bang:focus .tip{display:block}
 .bang.say .tip{display:block}   /* ! 카드를 고른 때 = 말풍선 3초(12-03, 목록 카드만) */
 #lst .bang .tip{max-width:200px}   /* 목록 카드 = 오른쪽 체크 동그라미를 안 가림(고른 순간 체크가 보여야 — 12-03 사진) */
+/* 빨강 ! (유성 12-07 「저장된 지 3개월 이상 … 주황색 주의 !느낌표가 아닌, 빨강색 경고 !느낌표」) = 같은 그림, 색만 --red(상태 알림 빨강). 07 old(개월)가 있을 때만 */
+.bang.red{color:var(--red)}
+/* 「보내지 않을 때」 설명 목록(유성 12-07 a1 = 4방향 중 4): 작은 머리 + 설명 한 줄 붙은 줄. 원치 않아요 = 회색 weak(g100 + dark), 지우기 = §4.14 weak-danger. 0개 고름 = .45 + 누르면 흔들림 */
+.nol{margin-top:14px}
+.nol .lb{font-size:12px;font-weight:700;color:var(--g600);margin:0 4px 6px}
+.nol .it{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:14px;padding:11px 14px;font:inherit;text-align:left;cursor:pointer;background:var(--g100);color:var(--dark);transition:transform .12s}
+.nol .it:active{transform:scale(.97)}
+.nol .it + .it{margin-top:6px}
+.nol .it.dw{background:var(--danger-weak-bg);color:var(--danger-weak-fg)}
+.nol .it.gate{opacity:.45}
+.nol .it.busy{cursor:default;transform:none}
+.nol .it b{display:block;font-size:14px;font-weight:700}   /* 프리뷰 14.5 → 14(이 화면 .gb, 목록 머리와 같은 값 — 토큰 밖 반 픽셀 안 만듦) */
+.nol .it span{display:block;font-size:12px;font-weight:500;opacity:.85}
+.nol .it svg{margin-left:auto;width:16px;height:16px;flex:none;opacity:.6;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .lk{display:flex;align-items:center;gap:6px}
 .lk .u{flex:1;min-width:0;font-size:var(--fs-caption);color:var(--g700);background:var(--g50);border-radius:10px;padding:6px 8px;overflow-wrap:anywhere;user-select:text}
 .more1{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;border:0;background:none;font:inherit;font-size:var(--fs-caption);font-weight:600;color:var(--g600);padding:6px 0;cursor:pointer}
@@ -304,7 +318,7 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
   <div class="atoast" id="atoast" role="status"><i><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></i><span></span></div>
 </div>
 
-<script>if (window.parent === window && /[?&]demo=ex(?:&|$)/.test(location.search)) { document.documentElement.classList.add('ex'); document.write('<script src="demo-ex.js?v=2"><\/script>'); }</script>
+<script>if (window.parent === window && /[?&]demo=ex(?:&|$)/.test(location.search)) { document.documentElement.classList.add('ex'); document.write('<script src="demo-ex.js?v=3"><\/script>'); }</script>
 <script>
 /* ══════════ 설정 ══════════ */
 var GAS07 = 'https://script.google.com/macros/s/AKfycbxvWu1xR9udwKiTkZ-nk-Hvx9KPlFKyIelVCdmnVYEilmLADfZnnO2Nq4XmdpwolmG9Yg/exec';   // 07 서류철 웹앱(월 계획안 화면과 같은 배포 — 주소는 열쇠가 아니다)
@@ -329,8 +343,15 @@ var OFFW = { btn: '지난 링크 닫기', t: '지난 링크를 닫을까요?', s
 var ST_L = { '열어 봄': '보호자가 열어 봄', '받음': '보호자가 받음', '확인 중': '받았는지 확인 중', '못 받음': '보호자가 못 받음', '닫음': '지난 링크 닫음', '시험': '시험', '못 보냄': '카톡 못 보냄', '잠김': '링크 잠김' };
 var IC = {
   ck: '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>',
-  down: '<svg class="li" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>'
+  down: '<svg class="li" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
 };
+// 「보내지 않을 때」 목록(유성 12-07 a1, prototype/07_검사결과지_지우기버튼_4방향_프리뷰.html 「지금」 3판 글 그대로)
+var NOL = { head: '보내지 않을 때', nwSub: '서류철 시트에 원치x를 적어요', del: function(n){ return n > 1 ? '파일 ' + n + '개 지우기' : '이 파일 지우기'; }, delSub: "'안 보낼 결과지' 폴더로 옮겨요",
+  none: '지울 파일을 골라 주세요',
+  // 부모양육태도검사를 고른 지우기 = 가운데 확인 창(유성 12-07 「토스트가 아닌 중앙 모달 … 한 번 더 확인」)
+  t: function(k, words){ return k.name + ' ' + words + josa(words, '을', '를') + ' 지울까요?'; }, s: "결과지 폴더 옆 '안 보낼 결과지' 폴더로 옮겨요. 다시 보내려면 그 폴더에서 결과지 폴더로 옮겨 주세요.", go: '지울게요', no: '그대로 둘게요' };
+var OLD_SAY_MS = 280;            // 빨강 카드 시트가 다 올라온 뒤(.sheet transition .28s) ! 흔들림 + 말풍선(유성 12-07 「열린 카드에서 !느낌표에 shake를 건 후, 툴팁」)
 var LD = '<span class="ld"><i></i><i></i><i></i></span>';
 
 function $(id){ return document.getElementById(id); }
@@ -409,7 +430,8 @@ function callRead(body, hedge, ms){
    sheet = {t: 'kid'|'sent'|'chk', id, resend} / pick = 시트에서 고른 파일 {종류: id} */
 var S = { on: null, mode: '', tp: 0, tryAt: 0, pollT: null, vis: false, data: null, err: false, loading: false, loadSeq: 0, loadAt: 0, pend: null, q: '', search: null, sSeq: 0, sLoading: false,
   sel: {}, jobs: {}, queue: [], fail: {}, stuck: {}, unsure: {}, again: false, hold: {}, extra: {}, phones: {}, phAsked: {}, mailShow: {}, sheet: null, pick: {}, vOpen: false, rvOpen: false, fxPick: -1,
-  cfm: null, cfmAt: 0, offing: false, fixing: false, shiftAt: 0, pressing: false, pressAt: 0, anim: 0, fin: {}, batch: null, seen: null };
+  cfm: null, cfmAt: 0, offing: false, fixing: false, shiftAt: 0, pressing: false, pressAt: 0, anim: 0, fin: {}, batch: null, seen: null,
+  oldSay: '', oldShake: '', oldT: null, mvKid: '', gone: {} };   // 12-07 빨강 카드 말풍선(아동 단계 id) / 지우는 중인 아동 단계 id / 옮긴 파일 id → 때(옛 목록이 와도 다시 안 뜨게, 서버가 따라오면 지움)
 
 /* ══════════ 켜짐 묻기 — 빈 찾기(07이 아이를 안 읽고 mode만) ══════════ */
 function ping(){
@@ -479,7 +501,9 @@ function applyPend(){
   if (S.data && busyNow()) { setTimeout(applyPend, 800); return; }
   var r = S.pend; S.pend = null;
   var before = S.data ? S.data.todo.map(idOf).concat(S.data.chk.map(function(c){ return c.id; })) : null;
-  S.data = { todo: r.todo || [], chk: r.chk || [], sent: r.sent || [], fileErr: r.fileErr || '', mv: +r.mv || 0, nw: +r.nw || 0 };
+  goneAge(r.todo || []);
+  S.data = { todo: scrubGone(r.todo || []), chk: r.chk || [], sent: r.sent || [], fileErr: r.fileErr || '', mv: +r.mv || 0, nw: +r.nw || 0 };
+  S.data.todo.forEach(function(k){ if (isOld(k)) delete S.sel[idOf(k)]; });   // 미리 고른 카드가 새로 불러온 뒤 빨강 = 고르기에서 뺌(12-07 숨은 기준 8 — 12-02 리뷰 #5 길)
   var now = Date.now();
   Object.keys(S.hold).forEach(function(id){ if (now - S.hold[id] > HOLD_MS) { delete S.hold[id]; delete S.extra[id]; } });
   // 서버 보낸 줄이 더 새면 내 줄을 버림
@@ -495,6 +519,22 @@ function applyPend(){
   var live = {}; todoList().forEach(function(k){ live[idOf(k)] = 1; });
   Object.keys(S.sel).forEach(function(id){ if (!live[id]) delete S.sel[id]; });
   paintList(); askPhones();
+}
+// 옮긴 파일(「이 파일 지우기」) = 서버 목록이 따라올 때까지 카드 파일에서 뺌. 파일이 다 빠진 카드 = 목록에서 뺌(메모리 optimistic-ui-hold-until-server-catches-up).
+//  옮기기 전에 출발한 목록이 늦게 와도 그 파일이 다시 안 뜨고, 「보내기」가 없는 파일 id를 보내지 않게(12-07)
+function goneAge(todo){
+  var ids = Object.keys(S.gone); if (!ids.length) return;
+  var live = {}; todo.forEach(function(k){ ['result', 'pat'].forEach(function(kd){ ((k.files || {})[kd] || []).forEach(function(f){ live[f.id] = 1; }); }); });
+  ids.forEach(function(id){ if (!live[id] || Date.now() - S.gone[id] > HOLD_MS) delete S.gone[id]; });
+}
+function scrubGone(todo){
+  if (!Object.keys(S.gone).length) return todo;
+  return todo.filter(function(k){
+    if (!k.files) return true;
+    var n = 0;
+    ['result', 'pat'].forEach(function(kd){ if (k.files[kd]) { k.files[kd] = k.files[kd].filter(function(f){ return !S.gone[f.id]; }); n += k.files[kd].length; } });
+    return n > 0;
+  });
 }
 function shown(k){ var id = idOf(k); return !S.hold[id] || S.fin[id] != null; }   // 보낸 카드 = 빼 두되, 체크 덮개와 접히는 동안은 그대로 둔다
 function todoList(){ if (!S.data) return []; return S.data.todo.filter(shown).sort(cmpKid); }
@@ -537,7 +577,18 @@ function cbHtml(k){ return '<span class="cb ' + esc(k.center) + '">' + esc((CTR_
 function tchT(t){ return String(t || '').replace(/\s*(선생님|쌤|T)$/, '') + 'T'; }
 var BANG_SVG = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.8" fill="#fff" stroke="currentColor" stroke-width="2"/><line x1="10" y1="5" x2="10" y2="11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="10" cy="14.8" r="1.39" fill="currentColor"/></svg>';
 // 07 bang = 다른 서비스에만 생년 다른 같은 이름(그 서비스들) — 「아청 결과지만, 오감에도 김건우가 있으니 주의해요」(유성 12-02 글)
-function bangHtml(k, inList){ var b = k.bang || []; if (!b.length) return ''; return '<span class="bang' + (inList && S.say && S.say[idOf(k)] > Date.now() ? ' say' : '') + '" tabindex="0" aria-label="주의">' + BANG_SVG + '<span class="tip">' + esc(k.svc + ' 결과지만, ' + b.join(', ') + '에도 ' + k.name + josa(k.name, '이', '가') + ' 있으니 주의해요') + '</span></span>'; }
+// 12-07 빨강 = 07 old(보낼 판 중 가장 새 파일이 저장된 지 몇 개월) — 「파일이 저장된 지 O개월이 지났어요.(줄) 정말 보내도 될까요?」(유성 글 그대로).
+//  빨강 + 주황이면 ! 하나(빨강), 말풍선 두 줄(주황 글 위). 목록 = 첫 줄만(질문은 시트에서), 시트 = 다 올라온 뒤 흔들림 + 말풍선, 시트 안 다음 누름까지(S.oldSay — 상태라 번호 답으로 시트를 다시 그려도 남음)
+function isOld(k){ return +(k && k.old) > 0; }
+function bangHtml(k, inList){
+  var b = k.bang || [], old = isOld(k); if (!b.length && !old) return '';
+  var lines = [];
+  if (b.length) lines.push(esc(k.svc + ' 결과지만, ' + b.join(', ') + '에도 ' + k.name + josa(k.name, '이', '가') + ' 있으니 주의해요'));
+  if (old) lines.push(esc('파일이 저장된 지 ' + (+k.old) + '개월이 지났어요.') + (inList ? '' : '<br>' + esc('정말 보내도 될까요?')));
+  var say = inList ? (!old && S.say && S.say[idOf(k)] > Date.now()) : (old && S.oldSay === idOf(k));
+  var shake = !inList && old && S.oldShake === idOf(k);
+  return '<span class="bang' + (old ? ' red' : '') + (say ? ' say' : '') + (shake ? ' shake' : '') + '" tabindex="0" aria-label="' + (old ? '경고' : '주의') + '">' + BANG_SVG + '<span class="tip">' + lines.join('<br>') + '</span></span>';
+}
 function endChip(k){ return k.end ? '<span class="et">종료</span>' : ''; }   // 「종료」 하나(유성 11-26 3판 「1번」) — 까닭(계약 종료, 중도포기)은 시트에
 function isBusy(id){ return !!S.jobs[id]; }
 function fileLine(k){
@@ -640,6 +691,7 @@ function find(v, force){
     (function put(){
       if (my !== S.sSeq) return;
       if (force && S.anim > 0) { setTimeout(put, 400); return; }   // 보낸 카드가 접히는 중엔 기다렸다가(다시 그리면 접히던 카드가 다시 펴진다)
+      r.todo = scrubGone(r.todo || []);   // 옮긴 파일 = 검색 카드에서도 뺌(12-07)
       S.search = r; paintList(); askPhonesFor((r.todo || []).concat(r.sent || []));
     })();
   }, function(){ if (my !== S.sSeq) return; if (force && S.search && !S.search.err) return; S.search = { err: true }; paintList(); });
@@ -658,10 +710,19 @@ function askPhonesFor(list){
 
 /* ══════════ 시트 ══════════ */
 function openSheet(s){
-  S.sheet = s; S.vOpen = false; S.rvOpen = false; S.fxPick = -1; S.chkOpen = false; if (s.t !== 'chk') S.pick = defaultPick(s); paintSheet();
+  S.sheet = s; S.vOpen = false; S.rvOpen = false; S.fxPick = -1; S.chkOpen = false; if (s.t !== 'chk') S.pick = defaultPick(s);
+  oldSayOff(); paintSheet();
   if (s.t !== 'chk') { var it = findItem(s.id); if (it) askPhonesFor([it]); }   // 「못 읽었어요. 잠시 뒤 다시 열어 주세요」 = 다시 열면 다시 물음(phNeed)
+  // 빨강 카드 = 어떻게 열었든(체크 칸, 카드 몸통, 검색) 시트가 다 올라온 뒤 머리 줄 ! 한 번 흔들림 + 말풍선(12-07 숨은 기준 9, 10)
+  if (s.t === 'kid' && !s.resend && isOld(findItem(s.id))) S.oldT = setTimeout(function(){
+    if (!S.sheet || S.sheet.id !== s.id || S.sheet.t !== 'kid') return;
+    S.oldSay = s.id; S.oldShake = s.id; paintSheet();
+    S.oldShake = '';   // 흔들림은 이 한 번 그림에만(그 뒤 다시 그리면 흔들림 칸 없음 = 두 번 안 흔들림 — 12-07 리뷰 #9, 옛 판은 0.32초 동안 다시 그리면 또 흔들림)
+    var b = $('sheet').querySelector('.shd .bang'); if (b) fitTip(b);
+  }, OLD_SAY_MS);
 }
-function closeSheet(){ if (!S.sheet) return false; S.sheet = null; paintSheet(); return true; }
+function oldSayOff(){ clearTimeout(S.oldT); S.oldT = null; S.oldSay = ''; S.oldShake = ''; }
+function closeSheet(){ if (!S.sheet) return false; S.sheet = null; oldSayOff(); paintSheet(); return true; }
 // 고른 파일 기본 = 종류마다 가장 새 판(잠기지 않은 것 — 07이 새 것 먼저). 다시 보내기 = 지난 링크에 있던 종류만(Claude 정함 11-26)
 function filesOf(s){ var k = findItem(s.id); if (!k) return null; return s.resend ? (k.now || { result: [], pat: [] }) : (k.files || { result: [], pat: [] }); }
 function defaultPick(s){
@@ -686,6 +747,7 @@ function paintSheet(){
   if (on) wireDrag();
   var nb = sh.querySelector('.sbd');
   if (nb) { nb.scrollTop = top; nb.addEventListener('scroll', sbFade); sbFade(); requestAnimationFrame(sbFade); }
+  var sb = sh.querySelector('.shd .bang.say'); if (sb) fitTip(sb);   // 빨강 말풍선 = 다시 그려도 화면 안으로
 }
 // 시트 몸통 띠 켜기(§4.13-6) — 그릴 때, 굴릴 때, 시트가 올라온 뒤(높이가 그때 정해짐)
 function sbFade(){ var w = $('sheet').querySelector('.sbw'), b = w && w.querySelector('.sbd'); if (!b) return;
@@ -737,11 +799,41 @@ function kidSheet(k, resend){
   if (hist) h += reHist(k);
   h += waitH;
   var lab = resend || k.re ? '다시 보내기' : '보내기';
-  var gate = !pickedIds().length || !canSend() || !!blocked(id);
+  var gate = !pickedIds().length || !canSend() || !!blocked(id) || S.mvKid === id;   // 지우는 중 = 보내기 흐림(12-07 리뷰 #3)
   if (S.stuck[id] && !busy) return h + '</div><div class="sft"><button type="button" class="mb dk" data-act="again">결과 다시 확인</button></div>';   // 새 번호로 보내기 대신 같은 번호로 묻기(두 통 막기)
-  h += '</div><div class="sft"><button type="button" class="mb ' + (busy ? 'busy' : 'dk' + (gate ? ' gate' : '')) + '" data-act="sheetsend">' + (busy ? (S.mode === 'test' ? '시험으로 보내고 있어요' : '결과지를 카톡으로 보내고 있어요') + LD : esc(lab)) + '</button></div>';
-  if (S.data && S.data.nw && !resend && !k.re && !k.byMark && !(k.sends || []).length && !busy) h += '<button type="button" class="gb" data-act="nwask">' + esc(NWW.btn) + '</button>';
+  h += '</div><div class="sft"><button type="button" class="mb ' + (busy ? 'busy' : 'dk' + (gate ? ' gate' : '')) + '" data-act="sheetsend">' + (busy ? (S.mode === 'test' ? '시험으로 보내고 있어요' : '결과지를 카톡으로 보내고 있어요') + LD : esc(lab)) + '</button>' + nolHtml(k, resend, busy) + '</div>';
   return h;
+}
+// 「보내지 않을 때」(유성 12-07 a1): 원치 않아요 = 지금 보이는 조건 그대로(11-30, 처음 보내는 카드만) / 이 파일 지우기 = 모든 보낼 결과지 카드(07 mv 2 — 옛 07이면 없음), 보내는 중엔 둘 다 없음
+function nolHtml(k, resend, busy){
+  if (resend || busy || !S.data) return '';
+  var id = idOf(k), nw = S.data.nw && !k.re && !k.byMark && !(k.sends || []).length, del = S.data.mv >= 2, h = '';
+  if (nw) h += '<button type="button" class="it" data-act="nwask"><span><b>' + esc(NWW.btn) + '</b><span>' + esc(NOL.nwSub) + '</span></span>' + IC.chev + '</button>';
+  if (del) {
+    var n = delPicks(k).length, ing = S.mvKid === id;
+    h += '<button type="button" class="it dw' + (ing ? ' busy' : n ? '' : ' gate') + '" data-act="delask"><span><b>' + (ing ? '지우고 있어요' + LD : esc(NOL.del(n))) + '</b><span>' + esc(NOL.delSub) + '</span></span>' + (ing ? '' : IC.chev) + '</button>';
+  }
+  return h ? '<div class="nol"><div class="lb">' + esc(NOL.head) + '</div>' + h + '</div>' : '';
+}
+// 시트에서 고른 파일 중 지울 것(종류마다 하나) = 보낸 판은 뺌(수정됨 카드 = 새로 저장한 판만, 12-07 숨은 기준 15)
+function delPicks(k){
+  var out = [];
+  ['result', 'pat'].forEach(function(kd){
+    var id = S.pick[kd]; if (!id) return;
+    var f = ((k.files || {})[kd] || []).filter(function(x){ return x.id === id; })[0];
+    if (f && !f.sent && !f.h) out.push({ kd: kd, f: f });
+  });
+  return out;
+}
+// 옮길 파일 id = 고른 파일 + 그 종류의 가장 새 판을 골랐으면 그 종류의 안 보낸 앞 판(남기면 지운 뒤 카드가 옛 판으로 다시 뜸 — 12-07 숨은 기준 4). 글자의 개수는 고른 줄만(3판)
+function delIds(k){
+  var ids = [];
+  delPicks(k).forEach(function(p){
+    var list = (k.files || {})[p.kd] || [];
+    ids.push(p.f.id);
+    if (list[0] && list[0].id === p.f.id) list.slice(1).forEach(function(x){ if (!x.sent && !x.h) ids.push(x.id); });
+  });
+  return ids;
 }
 function frow(kd, f, prev){
   var on = S.pick[kd] === f.id;
@@ -963,7 +1055,7 @@ function sendSel(){
   var ids = selIds();
   if (!ids.length) { var gb = $('selbar').querySelector('.mb'); if (gb) { gb.classList.remove('shake'); void gb.offsetWidth; gb.classList.add('shake'); } toast('보낼 아동을 골라 주세요'); return; }   // 6판 — 흔들림(§4.9) + 토스트
   var why = cantWhy(); if (why) { toast(why); return; }
-  var items = ids.map(findItem).filter(function(k){ return k && !blocked(idOf(k)); });
+  var items = ids.map(findItem).filter(function(k){ return k && !blocked(idOf(k)) && !isOld(k); });   // 빨강 카드는 같이 보내기 X(시트에서 하나씩 — 12-07)
   if (!items.length) { paintList(); return; }
   batchStart(items.length);
   items.forEach(function(k){
@@ -976,7 +1068,7 @@ function sendSel(){
 function sheetSend(btn){
   var s = S.sheet, k = s && findItem(s.id); if (!k) return;
   if (isBusy(s.id)) return;
-  var why = cantWhy() || (blocked(s.id) === 'unsure' ? '보냈는지 확인하고 있어요. 잠시 뒤 다시 눌러 주세요' : '') || (!pickedIds().length ? '보낼 파일을 골라 주세요' : '');
+  var why = cantWhy() || (blocked(s.id) === 'unsure' ? '보냈는지 확인하고 있어요. 잠시 뒤 다시 눌러 주세요' : '') || (S.mvKid === s.id ? '파일을 지우고 있어요. 잠시 뒤 다시 눌러 주세요' : '') || (!pickedIds().length ? '보낼 파일을 골라 주세요' : '');
   if (why) { btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake'); toast(why); return; }
   var kinds = [], ids = [];
   ['pat', 'result'].forEach(function(kd){ if (S.pick[kd]) { kinds.push(kd); ids.push(S.pick[kd]); } });
@@ -1043,6 +1135,60 @@ function mvGo(btn){
   }, function(){ S.moving = false; paintSheet(); toast(lostMsg(c)); load(true); });
 }
 
+/* ══════════ 보낼 결과지 카드 「이 파일 지우기」(12-07 — 07 rs_move ids, 그 아이 보내기 잠금 안에서) ══════════
+   고른 파일만(유성 「하나만 선택하고 지우기를 눌렀을 경우 그 파일만」), 부모양육태도검사가 끼면 가운데 확인 창, 결과서만이면 바로 + 토스트.
+   옮긴 파일 = S.gone(옛 목록이 와도 다시 안 뜸), 파일이 다 빠진 카드 = 목록에서 빼고 시트 닫음 */
+function delAsk(btn){
+  var s = S.sheet, k = s && findItem(s.id); if (!k || S.mvKid || isBusy(s.id) || blocked(s.id)) return;   // 결과 모름 카드 = 지우기 안 함(12-07 리뷰 #3)
+  var ps = delPicks(k);
+  if (!ps.length) { btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake'); toast(NOL.none); return; }
+  var why = cantWhy(); if (why) { toast(why); return; }
+  if (ps.some(function(p){ return p.kd === 'pat'; })) {
+    var words = ps.map(function(p){ return kindName(p.kd, k.stage); }).join(', ');
+    S.cfm = { kind: 'mv', id: s.id, k: k, ids: delIds(k) }; S.cfmAt = Date.now();
+    $('cfmT').textContent = NOL.t(k, words); $('cfmS').textContent = NOL.s; $('cfmNo').textContent = NOL.no; $('cfmGo').textContent = NOL.go;
+    $('cdim').classList.add('on'); $('cfm').classList.add('on');
+    return;
+  }
+  delRun(k, delIds(k));
+}
+var DEL_WHY = { busy: '지금 이 결과지를 보내고 있어요. 잠시 뒤 다시 봐 주세요', gone: '파일이 폴더에서 바뀌었어요. 목록을 다시 불러올게요', name: '이 아동 파일이 아니에요. 목록을 다시 불러올게요',
+  exists: "'안 보낼 결과지' 폴더에 같은 이름 파일이 많아요. 폴더에서 확인해 주세요", kid: '서류철 시트에서 이 아동을 못 찾았어요. 목록을 다시 불러올게요',
+  many: '지울 파일이 10개를 넘어요. 결과지 폴더에서 직접 옮겨 주세요',
+  moving: '다른 화면에서 이 아동 파일을 지우고 있어요. 잠시 뒤 다시 봐 주세요',
+  graph: '원드라이브를 읽지 못했어요. 잠시 뒤 다시 눌러 주세요' };
+function delRun(k, ids){
+  var id = idOf(k);
+  if (!ids.length || S.mvKid) return;
+  S.mvKid = id; paintSheet();
+  call({ action: 'rs_move', ids: ids, tab: k.tab, svc: k.svc, label: k.label, b6: k.b6, stage: k.stage }, 45000).then(function(r){
+    S.mvKid = '';
+    var moved = r && r.ok ? (r.moved || ids) : ((r && r.moved) || []), now = Date.now();
+    moved.forEach(function(f){ S.gone[f] = now; });
+    var lost = ((r && r.fail) || []).filter(function(x){ return x && x.why === 'gone'; });   // 폴더에 이미 없는 파일 = 옮긴 것처럼 뺌(다시 눌러도 또 gone — 12-07 리뷰 #2)
+    lost.forEach(function(x){ S.gone[x.id] = now; });
+    Object.keys(S.pick).forEach(function(kd){ if (S.gone[S.pick[kd]]) S.pick[kd] = ''; });
+    if (moved.length || lost.length) delApply(id);
+    if (r && r.ok) { setTimeout(function(){ toast(MV_TOAST, true); }, 300); load(true); return; }
+    var w = r && r.why;
+    if (!moved.length && (w === 'gone' || w === 'name' || w === 'kid' || w === 'many')) delClose(id); else paintSheet();   // 열린 시트 = 새 목록을 막음(busyNow) → 닫아야 다시 불러온 목록이 들어옴(12-07 리뷰 #2)
+    toast(moved.length ? moved.length + '개는 옮겼고, 나머지는 못 지웠어요. ' + (DEL_WHY[w] || '다시 눌러 주세요') : offReply(r) ? '지금은 지울 수 없어요' : (DEL_WHY[w] || '못 지웠어요. 다시 눌러 주세요'));
+    if (moved.length || w === 'gone' || w === 'name' || w === 'kid') load(true);
+  }, function(){ S.mvKid = ''; delClose(id); toast('지웠는지 확인하지 못했어요. 목록을 다시 불러올게요'); load(true); });
+}
+function delClose(id){ if (S.sheet && S.sheet.id === id) closeSheet(); else paintSheet(); }
+// 옮긴 뒤 화면 = 지금 목록, 검색에서 그 파일을 빼고, 파일이 다 빠진 카드는 빼 두고(hold) 시트 닫음
+function delApply(id){
+  if (S.data) S.data.todo = scrubGone(S.data.todo);
+  if (S.search && S.search.todo) S.search.todo = scrubGone(S.search.todo);
+  var left = findItem(id), here = S.sheet && S.sheet.id === id;
+  if (!left || !((left.files || {}).result || []).concat((left.files || {}).pat || []).length) {
+    S.hold[id] = Date.now(); delete S.sel[id];
+    if (here) { S.sheet = null; oldSayOff(); }
+  }
+  S.shiftAt = Date.now(); paintSheet(); paintList();
+}
+
 /* ══════════ 열기(앱 안 창) ══════════ */
 var FC = {};
 function openFile(q, btn){
@@ -1097,6 +1243,7 @@ $('cdim').addEventListener('click', function(){ if (Date.now() - S.cfmAt > 400) 
 $('cfmGo').addEventListener('click', function(){
   if (!S.cfm || S.offing || Date.now() - S.cfmAt < 400) return;
   if (S.cfm.kind === 'nw') { nwGo(this); return; }
+  if (S.cfm.kind === 'mv') { var mc = S.cfm; closeCfm(); var mk = findItem(mc.id); if (mk) delRun(mk, mc.ids.filter(function(x){ return !S.gone[x]; })); return; }   // 12-07 부모양육태도검사 지우기 확인 → 창 닫고 시트 버튼이 「지우고 있어요」
   var c = S.cfm, b = this;
   S.offing = true; b.innerHTML = OFFW.go + LD;
   call({ action: 'rs_off', job: c.job }).then(function(x){
@@ -1151,7 +1298,9 @@ $('lst').addEventListener('click', function(e){
   if (t.closest('[data-act="reload"]')) { S.err = false; paintList(); load(); return; }
   // 고르기 — 목록이 방금 움직였으면(보낸 카드가 빠짐, 새 카드가 끼어듦) 0.6초는 안 받음
   var kp = t.closest('[data-kpick]');
-  if (kp) { e.stopPropagation(); if (S.anim > 0 || Date.now() - S.shiftAt < GUARD_MS) return; var pid = kp.getAttribute('data-kpick'), pk; if (S.sel[pid]) { delete S.sel[pid]; if (S.say) delete S.say[pid]; } else S.sel[pid] = true; paintList();   // 풀면 말풍선도 바로 끔(재리뷰 2)
+  if (kp) { e.stopPropagation(); if (S.anim > 0 || Date.now() - S.shiftAt < GUARD_MS) return; var pid = kp.getAttribute('data-kpick'), pk;
+    if (isOld(findItem(pid))) { delete S.sel[pid]; openSheet({ t: 'kid', id: pid }); return; }   // 빨강 카드 = 체크 대신 카드가 열림(유성 12-07 「체크가 되게 하지 말고 카드가 열리게」)
+    if (S.sel[pid]) { delete S.sel[pid]; if (S.say) delete S.say[pid]; } else S.sel[pid] = true; paintList();   // 풀면 말풍선도 바로 끔(재리뷰 2)
     if (S.sel[pid] && (pk = findItem(pid)) && pk.bang && pk.bang.length) bangSay(pid); return; }
   var k = t.closest('.kc[data-k]'); if (k && !k.classList.contains('skc')) { openSheet({ t: 'kid', id: k.getAttribute('data-k') }); return; }
   var c = t.closest('[data-c]'); if (c) { openSheet({ t: 'chk', id: c.getAttribute('data-c') }); return; }
@@ -1159,6 +1308,8 @@ $('lst').addEventListener('click', function(e){
 });
 $('sheet').addEventListener('click', function(e){
   var t = e.target;
+  if (S.oldSay) { S.oldSay = ''; var ob = $('sheet').querySelector('.shd .bang.say'); if (ob) ob.classList.remove('say'); }   // 빨강 말풍선 = 시트 안 다음 누름까지(12-07 숨은 기준 10)
+  if (t.closest('[data-act="delask"]')) { delAsk(t.closest('[data-act="delask"]')); return; }
   var op = t.closest('[data-open]'); if (op) { e.stopPropagation(); openFile({ id: op.getAttribute('data-open') }, op); return; }
   var oj = t.closest('[data-ojob]'); if (oj) { e.stopPropagation(); openFile({ job: oj.getAttribute('data-ojob'), i: +oj.getAttribute('data-oi') }, oj); return; }
   var cp = t.closest('[data-copy]'); if (cp) { copyText(cp.getAttribute('data-copy'), cp.getAttribute('data-cw'), cp.getAttribute('data-ck')); return; }
