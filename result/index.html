@@ -230,15 +230,17 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 /* 「보내지 않을 때」 설명 목록(유성 12-07 a1 = 4방향 중 4): 작은 머리 + 설명 한 줄 붙은 줄. 원치 않아요 = 회색 weak(g100 + dark), 지우기 = §4.14 weak-danger. 0개 고름 = .45 + 누르면 흔들림 */
 .nol{margin-top:14px}
 .nol .lb{font-size:12px;font-weight:700;color:var(--g600);margin:0 4px 6px}
-.nol .it{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:14px;padding:11px 14px;font:inherit;text-align:left;cursor:pointer;background:var(--g100);color:var(--dark);transition:transform .12s}
+.nol .its{display:flex;gap:6px}   /* 12-07 저녁 유성 「가로로 하되 … text align을 left로」 — 단추 둘을 한 줄에(지우기만 뜨는 카드 = 하나가 줄 전체), 오른쪽 > 없음 */
+.nol .it{display:flex;align-items:center;flex:1 1 0;min-width:0;border:0;border-radius:14px;padding:11px 10px;font:inherit;text-align:left;cursor:pointer;background:var(--g100);color:var(--dark);transition:transform .12s}
 .nol .it:active{transform:scale(.97)}
-.nol .it + .it{margin-top:6px}
 .nol .it.dw{background:var(--danger-weak-bg);color:var(--danger-weak-fg)}
 .nol .it.gate{opacity:.45}
 .nol .it.busy{cursor:default;transform:none}
 .nol .it b{display:block;font-size:var(--fs-body);font-weight:700}   /* 15(유성 12-07 「15」 — v184는 14, 프리뷰는 14.5였다. 이 화면 본문 토큰 = 보내기 단추 글자와 같은 값) */
-.nol .it span{display:block;font-size:12px;font-weight:500;opacity:.85}
-.nol .it svg{margin-left:auto;width:16px;height:16px;flex:none;opacity:.6;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* 설명 글자 = 12, 좁은 폰에서만 줄임(유성 12-07 저녁 「모바일 … 3줄이 되는데, 그렇게 되지 않도록 서브 텍스트의 폰트 사이즈를 줄일 것」 — 글자 표 밖 값, 이 자리만):
+   단추 안 폭 = (화면 - 시트 바깥 16 - 안쪽 36 - 사이 6) / 2 - 양옆 20 = (100vw - 98px) / 2, 가장 긴 설명이 12px에서 141px → 12 × 안 폭 / 141 = (100vw - 98px) × .0426, 여유 3% = .0412.
+   360 폭 = 10.8px, 390 폭부터 12px, 바닥 10px. 제목 15px 「보호자가 원치 않아요」 124px는 360 폭 안 폭 131에 한 줄(346 폭 아래에선 제목부터 꺾인다 — 실측 12-07: 360, 375, 384, 390, 412, 460 폭 = 단추마다 제목 한 줄 + 설명 한 줄) */
+.nol .it span{display:block;font-size:min(12px,max(10px,calc((100vw - 98px) * .0412)));font-weight:500;opacity:.85}
 .lk{display:flex;align-items:center;gap:6px}
 .lk .u{flex:1;min-width:0;font-size:var(--fs-caption);color:var(--g700);background:var(--g50);border-radius:10px;padding:6px 8px;overflow-wrap:anywhere;user-select:text}
 .more1{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;border:0;background:none;font:inherit;font-size:var(--fs-caption);font-weight:600;color:var(--g600);padding:6px 0;cursor:pointer}
@@ -261,7 +263,7 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .cmodal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);width:calc(100% - 64px);max-width:320px;background:#fff;border-radius:20px;padding:24px 22px 18px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:36;box-shadow:0 12px 40px rgba(0,0,0,.15)}
 .cmodal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
 .cmodal .mt2{font-size:var(--fs-h3);font-weight:700;letter-spacing:-.3px;line-height:1.4}
-.cmodal .ms2{font-size:var(--fs-sm);color:var(--g700);margin-top:8px}
+.cmodal .ms2{font-size:var(--fs-sm);color:var(--g700);margin-top:8px;white-space:pre-line}   /* pre-line = 지우기 확인 글의 줄바꿈(12-07 저녁) */
 .cmodal .mbtns{display:flex;gap:8px;margin-top:16px}
 .cmodal .mbtns .mb{padding:14px 6px}
 /* 토스트 §5.5 */
@@ -350,7 +352,7 @@ var IC = {
 var NOL = { head: '보내지 않을 때', nwSub: '서류철 시트에 원치x를 적어요', del: function(n){ return n > 1 ? '파일 ' + n + '개 지우기' : '이 파일 지우기'; }, delSub: "'안 보낼 결과지' 폴더로 옮겨요",
   none: '지울 파일을 골라 주세요',
   // 부모양육태도검사를 고른 지우기 = 가운데 확인 창(유성 12-07 「토스트가 아닌 중앙 모달 … 한 번 더 확인」)
-  t: function(k, words){ return k.name + ' ' + words + josa(words, '을', '를') + ' 지울까요?'; }, s: "결과지 폴더 옆 '안 보낼 결과지' 폴더로 옮겨요. 다시 보내려면 그 폴더에서 결과지 폴더로 옮겨 주세요.", go: '지울게요', no: '그대로 둘게요' };
+  t: function(k, words){ return k.name + ' ' + words + josa(words, '을', '를') + ' 지울까요?'; }, s: "결과지 폴더 내 '안 보낼 결과지' 폴더로 옮겨요.\n다시 보내려면 결과지 폴더로 옮겨 주세요.", go: '지울게요', no: '그대로 둘게요' };
 var OLD_SAY_MS = 280;            // 빨강 카드 시트가 다 올라온 뒤(.sheet transition .28s) ! 흔들림 + 말풍선(유성 12-07 「열린 카드에서 !느낌표에 shake를 건 후, 툴팁」)
 var LD = '<span class="ld"><i></i><i></i><i></i></span>';
 
@@ -808,12 +810,12 @@ function kidSheet(k, resend){
 function nolHtml(k, resend, busy){
   if (resend || busy || !S.data) return '';
   var id = idOf(k), nw = S.data.nw && !k.re && !k.byMark && !(k.sends || []).length, del = S.data.mv >= 2, h = '';
-  if (nw) h += '<button type="button" class="it" data-act="nwask"><span><b>' + esc(NWW.btn) + '</b><span>' + esc(NOL.nwSub) + '</span></span>' + IC.chev + '</button>';
+  if (nw) h += '<button type="button" class="it" data-act="nwask"><span><b>' + esc(NWW.btn) + '</b><span>' + esc(NOL.nwSub) + '</span></span></button>';
   if (del) {
     var n = delPicks(k).length, ing = S.mvKid === id;
-    h += '<button type="button" class="it dw' + (ing ? ' busy' : n ? '' : ' gate') + '" data-act="delask"><span><b>' + (ing ? '지우고 있어요' + LD : esc(NOL.del(n))) + '</b><span>' + esc(NOL.delSub) + '</span></span>' + (ing ? '' : IC.chev) + '</button>';
+    h += '<button type="button" class="it dw' + (ing ? ' busy' : n ? '' : ' gate') + '" data-act="delask"><span><b>' + (ing ? '지우고 있어요' + LD : esc(NOL.del(n))) + '</b><span>' + esc(NOL.delSub) + '</span></span></button>';
   }
-  return h ? '<div class="nol"><div class="lb">' + esc(NOL.head) + '</div>' + h + '</div>' : '';
+  return h ? '<div class="nol"><div class="lb">' + esc(NOL.head) + '</div><div class="its">' + h + '</div></div>' : '';
 }
 // 시트에서 고른 파일 중 지울 것(종류마다 하나) = 보낸 판은 뺌(수정됨 카드 = 새로 저장한 판만, 12-07 숨은 기준 15)
 function delPicks(k){
