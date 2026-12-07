@@ -292,7 +292,7 @@ if (!EMBED) {
   if (Date.now() - bounced < 8000) {
     $('app').style.display = 'none'; document.documentElement.style.visibility = '';
     var bn = document.createElement('div'); bn.style.cssText = 'padding:60px 24px;text-align:center;color:var(--g600);font-size:15px';
-    bn.textContent = '예약은 근태 앱 메뉴의 예약에서 볼 수 있어요'; document.body.appendChild(bn);
+    bn.textContent = '예약은 행정 어플 메뉴의 예약에서 볼 수 있어요'; document.body.appendChild(bn);
   } else {
     try { sessionStorage.setItem('bk_bounce', String(Date.now())); } catch (e) { }
     location.replace('../');

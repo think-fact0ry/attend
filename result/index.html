@@ -387,7 +387,7 @@ if (EX && Date.now() >= window.RS_EX_END) {
   if (Date.now() - bounced < 8000) {
     $('app').style.display = 'none'; document.documentElement.style.visibility = '';
     var bn = document.createElement('div'); bn.style.cssText = 'padding:60px 24px;text-align:center;color:var(--g600);font-size:15px';
-    bn.textContent = '검사 결과 발송은 근태 앱 메뉴에서 열 수 있어요'; document.body.appendChild(bn);
+    bn.textContent = '검사 결과 발송은 행정 어플 메뉴에서 열 수 있어요'; document.body.appendChild(bn);
   } else {
     try { sessionStorage.setItem('rs_bounce', String(Date.now())); } catch (e) { }
     location.replace('../');
@@ -457,7 +457,7 @@ function tick(){
 }
 function paintBand(){
   var t = '';
-  if (EX) { $('band').textContent = '행정앱 내 [검사 결과지 발송]의 데모 화면입니다. 눌러도 발송되지 않아요'; $('band').classList.add('on'); return; }
+  if (EX) { $('band').textContent = '행정 어플 내 [검사 결과 발송]의 데모 화면입니다. 눌러도 발송되지 않아요'; $('band').classList.add('on'); return; }
   if (S.on === false) t = '지금은 검사 결과를 보낼 수 없어요. 잠시 뒤 다시 확인할게요';
   else if (S.mode === 'off') t = '지금은 보내기가 꺼져 있어요';
   else if (S.mode === 'test') t = S.tp ? '시험 중이에요. 카톡은 대표님 폰으로만 가고, 보낸 결과지에 보호자 화면 링크가 나와요' : '시험 중이에요. 카톡은 안 가고, 보낸 결과지에 보호자 화면 링크가 나와요';   // tp = 07이 시험 알림톡을 대표님 폰(EF_TEST_PHONE)으로 보냄(11-27 — tp를 모르는 옛 07이면 옛 글)

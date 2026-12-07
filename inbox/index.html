@@ -580,7 +580,7 @@ if (!EMBED) {
   if (Date.now() - bounced < 8000) {
     $('app').style.display = 'none'; document.documentElement.style.visibility = '';
     var bn = document.createElement('div'); bn.style.cssText = 'padding:60px 24px;text-align:center;color:var(--g600);font-size:15px';
-    bn.textContent = '문의는 근태 앱 메뉴의 「문의 채팅」에서 볼 수 있어요'; document.body.appendChild(bn);
+    bn.textContent = "문의는 행정 어플 메뉴의 '문의 채팅'에서 볼 수 있어요"; document.body.appendChild(bn);
   } else {
     try { sessionStorage.setItem('inq_bounce', String(Date.now())); localStorage.setItem('att_go', 'inbox|' + Date.now()); } catch (e) { }
     location.replace('../');
