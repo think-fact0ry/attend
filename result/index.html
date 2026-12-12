@@ -20,12 +20,6 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <style>
 :root{
-  /* MOCK:START — §3.8 폰 목업 값. 직접 편집 금지: docs/1 §3.8 고치고 node 디자인프리뷰/토큰동기.js --mock */
-
-  --mock-w:430px; --mock-r:40px; --mock-gap:19px;
-  --mock-bezel:var(--g200,#e5e8eb); --mock-sh:0 8px 20px rgba(25,31,40,.15);
-  /* MOCK:END */
-  --mock-w:460px; /* 예시 화면(?demo=ex) = 행정 어플 창 폭 그대로(pc/widget.cs Cfg.APP_W 460 CSS — 125% PC에서 575px. 첫 판 368은 잘못 나눈 값, 유성 11-30 스크린샷 「실제 행정어플의 폭과 많이 달라」) — docs/1 §3.8 폭 규칙 예외 */
   --g50:#f9fafb; --g100:#f2f4f6; --g200:#e5e8eb; --g300:#d1d6db;
   --g400:#b0b8c1; --g500:#8b95a1; --g600:#6b7684; --g700:#4e5968;
   --g800:#333d4b; --g900:#191f28;
@@ -280,26 +274,9 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .view .vx{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform .12s}
 .view .vx svg{width:20px;height:20px}
 .view .vx:active{transform:scale(.86)}
-/* §3.8 PC 목업 — 예시 화면(?demo=ex, 앱 밖)에서만(html.ex). 앱 안 창, 폰에선 안 걸림. 시트, 확인 창, 보기 창은 #app 안(absolute)이라 목업 안에 뜬다 */
-@media (min-width:480px) and (hover:hover) and (pointer:fine){
-  html.ex,html.ex body{background:var(--mock-bezel)!important}
-  html.ex body{padding-top:var(--mock-gap)}
-  html.ex #app{max-width:min(var(--mock-w),calc(100% - 2*var(--mock-gap)));margin:0 auto;height:100%;min-height:0;background:#fff;overflow:hidden;overflow:clip;
-       border-radius:var(--mock-r) var(--mock-r) 0 0;corner-shape:superellipse(2.3);box-shadow:var(--mock-sh);transform:translateZ(0)}
-  html.ex body::before{content:"";position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s}
-  html.ex body:has(.mdim.on, .cdim.on, .view.on)::before{opacity:1}
-}
-/* 예시 화면 되돌리기(유성 11-30 「폰목업을 넘어 오른쪽 상단에 되돌리기 같은 버튼」) = 처음 상태로 다시 엶. 목업 밖 자리가 있는 넓은 PC만 */
-.exreset{display:none;align-items:center;gap:6px;position:fixed;top:var(--mock-gap);right:var(--mock-gap);z-index:5;height:40px;padding:0 16px 0 13px;border:0;border-radius:20px;
-    background:#fff;color:var(--g700);font-family:inherit;font-size:14px;font-weight:600;line-height:1;box-shadow:0 2px 8px rgba(25,31,40,.08);cursor:pointer;transition:transform .1s}
-.exreset svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.exreset:hover{background:var(--g50)}
-.exreset:active{transform:scale(.96)}
-@media (min-width:760px) and (hover:hover) and (pointer:fine){html.ex .exreset{display:inline-flex}}
 </style>
 </head>
 <body>
-<button type="button" class="exreset" id="exReset" onclick="location.replace(location.pathname + location.search)"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 3 3 9 9 9"/></svg>되돌리기</button>
 <div id="app">
   <div class="hd">
     <div class="lt"><button class="ic back" id="appBack" title="뒤로" aria-label="뒤로"><svg class="li" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button><div class="t">검사 결과 발송</div></div>
@@ -320,7 +297,6 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
   <div class="atoast" id="atoast" role="status"><i><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></i><span></span></div>
 </div>
 
-<script>if (window.parent === window && /[?&]demo=ex(?:&|$)/.test(location.search)) { document.documentElement.classList.add('ex'); document.write('<script src="demo-ex.js?v=3"><\/script>'); }</script>
 <script>
 /* ══════════ 설정 ══════════ */
 var GAS07 = 'https://script.google.com/macros/s/AKfycbxvWu1xR9udwKiTkZ-nk-Hvx9KPlFKyIelVCdmnVYEilmLADfZnnO2Nq4XmdpwolmG9Yg/exec';   // 07 서류철 웹앱(월 계획안 화면과 같은 배포 — 주소는 열쇠가 아니다)
@@ -370,18 +346,12 @@ function stL(x){ return ST_L[x] || x || ''; }
 /* ══════════ 앱 안 창으로만 산다(예약과 같은 틀) ══════════ */
 var EMBED = (function(){ try { return window.parent !== window && !!window.frameElement && parent.location.origin === location.origin; } catch (e) { return false; } })();
 var HOSTED = EMBED && (function(){ try { return !!(parent.chrome && parent.chrome.webview); } catch (e) { return false; } })();
-// 예시 화면(현아쌤 업무표 예시 링크, 12/10까지 — demo-ex.js): 07을 안 부르고 가짜 응답, 저장소에 안 씀
-var EX = !EMBED && typeof window.RS_EX === 'function';
 function toApp(o){ if (!EMBED) return; try { o.tf = 'rs'; parent.postMessage(o, location.origin); } catch (e) { } }
 // 앱 유휴 잠금의 손길(att_seen) — 이 안 창의 입력은 부모 문서로 안 올라간다. 10초에 한 번만 쓴다
 if (EMBED) ['pointerdown', 'keydown'].forEach(function(ev){ document.addEventListener(ev, function(){
   try { if (localStorage.getItem('att_locked')) return; var n = Date.now(); if (n - (+localStorage.getItem('att_seen') || 0) > 10000) localStorage.setItem('att_seen', String(n)); } catch (e) { }
 }, true); });
-if (EX && Date.now() >= window.RS_EX_END) {
-  $('app').style.display = 'none';
-  var exn = document.createElement('div'); exn.style.cssText = 'padding:60px 24px;text-align:center;color:var(--g600);font-size:15px;line-height:1.6';
-  exn.textContent = '이 예시 링크는 닫혔어요. 12월 10일까지 보는 예시였어요'; document.body.appendChild(exn);
-} else if (!EMBED && !EX) {
+if (!EMBED) {
   document.documentElement.style.visibility = 'hidden';
   var bounced = 0; try { bounced = +sessionStorage.getItem('rs_bounce') || 0; } catch (e) { }
   if (Date.now() - bounced < 8000) {
@@ -403,7 +373,6 @@ function readId(){
 /* ══════════ 07 부르기 ══════════
    POST(text/plain) {action, a: 서명, v, …} — 응답은 글자로 받아 직접 해석(가끔 구글 HTML) */
 function call(body, ms, who){   // who = 보내기를 시작한 때의 서명(12-02 리뷰 — 퇴근 뒤 숨긴 창이 다음 사람 서명으로 보내지 않게)
-  if (EX) return window.RS_EX(body);   // 예시 화면 = 07 fetch 0
   var id = who || readId();
   if (!id) { var e0 = new Error('NO_ID'); e0.noid = true; return Promise.reject(e0); }
   var b = {}; Object.keys(body).forEach(function(k){ b[k] = body[k]; }); b.a = id; b.v = SCREEN_V;
@@ -457,7 +426,6 @@ function tick(){
 }
 function paintBand(){
   var t = '';
-  if (EX) { $('band').textContent = '행정앱 내 [검사 결과 발송]의 데모 화면입니다. 눌러도 발송되지 않아요'; $('band').classList.add('on'); return; }
   if (S.on === false) t = '지금은 검사 결과를 보낼 수 없어요. 잠시 뒤 다시 확인할게요';
   else if (S.mode === 'off') t = '지금은 보내기가 꺼져 있어요';
   else if (S.mode === 'test') t = S.tp ? '시험 중이에요. 카톡은 대표님 폰으로만 가고, 보낸 결과지에 보호자 화면 링크가 나와요' : '시험 중이에요. 카톡은 안 가고, 보낸 결과지에 보호자 화면 링크가 나와요';   // tp = 07이 시험 알림톡을 대표님 폰(EF_TEST_PHONE)으로 보냄(11-27 — tp를 모르는 옛 07이면 옛 글)
@@ -1023,7 +991,6 @@ function ok(o, r){
 //  busy = 07이 다른 메일(같이 보낸 앞 아동, 5분 순회)로 22를 기다리는 중 → 8초마다 다시, 12번까지(한 번에 셋 = 앞 둘이 20초씩, 12-03 리뷰 1). 그래도면 순회 몫
 var MAIL_TIMEOUT_MS = 90000, MAIL_RETRY_MS = 8000, MAIL_RETRY_MAX = 12;   // 12 = 순회 한 판(40초 + 마지막 한 통)까지 겹쳐도(재리뷰)
 function mailNow(o, n){
-  if (EX) return;
   call({ action: 'rs_mail', job: o.job }, MAIL_TIMEOUT_MS, o.who).then(function(r){
     if (!r || !r.ok) return;
     if (r.later && r.busy && (n || 0) < MAIL_RETRY_MAX) { setTimeout(function(){ mailNow(o, (n || 0) + 1); }, MAIL_RETRY_MS); return; }
@@ -1376,7 +1343,6 @@ window.addEventListener('message', function(e){
 document.addEventListener('visibilitychange', function(){ if (!document.hidden) tick(); });
 
 if (EMBED) { paintList(); paintBand(); ping(); load(); tick(); }
-else if (EX && Date.now() < window.RS_EX_END) { S.vis = true; paintList(); paintBand(); ping(); load(); tick(); }
 </script>
 </body>
 </html>
