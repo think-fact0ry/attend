@@ -139,7 +139,7 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 
 /* ── 등록 코드 ── */
 .tokwrap{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:60px}
-.q{font-size:var(--fs-h2);font-weight:700;letter-spacing:-.5px;line-height:1.35;padding:14px 0 20px}
+.q{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.5px;line-height:1.3;padding:14px 0 20px} /* 12-18: 화면 질문 제목 = 페이지 제목(§3.2 --fs-h1, 폰 24 — 옛 판 --fs-h2 = 368 창에서 20). 유성 12-17 「'쉬는 날을 알려주세요' 폰트 크기도 디자인 원칙과 매우 다른데」 */
 .bigin{width:100%;border:0;background:var(--g100);border-radius:14px;padding:17px;font:inherit;font-size:var(--fs-title);font-weight:600;outline:none}
 .bigin:focus{box-shadow:0 0 0 2px var(--green500) inset}
 
@@ -296,13 +296,26 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 #s-rs.on{height:100vh;height:100dvh}
 
 /* ── 신청 ── */
-.seg3{display:flex;gap:8px;margin-bottom:18px}
-.seg3 button{flex:1;border:0;border-radius:var(--r-md);padding:15px 0;font:inherit;font-size:var(--fs-body);font-weight:600;background:var(--g100);color:var(--g600);cursor:pointer}
-.seg3 button.on{background:var(--green500);color:var(--ink-on-dark)}
+/* 연차/병가 = §4.9 세그(회색 트랙 + 흰 필이 미끄러짐 + 초록 글자). 12-18: 옛 판은 칸마다 green500 솔리드 채움이었다
+   (§4.9 「솔리드 초록 채움은 세그·탭에도 안 씀」 위반 + green500은 채움 색이 아님 — 유성 12-17 「primary 색과도 일치하지 않고」).
+   필 = .tw-ap(퇴근 시각 오전/오후)과 같은 `segSlide`. 폭을 못 잰 순간엔 .slide를 빼서 칸 배경으로 폴백.
+   글자 = 회색 면(g100) 위라 g700(§3.1 — g600은 g100 위 4.19 미달), 굵기 = 고를 수 있음 500 → 고름 600(§3.2 사다리). */
+.seg3{display:flex;gap:6px;margin-bottom:18px;background:var(--g100);border-radius:var(--r-md);padding:4px;position:relative;isolation:isolate}
+.seg3::before{content:'';position:absolute;z-index:0;top:4px;bottom:4px;left:0;width:var(--sw,0);
+  transform:translateX(var(--sx,0));background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.1);
+  opacity:0;transition:transform .32s cubic-bezier(.22,.85,.25,1),width .32s cubic-bezier(.22,.85,.25,1),opacity .18s}
+.seg3.slide::before{opacity:1}
+.seg3 button{position:relative;z-index:1;flex:1;border:0;border-radius:10px;padding:11px 0;font:inherit;font-size:var(--fs-body);font-weight:500;background:transparent;color:var(--g700);cursor:pointer;transition:color .22s}
+.seg3 button.on{color:var(--green-dark);font-weight:600}
+.seg3:not(.slide) button.on{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.1)}
 /* 값 선택 옵션카드(§4.9 면 문법 — 틴트+초록 볼드) = 세그(연차/병가 뷰 전환)와 다른 문법. 07-22(3) 유성: "같은 UI라 불편" 해소 */
+/* 12-18 유성 「하루 (4시간)의 경우 하루는 사이즈 크게 키우고 굵게, 4시간에는 작게」: 한 칸 = 큰 낱말(b) + 아래 작은 시간(small).
+   글자색 = g100 면 위라 g700(옛 g600 = 4.19 미달). 큰 낱말 600(강조어), 작은 시간 400(설명) — §3.2 사다리. */
 .optrow{display:flex;gap:8px}
-.optrow .opt{flex:1;border:0;border-radius:10px;padding:13px 0;font:inherit;font-size:var(--fs-body);font-weight:600;background:var(--g100);color:var(--g600);cursor:pointer;transition:background .15s,color .15s}
-.optrow .opt.on{background:var(--green100);color:var(--green-dark);font-weight:700}
+.optrow .opt{flex:1;border:0;border-radius:10px;padding:10px 0 11px;font:inherit;font-size:var(--fs-body);font-weight:600;background:var(--g100);color:var(--g700);cursor:pointer;transition:background .15s,color .15s;line-height:1.3}
+.optrow .opt b{display:block;font-size:var(--fs-title);font-weight:600}
+.optrow .opt small{display:block;margin-top:2px;font-size:var(--fs-caption);font-weight:400}
+.optrow .opt.on{background:var(--green100);color:var(--green-dark)}
 .fld{margin-bottom:12px}
 .fld label{display:block;font-size:var(--fs-caption);color:var(--g600);font-weight:600;margin-bottom:6px}
 .fbox{background:var(--g100);border-radius:14px;padding:16px 17px;font-size:var(--fs-title);font-weight:600;display:flex;justify-content:space-between;align-items:center;color:var(--g900);cursor:pointer;position:relative}
@@ -816,15 +829,15 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
       <div class="fld">
         <label>시간</label>
         <div class="optrow">
-          <button type="button" class="opt on" id="hoursFull">하루 (4시간)</button>
-          <button type="button" class="opt" id="hoursHalf">반차 (2시간)</button>
+          <button type="button" class="opt on" id="hoursFull"><b>하루</b><small>4시간</small></button>
+          <button type="button" class="opt" id="hoursHalf"><b>반차</b><small>2시간</small></button>
         </div>
       </div>
       <div class="fld" id="halfFld" style="display:none">
         <label>반차 시간대</label>
         <div class="optrow">
-          <button type="button" class="opt on" id="halfFront">앞 (처음 2시간)</button>
-          <button type="button" class="opt" id="halfBack">뒤 (나중 2시간)</button>
+          <button type="button" class="opt on" id="halfFront"><b>앞</b><small>처음 2시간</small></button>
+          <button type="button" class="opt" id="halfBack"><b>뒤</b><small>나중 2시간</small></button>
         </div>
       </div>
       <div class="result">
@@ -2949,6 +2962,7 @@ function applyToday() { return state.db ? state.db.today : (state.status ? state
 function segSync() {
   $('segLeave').classList.toggle('on', apply.kind === '연차');
   $('segSick').classList.toggle('on', apply.kind === '병가');
+  segSlide($('segLeave').parentNode)(); // 흰 필이 고른 칸으로 미끄러짐(§4.9) — 첫 호출이 ResizeObserver도 건다(화면이 보일 때 다시 잼)
   // v6(§10.1): 연차·반차=미래+당일만 / 병가=당일·과거만(사후 등록) — 범위 밖 선택은 리셋
   var today = applyToday();
   if (apply.date && ((apply.kind === '연차' && apply.date < today) || (apply.kind === '병가' && apply.date > today))) {
@@ -2973,6 +2987,7 @@ function hoursSync() {
 $('halfFront').addEventListener('click', function () { apply.half = 'front'; halfSync(); });
 $('halfBack').addEventListener('click', function () { apply.half = 'back'; halfSync(); });
 function halfSync() { $('halfFront').classList.toggle('on', apply.half === 'front'); $('halfBack').classList.toggle('on', apply.half === 'back'); }
+segSlide(document.querySelector('#s-apply .seg3')); // 12-18: 처음부터 미끄러지게 — 숨은 동안 폭 0이면 폴백, 화면이 보이는 순간 ResizeObserver가 다시 잼
 
 /* 날짜 선택 = 앱 캘린더 문법 바텀시트(07-22(3) 유성 — 네이티브 date input 폐지) */
 function prevYm(ym) { return AttEngine.addMonths(ym + '-01', -1).slice(0, 7); }
