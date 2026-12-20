@@ -14,7 +14,7 @@
     hello 답 `메뉴` = 앱 메뉴 칸 보이기(on/off). 서명이 안 맞으면(key) 행정은 off, 대표(보기 서명)는 칸을 보이고 이 화면에 「서명이 맞지 않아요」 — 실기기 첫 확인에서 메뉴 꺼짐과 가르려고.
   · 아동 이름 = 화면이 서버에 보내면 서버가 HMAC 지문만 남긴다(글자는 시트, 드라이브, AI 어디에도 안 감). 이 화면도 저장소에 이름을 안 둔다(작업 기록엔 아이 번호만).
   · 만들기 = 작업 번호 j(att_cs_job). go 둘까지 같이, 답이 깨지면 state 먼저(saenggak case/case.js와 같은 규칙 — 그 판에서 옮김).
-  · 창 = 보일 때 앱에 wide(넓힘) — PC 프로그램이 받으면 넓어진다. 창이 900px보다 좁으면 「넓은 창이 필요해요」 한 화면.
+  · 창 = 보일 때 앱에 wide(넓힘) — PC 프로그램이 받으면 넓어진다. 창이 900px보다 좁으면 「행정앱 업데이트가 필요해요」 한 줄(12-20 유성 — 다른 글 없이).
   · 출력 = 4회기 한 쪽 종이(A4), 인쇄 창(window.print) — @page 여백 0으로 기본 머리글, 바닥글(날짜, 주소)을 없앰. 인쇄 뒤 29 printed.
   · 정본 그림 = 생각공작소 prototype/아청_상담사례_PC화면_6판_프리뷰.html(8판 내용), 계획 = prototype/아청_상담사례_짓기_행정앱메뉴_계획_프리뷰.html.
   · 감시 = 생각공작소 scripts/19_근태관리/tests/상담초안.test.js(진짜 크롬 + 가짜 29).
@@ -244,7 +244,7 @@ body.narrow #narrow{display:flex}
   </div>
   <div id="narrow">
     <div class="hd"><div class="lt"><button class="ic back" data-a="back" title="뒤로" aria-label="뒤로"><svg class="li" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button><div class="t">상담일지 초안</div></div></div>
-    <div class="body mid"><div class="state"><div class="ill"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 21h8"/></svg></div><b>넓은 창이 필요해요</b><p id="narrowP"></p></div></div>
+    <div class="body mid"><div class="state"><div class="ill"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 21h8"/></svg></div><b>행정앱 업데이트가 필요해요</b></div></div>
   </div>
   <div class="mdim" id="mdim" data-a="mclose"></div>
   <div class="cmodal" id="cmodal" role="dialog"><div class="mt2" id="cmT"></div><div class="ms2" id="cmS"></div><div class="mbtns" id="cmR"></div></div>
@@ -452,7 +452,6 @@ function zoomNow(){ var rp = $('rp'), w = rp && rp.clientWidth ? rp.clientWidth 
 function paint(){
   if (!EMBED) return;
   document.body.classList.toggle('narrow', innerWidth < WIDE_MIN);
-  $('narrowP').textContent = HOSTED ? '행정앱 업데이트가 끝나면 이 창이 넓어지며 열려요.' : 'PC 행정앱에서 열어 주세요.';
   var lp = $('lp'), rp = $('rp'), keepL = S.keepL ? [].map.call(lp.querySelectorAll('.body'), function(e){ return e.scrollTop; }) : null,
     keepR = S.keepL ? [].map.call(rp.querySelectorAll('.body,.pagesW'), function(e){ return e.scrollTop; }) : null, act = document.activeElement, actKey = act && act.dataset && act.dataset.in, sel = actKey ? [act.selectionStart, act.selectionEnd] : null;
   if (S.scr === 'home' || !S.kid) { lp.innerHTML = hd() + homeL(); rp.innerHTML = homeR(); }

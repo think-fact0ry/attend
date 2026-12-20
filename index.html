@@ -1234,12 +1234,18 @@ function inqCountApp(id) {
     return rows.reduce(function (a, x) { return a + (x.unread != null ? Math.max(0, +x.unread || 0) : (x.lastWho === 'v' && !(x.ch && x.owner) ? 1 : 0)); }, 0);   // 안 읽은 글 합(10-12 카톡식, 알약 inqUnread와 같게)
   } catch (e) { return 0; }
 }
+/* 12-20 메뉴 칸 기억(유성 「메뉴 눌렀을 때 즉시 나오지 않고 조금 기다렸다가 나오네 … 휴가신청처럼 즉시」): 앱은 열 때마다 근태 상태를 서버에서 받아 와서(약 2초)
+   그 전엔 inqAllowed()가 null = 문의 채팅, 검사 결과 발송, 상담일지 초안 칸이 숨어 있다가 늦게 떴다. 이 계정의 지난 판정을 기억했다가 null 동안은 그 값으로 보인다.
+   진짜 답이 오면 그 값이 이기고 다시 기억한다(퇴근, 잠금이면 false). 상담일지 초안은 29 답(on)도 기억(cs) — 끄면(off) 지운다 */
+function menuMem() { try { var m = JSON.parse(localStorage.getItem('att_menuk') || 'null'); return m && m.emp === store.emp ? m : {}; } catch (e) { return {}; } }
+function menuKeep(k, v) { try { var m = menuMem(); if (!!m[k] === !!v && m.emp) return; m.emp = store.emp; m[k] = v ? 1 : 0; localStorage.setItem('att_menuk', JSON.stringify(m)); } catch (e) { } }
+function menuOk() { var ok = inqAllowed(); if (ok !== null) { menuKeep('inq', ok === true); return ok; } return menuMem().inq ? 'guess' : null; }   // true / false / 'guess'(지난 판정으로 보임) / null
 function inqSync() {
-  var ok = inqAllowed(), reg = ok !== true && inqRegWanted(), n = ok === true ? inqCountApp(inqIdApp()) : 0;
-  var sig = (ok === true ? 1 : reg ? 2 : 0) + '|' + n;
+  var ok = inqAllowed(), reg = ok !== true && inqRegWanted(), mo = menuOk(), n = ok === true || mo === 'guess' ? inqCountApp(inqIdApp() || {}) : 0;
+  var sig = (ok === true || mo === 'guess' ? 1 : reg ? 2 : 0) + '|' + n;
   if (sig !== inqUi.sig) {   // 1초마다 돌아서 바뀔 때만 그린다
     inqUi.sig = sig;
-    var show = ok === true || reg;   // reg = 폰 등록 전(10-18) — 칸은 보이고 누르면 등록 화면
+    var show = ok === true || mo === 'guess' || reg;   // reg = 폰 등록 전(10-18) — 칸은 보이고 누르면 등록 화면
     $('miInq').style.display = show ? '' : 'none'; $('inqDiv').style.display = show ? '' : 'none';
     $('miInqN').textContent = n > 99 ? '99+' : String(n); $('miInqN').classList.toggle('show', n > 0);
     document.querySelectorAll('.mdot').forEach(function (d) { d.classList.toggle('on', n > 0); });
@@ -1365,7 +1371,8 @@ function rsSync() {
     if ($('s-rs').classList.contains('on')) { go('main'); refreshMain(); }   // 퇴근 등으로 자격이 사라졌다
     rsUnload();
   }
-  var show = ok === true && (rsUi.on === true || (rsUi.on === null && !rsLastOff())), sig = show ? '1' : '0';
+  if (ok === true && $('s-rs').classList.contains('on') && !rsUi.frame) rsFrameEnsure();   // 근태 상태 전에 칸을 눌렀으면 상태가 온 그 자리에서
+  var mo = menuOk(), show = (ok === true || mo === 'guess') && (rsUi.on === true || (rsUi.on === null && !rsLastOff())), sig = show ? '1' : '0';
   if (sig !== rsUi.sig) { rsUi.sig = sig; $('miRs').style.display = show ? '' : 'none'; }
 }
 function rsFrameEnsure() {
@@ -1403,19 +1410,20 @@ function rsVis(on) {
   rsPost({ type: 'vis', on: !!on });
 }
 /* ── 상담일지 초안(12-20) = 검사 결과 발송과 같은 틀(case/ 안 창). 메뉴 칸 = 문의 채팅 자격 + 안 창이 29 hello를 받아 on을 보냈을 때만
-   (29 「메뉴」 거짓 = off → 칸 없음, 안 창이 10분마다 다시 물음). 폰(PC 프로그램 밖) = 칸 없음(두 칸이 안 들어감). 처음 켤 땐 답을 기다리므로 칸이 몇 초 늦게 뜬다(rs와 달리 지난 답을 기억하지 않음 — 여는 날 스위치가 켜지면 바로 보이게).
-   창 넓힘 = 이 화면이 보일 때 호스트에 {type:'wide', on} — 모르는 옛 PC 프로그램은 그냥 지난다(안 창이 900px 미만이면 「넓은 창이 필요해요」). 화면 = case/(정본 주석은 그 파일 머리) */
+   (29 「메뉴」 거짓 = off → 칸 없음, 안 창이 10분마다 다시 물음). 폰(PC 프로그램 밖) = 칸 없음(두 칸이 안 들어감). 칸은 지난 답(att_menuk cs)을 기억해 바로 보이고, 29가 off를 주면 지운다(12-20 유성 「즉시」).
+   창 넓힘 = 이 화면이 보일 때 호스트에 {type:'wide', on} — 모르는 옛 PC 프로그램은 그냥 지난다(안 창이 900px 미만이면 「행정앱 업데이트가 필요해요」). 화면 = case/(정본 주석은 그 파일 머리) */
 var csUi = { frame: null, ready: false, preT: null, on: null, sig: '', wide: null };   // wide null = 아직 안 알림 → 첫 화면 그리기에서 narrow 한 번(넓힌 채 페이지가 다시 읽혀도 창이 460으로)
 function csSync() {
   if (!csUi) return;
   var ok = inqAllowed();
   if (ok === true) {
-    if (!csUi.frame && !csUi.preT) csUi.preT = setTimeout(function () { csUi.preT = null; if (inqAllowed() === true) csFrameEnsure(); }, 5000);   // 검사 결과 발송(4.5초)보다 조금 뒤
+    if (!csUi.frame && !csUi.preT) csUi.preT = setTimeout(function () { csUi.preT = null; if (inqAllowed() === true) csFrameEnsure(); }, 2000);   // 12-20 5초 → 2초(칸이 바로 보이니 눌렀을 때 안 창이 이미 떠 있게)
   } else if (ok === false) {
     if ($('s-cs').classList.contains('on')) { go('main'); refreshMain(); }
     csUnload();
   }
-  var show = ok === true && csUi.on === true && IS_HOST, sig = show ? '1' : '0';
+  if (ok === true && $('s-cs').classList.contains('on') && !csUi.frame) csFrameEnsure();
+  var mo = menuOk(), show = (ok === true || mo === 'guess') && IS_HOST && (csUi.on === true || (csUi.on === null && !!menuMem().cs)), sig = show ? '1' : '0';
   if (sig !== csUi.sig) { csUi.sig = sig; $('miCs').style.display = show ? '' : 'none'; }
 }
 function csFrameEnsure() {
@@ -1597,8 +1605,8 @@ function takeInqGo() {
     else if (d.type === 'menu') openDrawer();
     else if (d.type === 'close') { try { window.chrome.webview.postMessage(JSON.stringify({ type: 'close' })); } catch (x) { } }
     else if (d.type === 'edge') { try { window.chrome.webview.postMessage(JSON.stringify({ type: 'edge', dir: 't' })); } catch (x) { } }
-    else if (d.type === 'on') { csUi.on = true; csSync(); }
-    else if (d.type === 'off') { csUi.on = false; csSync(); }
+    else if (d.type === 'on') { csUi.on = true; menuKeep('cs', true); csSync(); }
+    else if (d.type === 'off') { csUi.on = false; menuKeep('cs', false); csSync(); }
   });
   // 메뉴 아이콘 빨간 점 — 메뉴 버튼 6곳(메인, 캘린더, 신청, 나의 근태, 연차 내역, 내 정보)에 한 번 심는다. 켜고 끄기는 inqSync
   document.querySelectorAll('#menuBtnMain,#menuBtn,.hd .goMenu').forEach(function (b) { var d = document.createElement('span'); d.className = 'mdot'; b.appendChild(d); });
