@@ -2429,7 +2429,7 @@ function renderCards(r) {
   var seed = !state.chipSeen; if (seed) state.chipSeen = {}; // 첫 렌더=조용히 시딩(앱 열 때마다 전 칩이 튀지 않게) — 이후 새로 등장하는 칩만 pop
   var fresh = apprMark(r.cards || []);
   (r.cards || []).forEach(function (c) {
-    var canCancel = c.cancelable && String(c.rid).indexOf('tmp-') !== 0; // tmp=낙관 신청분(서버 rid 확정 전 1~2초)엔 취소 없음
+    var canCancel = c.cancelable && (String(c.rid).indexOf('tmp-') !== 0 || !!tmpOwn[c.rid]); // 12-20 밤 유성 「취소 버튼이 바로 나와야해」: 낙관 신청(tmp rid)에도 바로 — 진짜 번호 전에 누르면 tmpCancel이 기다렸다 보낸다(옛 판 = 서버 답 1~2초 뒤에야 칩)
     var pop = canCancel && !seed && !state.chipSeen[c.rid]; // 19차: 늦게 뜰 수밖에 없는 칩(서버 확정 후)=점에서 커지는 등장
     if (canCancel) state.chipSeen[c.rid] = 1;
     var el = document.createElement('div');
@@ -2494,12 +2494,20 @@ $('mCancel').addEventListener('click', function () { // 12차: 취소=낙관 반
   state.applying = true; // 비행 중 폴링이 서버 원장(취소 없음)으로 되돌리는 레이스 차단(도장 state.punching과 같은 결)
   // 토스트=눈에 보이는 변화(모달·딤 fade, 카드 제거가 드러남)가 정리된 *다음*(13차 유성 — §5.5. 시스템 완료가 아니라 시각 정리 기준)
   var toastTm = setTimeout(function () { toast(c.mark ? '병가 표시를 취소했어요' : '신청을 취소했어요. 연차 ' + c.hours + '시간이 돌아왔어요', true); }, 400);
-  api('cancel', { rid: c.rid, cid: cid() }, true).then(function (r) {
+  if (String(c.rid).indexOf('tmp-') === 0) { tmpCancel[c.rid] = { ev: ev, rollback: rollback, toastTm: toastTm }; return; }   // 신청 답이 오면 applySubmit이 진짜 번호로 보낸다
+  cancelSend(c.rid, rollback, toastTm);
+});
+// 진짜 번호 전에 누른 취소(12-20 밤) — tmp 신청 번호 → { ev(낙관 취소 줄), rollback, toastTm }
+var tmpCancel = {};
+var tmpOwn = {};   // applySubmit이 만든 tmp 번호만 칩을 바로(연차 → 병가 바꾸기의 tmp는 응답 처리에 대기열이 없어 옛 판처럼 진짜 번호 뒤 — 리뷰)
+function cancelSend(rid, rollback, toastTm) {
+  state.applying = true;
+  api('cancel', { rid: rid, cid: cid() }, true).then(function (r) {
     state.applying = false;
     if (!r.ok) { clearTimeout(toastTm); rollback(); openAlert('취소가 되지 않았어요', r.error || '잠시 후 다시 시도해 주세요'); return; }
     rollback.settle(); adoptOrSync(r);
   }).catch(function () { clearTimeout(toastTm); state.applying = false; rollback(); openAlert('취소가 되지 않았어요', '연결이 안 돼요'); });
-});
+}
 
 /* ── v6 반려 시트 + 미기록일 닫기 불가 시트(§4.3-1 단서·§10.13-14) ── */
 var ovBusy = false; // 시트는 한 번에 하나
@@ -3382,6 +3390,7 @@ function applySubmit() {
     ? [{ at: localStamp(), emp: store.emp, date: date, type: '신청', val: { rid: tmpRid, kind: '연차', hours: hours, half: half } }]
     : [{ at: localStamp(), emp: store.emp, date: date, type: '신청', val: way === 'hold' ? { rid: tmpRid, kind: '병가', hours: hours, half: half, hold: true } : { rid: tmpRid, kind: '병가', hours: hours, half: half } }]
       .concat(way !== 'hold' ? [{ at: localStamp(), emp: store.emp, date: date, type: '승인', val: { target: tmpRid, memo: '' }, src: 'auto' }] : []);   // 오늘, 내일 = 바로 승인(서버와 같은 모양 — 본인 취소 길)
+  tmpOwn[tmpRid] = 1;
   var rollback = optimisticEvents(evs);
   // 완료 화면 *즉시*(§4.6) — 서버를 기다리지 않는다(12차 유성 "바로 완료 페이지가 나와야지". fill→weak 구간 소멸)
   if (mk) {
@@ -3401,9 +3410,14 @@ function applySubmit() {
   api('request', mk ? { kind: '병가', mark: true, date: date, cid: myCid } : { kind: kind, date: date, hours: hours, half: half, cid: myCid }, true).then(function (r) {
     state.applying = false; $('applyGo').disabled = false;
     // 위와 같은 이유로 ' - 다시 신청해 주세요' 꼬리 제거(제목이 이미 "접수되지 않았어요"다).
-    if (!r.ok) { rollback(); $('doneOv').classList.remove('on'); openAlert(kDateShort(date) + ' ' + lbl + ' 신청이 접수되지 않았어요', r.error || '잠시 후 다시 시도해 주세요'); return; }
+    var tc = tmpCancel[tmpRid]; delete tmpCancel[tmpRid]; delete tmpOwn[tmpRid];
+    if (!r.ok) { if (tc) { tc.rollback(); rollback(); return; } rollback(); $('doneOv').classList.remove('on'); openAlert(kDateShort(date) + ' ' + lbl + ' 신청이 접수되지 않았어요', r.error || '잠시 후 다시 시도해 주세요'); return; }   // 이미 취소한 신청이 거절됨 = 결과가 같아 조용히
+    if (state.chipSeen && state.chipSeen[tmpRid] && r.rid) state.chipSeen[r.rid] = 1;   // 진짜 번호로 바뀌어도 칩이 다시 튀지 않게
+    if (tc && r.rid) tc.ev.val.target = r.rid;   // 비행 중 취소 줄을 진짜 번호로 — 채택 뒤에도 카드가 안 되살아난다
     rollback.settle(); adoptOrSync(r); // 서버 진실 채택(tmp 이벤트 → 실제 rid)
+    if (tc) { if (r.rid) cancelSend(r.rid, tc.rollback, tc.toastTm); else { clearTimeout(tc.toastTm); tc.rollback(); openAlert('취소가 되지 않았어요', '신청은 남아 있어요. 카드에서 다시 취소해 주세요'); } }
   }).catch(function () {
+    var tc2 = tmpCancel[tmpRid]; delete tmpCancel[tmpRid]; delete tmpOwn[tmpRid]; if (tc2) { clearTimeout(tc2.toastTm); tc2.rollback(); }
     state.applying = false; $('applyGo').disabled = false; rollback(); $('doneOv').classList.remove('on');
     openAlert(kDateShort(date) + ' ' + lbl + ' 신청이 접수되지 않았어요', '연결이 안 돼요');
   });
