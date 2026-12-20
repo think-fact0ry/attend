@@ -294,6 +294,12 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 /* ── 검사 결과 발송(11-24 — 07 검사 결과지 메일 + 알림톡) = 예약과 같은 틀: result/ 페이지를 이 화면 안 창으로. 머리(← 제목 − ≡)도 그 페이지가 그린다. 메뉴 숫자 없음 ── */
 #rsFrame{display:block;flex:1;width:100%;min-height:0;border:0;background:#fff}
 #s-rs.on{height:100vh;height:100dvh}
+/* ── 상담일지 초안(12-20 — 29 상담사례) = 검사 결과 발송과 같은 틀: case/ 페이지를 이 화면 안 창으로. 이 화면에서만 PC 창이 넓어지고(호스트 wide) 앱 폭 460, PC 목업을 끈다 — 왼쪽 목록 + 오른쪽 종이 두 칸 ── */
+#csFrame{display:block;flex:1;width:100%;min-height:0;border:0;background:#fff}
+#s-cs.on{height:100vh;height:100dvh}
+body.cswide{padding-top:0 !important;background:#fff !important}
+body.cswide #app{max-width:none !important;border-radius:0 !important;box-shadow:none !important}
+body.cswide #app > .scr{border-radius:0}
 
 /* ── 신청 ── */
 /* 연차/병가 = §4.9 세그(회색 트랙 + 흰 필이 미끄러짐 + 초록 글자). 12-18: 옛 판은 칸마다 green500 솔리드 채움이었다
@@ -940,6 +946,7 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
   <section class="scr" id="s-bk"></section>
   <!-- 검사 결과 발송(11-24) — 안 창(iframe #rsFrame)은 예약과 같은 때 JS가 넣고, 잠기면 뺀다 -->
   <section class="scr" id="s-rs"></section>
+  <section class="scr" id="s-cs"></section>
 
   <!-- 오버레이들 -->
   <div class="dim" id="dim"></div>
@@ -955,6 +962,8 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
     <button class="mi" data-go="bk" id="miBk" style="display:none"><span class="min"><svg class="li" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="M9 15l2 2 4-4"/></svg><span class="lab">예약<span class="nb calm" id="miBkN"></span></span></span></button>
     <!-- 검사 결과 발송(11-24) = 예약과 같은 자격. 문의 채팅과 같은 때 보임(11-27 v162), 07이 거절한 기기만 칸 없음(07 속성 INQ_KEY 없음, 07 옛 배포). 보이기는 rsSync -->
     <button class="mi" data-go="rs" id="miRs" style="display:none"><span class="min"><svg class="li" viewBox="0 0 24 24"><path d="M4 7l8 5 8-5"/><rect x="3" y="5" width="18" height="14" rx="3"/></svg><span class="lab">검사 결과 발송</span></span></button>
+    <!-- 상담일지 초안(12-20) = 문의 채팅과 같은 자격 + 29 hello 「메뉴」가 참일 때만(대표는 늘, 행정은 29 속성 CS_MENU_ON 뒤). 보이기는 csSync -->
+    <button class="mi" data-go="cs" id="miCs" style="display:none"><span class="min"><svg class="li" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span class="lab">상담일지 초안</span></span></button>
     <div class="div"></div>
     <button class="mi" data-go="me"><span class="min"><svg class="li" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>내 정보</span></button>
   </div>
@@ -1236,6 +1245,7 @@ function inqSync() {
     inqPost({ type: 'dot', on: n > 0 });   // 문의 채팅 머리의 메뉴 아이콘 점도(10-10 메뉴 넣기)
     bkPost({ type: 'dot', on: n > 0 });    // 예약 머리의 메뉴 아이콘도 같은 점(문의 숫자 — 예약 숫자는 점을 안 켠다)
     rsPost({ type: 'dot', on: n > 0 });    // 검사 결과 발송 머리도 같은 점
+    csPost({ type: 'dot', on: n > 0 });    // 상담일지 초안 머리도
   }
   inqRegShow(reg);
   if (ok === true) {
@@ -1252,6 +1262,7 @@ function inqSync() {
   }
   bkSync();   // 예약 = 같은 자격(1초마다, 저장소 신호마다 같이 판정)
   rsSync();   // 검사 결과 발송 = 같은 자격
+  csSync();   // 상담일지 초안 = 같은 자격
 }
 function inqFrameEnsure() {
   if (inqUi.frame) return;
@@ -1389,6 +1400,53 @@ function rsVis(on) {
   if (!rsUi) return;
   if (on && inqAllowed() === true) rsFrameEnsure();
   rsPost({ type: 'vis', on: !!on });
+}
+/* ── 상담일지 초안(12-20) = 검사 결과 발송과 같은 틀(case/ 안 창). 메뉴 칸 = 문의 채팅 자격 + 안 창이 29 hello를 받아 on을 보냈을 때만
+   (29 「메뉴」 거짓 = off → 칸 없음, 안 창이 10분마다 다시 물음). 폰(PC 프로그램 밖) = 칸 없음(두 칸이 안 들어감). 처음 켤 땐 답을 기다리므로 칸이 몇 초 늦게 뜬다(rs와 달리 지난 답을 기억하지 않음 — 여는 날 스위치가 켜지면 바로 보이게).
+   창 넓힘 = 이 화면이 보일 때 호스트에 {type:'wide', on} — 모르는 옛 PC 프로그램은 그냥 지난다(안 창이 900px 미만이면 「넓은 창이 필요해요」). 화면 = case/(정본 주석은 그 파일 머리) */
+var csUi = { frame: null, ready: false, preT: null, on: null, sig: '', wide: null };   // wide null = 아직 안 알림 → 첫 화면 그리기에서 narrow 한 번(넓힌 채 페이지가 다시 읽혀도 창이 460으로)
+function csSync() {
+  if (!csUi) return;
+  var ok = inqAllowed();
+  if (ok === true) {
+    if (!csUi.frame && !csUi.preT) csUi.preT = setTimeout(function () { csUi.preT = null; if (inqAllowed() === true) csFrameEnsure(); }, 5000);   // 검사 결과 발송(4.5초)보다 조금 뒤
+  } else if (ok === false) {
+    if ($('s-cs').classList.contains('on')) { go('main'); refreshMain(); }
+    csUnload();
+  }
+  var show = ok === true && csUi.on === true && IS_HOST, sig = show ? '1' : '0';
+  if (sig !== csUi.sig) { csUi.sig = sig; $('miCs').style.display = show ? '' : 'none'; }
+}
+function csFrameEnsure() {
+  if (!csUi || csUi.frame) return;
+  var f = document.createElement('iframe');
+  f.id = 'csFrame'; f.title = '상담일지 초안'; f.src = './case/';
+  f.addEventListener('load', function () {
+    csUi.ready = true;
+    csPost({ type: 'dot', on: +(String(inqUi.sig).split('|')[1] || 0) > 0 });
+    if ($('s-cs').classList.contains('on')) csPost({ type: 'vis', on: true });
+  });
+  csUi.ready = false;
+  $('s-cs').appendChild(f); csUi.frame = f;
+}
+function csUnload() {
+  if (!csUi) return;
+  clearTimeout(csUi.preT); csUi.preT = null;
+  csUi.ready = false; csUi.on = null;
+  if (csUi.frame) { try { csUi.frame.remove(); } catch (e) { } csUi.frame = null; }
+  csWide(false);
+}
+function csPost(o) { if (!csUi) return; o.tf = 'cs'; try { if (csUi.frame && csUi.frame.contentWindow) csUi.frame.contentWindow.postMessage(o, location.origin); } catch (e) { } }
+function csWide(on) {   // 앱 폭, PC 목업은 그 자리에서 / 창 넓힘은 호스트에(넓힘 중 닫아도 호스트가 460 폭으로 저장 — 4단계)
+  on = !!on; document.body.classList.toggle('cswide', on);
+  if (on === csUi.wide) return; csUi.wide = on;
+  try { if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage(JSON.stringify({ type: on ? 'wide' : 'narrow' })); } catch (e) { }
+}
+function csVis(on) {
+  if (!csUi) return;
+  if (on && inqAllowed() === true) csFrameEnsure();
+  csWide(on);
+  csPost({ type: 'vis', on: !!on });
 }
 // 폰 등록 화면(10-18) — 「문의 채팅」 화면 안. 머리는 연차 내역과 같은 3칸(← 제목 ≡). 열쇠를 받으면 inqSync가 지우고 받은함을 띄운다
 function inqRegShow(on) {
@@ -1530,6 +1588,16 @@ function takeInqGo() {
     else if (d.type === 'edge') { try { window.chrome.webview.postMessage(JSON.stringify({ type: 'edge', dir: 't' })); } catch (x) { } }
     else if (d.type === 'on') { rsUi.on = true; rsKeepOff(false); rsSync(); }
     else if (d.type === 'off') { rsUi.on = false; rsKeepOff(true); rsSync(); }
+  });
+  window.addEventListener('message', function (e) {   // 상담일지 초안 안 창
+    if (e.origin !== location.origin || !csUi.frame || e.source !== csUi.frame.contentWindow) return;
+    var d = e.data || {}; if (d.tf !== 'cs') return;
+    if (d.type === 'back') { go('main'); refreshMain(); }
+    else if (d.type === 'menu') openDrawer();
+    else if (d.type === 'close') { try { window.chrome.webview.postMessage(JSON.stringify({ type: 'close' })); } catch (x) { } }
+    else if (d.type === 'edge') { try { window.chrome.webview.postMessage(JSON.stringify({ type: 'edge', dir: 't' })); } catch (x) { } }
+    else if (d.type === 'on') { csUi.on = true; csSync(); }
+    else if (d.type === 'off') { csUi.on = false; csSync(); }
   });
   // 메뉴 아이콘 빨간 점 — 메뉴 버튼 6곳(메인, 캘린더, 신청, 나의 근태, 연차 내역, 내 정보)에 한 번 심는다. 켜고 끄기는 inqSync
   document.querySelectorAll('#menuBtnMain,#menuBtn,.hd .goMenu').forEach(function (b) { var d = document.createElement('span'); d.className = 'mdot'; b.appendChild(d); });
@@ -1805,7 +1873,7 @@ function kDate(d) { var wd = '일월화수목금토'[new Date(+d.slice(0, 4), +d
 function kDateShort(d) { var wd = '일월화수목금토'[new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)).getDay()]; return (+d.slice(5, 7)) + '월 ' + (+d.slice(8, 10)) + '일 (' + wd + ')'; }
 
 /* ── 화면 전환 ── */
-var SCREENS = ['token', 'main', 'cal', 'apply', 'my', 'ledger', 'me', 'admin', 'inq', 'bk', 'rs'];
+var SCREENS = ['token', 'main', 'cal', 'apply', 'my', 'ledger', 'me', 'admin', 'inq', 'bk', 'rs', 'cs'];
 function go(name) {
   SCREENS.forEach(function (s) { $('s-' + s).classList.toggle('on', s === name); });
   // 07-23 유성: 창이 콘텐츠보다 넓을 때 #app 밖 흰 줄 제거 — body 배경을 화면 배경과 동기
@@ -1823,6 +1891,7 @@ function go(name) {
   inqVis(name === 'inq');   // 문의 채팅 안 창에 보이는지 알린다(가려진 동안 받은함은 서버를 안 부른다)
   bkVis(name === 'bk');     // 예약 안 창도 같은 신호(보일 때 1분, 가려지면 5분마다만 묻는다)
   rsVis(name === 'rs');     // 검사 결과 발송 안 창(보일 때 찾기 칸에 커서, PC만)
+  csVis(name === 'cs');     // 상담일지 초안 안 창(보일 때 창 넓힘)
   inqViewport(name);        // 폰 키패드 = 문의 채팅, 예약에서만 화면을 줄인다(10-18)
 }
 /* 12-20 키보드: 안 보이는 화면, 닫힌 메뉴, 시트, 확인 창은 inert(Tab이 숨은 버튼으로 새지 않게 — 12-18 검수에서 실측).
@@ -3480,6 +3549,7 @@ window.addEventListener('popstate', function () {
   // 문의 채팅(10-18 폰) — 받은함이 먼저 받는다: 크게 보기, 메뉴, 대화방 순으로 닫고 다 닫혀 있으면 {type:'back'}을 돌려줘 메인으로
   if ($('s-inq').classList.contains('on') && inqUi.frame && inqUi.ready) { hideExitHint(); inqPost({ type: 'hwback' }); backGuardPush(); return; }
   if ($('s-bk').classList.contains('on') && bkUi.frame && bkUi.ready) { hideExitHint(); bkPost({ type: 'hwback' }); backGuardPush(); return; }   // 예약 = 열린 시트, 확인 창부터 닫고 다 닫혀 있으면 back
+  if ($('s-cs').classList.contains('on') && csUi.frame && csUi.ready) { hideExitHint(); csPost({ type: 'hwback' }); backGuardPush(); return; }   // 상담일지 초안 = 확인 창, 출력, 글 읽기 순으로 닫고 첫 화면이면 back
   if ($('s-rs').classList.contains('on') && rsUi.frame && rsUi.ready) { hideExitHint(); rsPost({ type: 'hwback' }); backGuardPush(); return; }   // 검사 결과 발송 = 확인 창, 아이 화면부터 닫고 찾기면 back   // 예약 = 열린 시트, 확인 창부터 닫고 다 닫혀 있으면 back
   if (!$('s-main').classList.contains('on')) { hideExitHint(); go('main'); refreshMain(); backGuardPush(); return; }
   if (exitArmed) { hideExitHint(); history.go(-1); return; }        // 아래에 앱 칸이 남아 있던 경우(브라우저 탭 등)의 종료
