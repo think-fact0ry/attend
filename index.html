@@ -1612,6 +1612,7 @@ function takeInqGo() {
   document.querySelectorAll('#menuBtnMain,#menuBtn,.hd .goMenu').forEach(function (b) { var d = document.createElement('span'); d.className = 'mdot'; b.appendChild(d); });
 }
 var state = { status: null, db: null, calYm: null, calSel: null, calData: null, myYm: null, adminPin: sessionStorage.getItem('att_admin') || '' };
+try { inqSync(); } catch (e) { }   // 12-20 실기기: 첫 판정을 1초 확인까지 미루면 문의 채팅, 검사 결과 발송, 상담일지 초안 칸이 앱보다 1.0초 늦게 떴다(노트북 WebView2 실측 1.08~1.37초) — state가 생긴 바로 뒤 한 번(그 위 1초 확인 블록 자리는 state 전이라 inqAllowed가 깨짐)
 // 07-22(2) 유성: 앱 안 우클릭 차단(+안드로이드 롱프레스 메뉴 — 관리자 5초 누름 보호 겸함).
 //   ⚠️소스 완전 차단은 아님(정적 페이지 본질) — 코드에 비밀 0(토큰=localStorage·시크릿=서버)이라 억제용.
 document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
@@ -1914,7 +1915,7 @@ function go(name) {
   });
 })();
 function closeDrawer() { $('drawer').classList.remove('on'); $('dim').classList.remove('on'); $('outDim').classList.remove('on'); }
-function openDrawer() { $('drawer').classList.add('on'); $('dim').classList.add('on'); $('outDim').classList.add('on'); } // 19차: 바깥(body)도 같이 어둡게
+function openDrawer() { try { inqSync(); } catch (e) { } $('drawer').classList.add('on'); $('dim').classList.add('on'); $('outDim').classList.add('on'); } // 19차: 바깥(body)도 같이 어둡게
 $('menuBtn').addEventListener('click', openDrawer);
 $('menuBtnMain').addEventListener('click', openDrawer); // 07-22 유성: 메인에서 메뉴 직행
 $('dim').addEventListener('click', closeDrawer);
