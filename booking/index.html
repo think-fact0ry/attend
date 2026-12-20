@@ -29,7 +29,7 @@
   --green50:#f8fbf9; --green100:#f0f8f3; --green200:#d5efde; --green600:#3a8a5f; --green700:#166841; --green800:#01492a;
   --red:#f04452; --warn:#f5a623; --warn-weak-bg:#fef4e2; --warn-weak-fg:#8a5a00;
   --p-disabled:#b7e0c8; --danger:#D25357;
-  --fs-h3:20px;
+  --fs-sheet:21px; --fs-h3:20px;
   --fs-title:17px; --fs-body:15px; --fs-sm:13.5px; --fs-caption:12px;
   --sf-bot:linear-gradient(to bottom,rgba(22,104,65,0) 0%,rgba(22,104,65,.055) 100%);
   --sf-top:linear-gradient(to top,rgba(22,104,65,0) 0%,rgba(22,104,65,.055) 100%);
@@ -188,9 +188,11 @@ select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.
 .note.on{display:block}
 .cmodal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);width:calc(100% - 84px);max-width:320px;background:#fff;border-radius:20px;padding:24px 22px 18px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:33;box-shadow:0 12px 40px rgba(0,0,0,.15)}
 .cmodal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
-.cmodal .mt2{font-size:var(--fs-h3);font-weight:700;letter-spacing:-.3px;line-height:1.4;overflow-wrap:anywhere}
-.cmodal .ms2{font-size:var(--fs-sm);color:var(--g600);margin-top:8px}
+.cmodal .mt2{font-size:var(--fs-sheet);font-weight:700;letter-spacing:-.3px;line-height:1.4;overflow-wrap:anywhere}
+.cmodal .ms2{font-size:var(--fs-sm);line-height:1.5;color:var(--g600);margin-top:8px}
 .cmodal .mbtns{display:flex;gap:8px;margin-top:16px}
+.cmodal .mb.no{color:var(--g700)}
+.cmodal .mbtns .mb{flex:1 1 0;width:auto;min-width:max-content;white-space:nowrap} /* 12-20 유성 「원칙과 다른 것」: 제목 21(§3.2 확인 창 제목), 부제 줄간격 1.5, 닫기 글자 g700(§4.14 — 이 파일엔 --dark가 없어 눈으로 같은 g700, 대비 4.19 → 6.45), 버튼 글 한 줄(넘치면 그 버튼만 글 폭) */
 </style>
 </head>
 <body>

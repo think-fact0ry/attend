@@ -385,10 +385,10 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 /* 신청 전 가운데 확인 창(12-20) — 관리자 확인 창(acModal) 안 칸. 시안 = prototype/19_근태_병가날짜규칙_휴가신청검수_프리뷰.html 「확인 창 흐름」 */
 #acBody:empty{display:none}
 #acBody .kv{margin-top:14px;border-radius:var(--r-sm);background:var(--g50);padding:4px 12px}
-#acBody .kv div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;font-size:var(--fs-sm);border-bottom:1px solid var(--g100)}
+#acBody .kv div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;font-size:var(--fs-sm);line-height:1.5;border-bottom:1px solid var(--g100)}
 #acBody .kv div:last-child{border-bottom:0}
 #acBody .kv span{color:var(--g700)} #acBody .kv b{font-weight:600;text-align:right}
-#acBody .warnline{margin-top:12px;background:var(--warn-weak-bg);color:var(--warn-weak-fg);border-radius:var(--r-sm);padding:10px 12px;font-size:var(--fs-sm);font-weight:500}
+#acBody .warnline{margin-top:12px;background:var(--warn-weak-bg);color:var(--warn-weak-fg);border-radius:var(--r-sm);padding:10px 12px;font-size:var(--fs-sm);line-height:1.5;font-weight:500}
 #acBody .warnline b{font-weight:700}
 
 /* ── PIN 키패드 (11차 2026-07-25: 태블릿 상담일지 #s-gate 구조 통이식 — 유성 "태블릿에서 쓰던 것과 다르다") ──
@@ -560,11 +560,11 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 .mdim.on{opacity:1;pointer-events:auto}
 .cmodal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);width:calc(100% - 84px);max-width:320px;background:#fff;border-radius:20px;padding:24px 22px 18px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:641;box-shadow:0 12px 40px rgba(0,0,0,.15)}
 .cmodal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
-.cmodal .mt2{font-size:var(--fs-h3);font-weight:700;letter-spacing:-.3px;line-height:1.4}
-.cmodal .ms2{font-size:var(--fs-sm);color:var(--g600);margin-top:8px} /* 13차 유성: 6→8 (공용 클래스 — 취소·관리자 확인·OTP 만료 모달 셋 다) */
+.cmodal .mt2{font-size:var(--fs-sheet);font-weight:700;letter-spacing:-.3px;line-height:1.4} /* 12-20 유성 「원칙과 다른 것」: 20 → 21(§3.2 확인 창 제목 = --fs-sheet) */
+.cmodal .ms2{font-size:var(--fs-sm);line-height:1.5;color:var(--g600);margin-top:8px} /* 13차 유성: 6→8 (공용 클래스 — 취소·관리자 확인·OTP 만료 모달 셋 다). 12-20 유성 「줄간격」: 줄간격 1.5(§3.2 — 이 앱 body엔 줄간격이 없어 브라우저 기본 약 1.2로 빽빽했다) */
 .cmodal .mbtns{display:flex;gap:8px;margin-top:16px} /* 13차 유성: 18→16 */
-.cmodal .mbtns .btn{padding:14px;font-size:var(--fs-body)}
-.btn.gray{background:var(--g100);color:var(--g600)}
+.cmodal .mbtns .btn{flex:1 1 0;width:auto;min-width:max-content;padding:14px 12px;font-size:var(--fs-body);line-height:1.6;white-space:nowrap} /* 12-20: 평소 반반, 글이 넘치면 그 버튼만 글 폭(「그래도 신청하기」가 두 줄로 꺾여 버튼 70px이던 것). 줄간격 1.6 = 받은함, 예약, 결과 발송 창 버튼 높이 52와 같게 */
+.btn.gray{background:var(--g100);color:var(--dark)} /* 12-20: g600 → dark(§4.14 weak-dark, g100 위 대비 4.19 → 6.39). 가운데 창 닫기 버튼에만 씀 */
 
 /* ── v6 미기록일 시트 (닫기 불가 — §4.3-1 단서: 핸들 없음+상단 26px) + 반려 시트 ── */
 .blockdim{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .22s;z-index:620}
