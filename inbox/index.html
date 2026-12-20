@@ -393,6 +393,7 @@ body.faqon.fileon .ta{padding-right:74px}
 .cmodal .mb{flex:1;border:0;border-radius:15px;padding:14px;font:inherit;font-size:var(--fs-body);font-weight:700;cursor:pointer;transition:transform .12s}
 .cmodal .mb:active{transform:scale(.97)}
 .cmodal .mb.no{background:var(--g100);color:var(--g700)}
+.cmodal{corner-shape:superellipse(2.3)} /* 12-20 밤 유성 「중앙 모달 라운딩도 달라보이는데」: 반경 20px 이상 = squircle(원칙 §3.3 부분 개정, 앱 본체 .csheet,.vsheet,.cmodal,.drawer와 같은 지수) */
 .cmodal .mbtns .mb{flex:1 1 0;width:auto;min-width:max-content;white-space:nowrap} /* 12-20 유성 「원칙과 다른 것」: 제목 21(§3.2 확인 창 제목), 부제 줄간격 1.5, 닫기 글자 g700(§4.14 — 이 파일엔 --dark가 없어 눈으로 같은 g700, 대비 4.19 → 6.45), 버튼 글 한 줄(넘치면 그 버튼만 글 폭) */
 .cmodal .mb.del{background:var(--danger);color:#fff}
 /* 답장 고치기 줄(10-23 — 입력 칸 위, 대기 중 답 줄과 같은 자리 문법) */
