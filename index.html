@@ -568,6 +568,7 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 .cmodal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
 .cmodal .mt2{font-size:var(--fs-sheet);font-weight:700;letter-spacing:-.3px;line-height:1.4} /* 12-20 유성 「원칙과 다른 것」: 20 → 21(§3.2 확인 창 제목 = --fs-sheet) */
 .cmodal .ms2{font-size:var(--fs-sm);line-height:1.5;color:var(--g600);margin-top:8px} /* 13차 유성: 6→8 (공용 클래스 — 취소·관리자 확인·OTP 만료 모달 셋 다). 12-20 유성 「줄간격」: 줄간격 1.5(§3.2 — 이 앱 body엔 줄간격이 없어 브라우저 기본 약 1.2로 빽빽했다) */
+#mSub{white-space:pre-line} /* 12-20 밤: 취소 창 둘째 문장(결근, 일한 시간) = 새 줄 */
 .cmodal .mbtns{display:flex;gap:8px;margin-top:16px} /* 13차 유성: 18→16 */
 .cmodal .mbtns .btn{flex:1 1 0;width:auto;min-width:max-content;padding:14px 12px;font-size:var(--fs-body);line-height:1.6;white-space:nowrap} /* 12-20: 평소 반반, 글이 넘치면 그 버튼만 글 폭(「그래도 신청하기」가 두 줄로 꺾여 버튼 70px이던 것). 줄간격 1.6 = 받은함, 예약, 결과 발송 창 버튼 높이 52와 같게 */
 .btn.gray{background:var(--g100);color:var(--dark)} /* 12-20: g600 → dark(§4.14 weak-dark, g100 위 대비 4.19 → 6.39). 가운데 창 닫기 버튼에만 씀 */
@@ -2439,7 +2440,7 @@ function openCancelModal(c) {
   if (c.sick && state.db && c.date <= state.db.today) { // 12-20 2차: 시업 뒤, 지난날 병가를 거두면 그날은 일한 기록대로
     var E = AttEngine, db = state.db, ds = E.dayStatus(c.date, db.events, db.settings, E.swapOverrides(db.events, db.settings), E.corrections(db.events), db.today, liveNow());
     var worked = ds.segments.length || ds.open;
-    $('mSub').textContent += worked ? '. 그날은 일한 시간만 근무로 남아요' : '. 출근 기록이 없으면 그날은 결근이 돼요';
+    $('mSub').textContent += worked ? '.\n그날은 일한 시간만 근무로 남아요' : '.\n출근 기록이 없으면 그날은 결근이 돼요';   // 12-20 밤 유성 「돌아와요. (줄바꿈)」 = 둘째 문장은 새 줄(#mSub pre-line)
   }
   $('mDim').classList.add('on'); $('cModal').classList.add('on');
 }
