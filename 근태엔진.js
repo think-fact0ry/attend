@@ -180,7 +180,7 @@ var AttEngine = (function () {
       var startMin = plan.work ? leaveStartMin(plan, v.hours, reqHalf(v)) : null;
       return {
         rid: rid, date: r.ev.date, hours: v.hours, half: reqHalf(v),
-        kind: reqKind(v), sick: reqSick(v), hold: !!v.hold, auto: r.by === 'auto',   // auto = 내일 병가, 병가로 바꾸기의 바로 승인(사람 승인 아님 — 「확인됐어요」 알림 대상 아님)
+        kind: reqKind(v), sick: reqSick(v), hold: !!v.hold, auto: r.by === 'auto', from: v.from || '',   // from = 연차를 바꾼 병가(본인 취소 시한 = 연차와 같음)   // auto = 내일 병가, 병가로 바꾸기의 바로 승인(사람 승인 아님 — 「확인됐어요」 알림 대상 아님)
         status: reqStatus(r, settings, swaps, todayStr, nowHms),
         memo: r.memo, decidedAt: r.decidedAt, acked: r.acked, notifiedAuto: r.notifiedAuto,
         reqAt: r.ev.at, startHm: startMin != null ? fmtHm(startMin) : null

@@ -1564,13 +1564,15 @@ function compose() { // 서버 _status_와 같은 모양을 로컬에서
   var nowMin = Math.floor(((+nowHms.slice(0, 2)) * 60 + (+nowHms.slice(3, 5))));
   var cards = [], rejections = [];
   E.listRequests(evs, s, today, nowHms).forEach(function (r) {
-    if (((r.status === '대기' || r.status === '승인' || r.status === '자동확정') && r.date >= today) || (r.hold && r.status === '대기')) {   // 확인 뒤 확정 병가(12-20)는 지난날이어도 정해질 때까지
+    var shut = (db.closed || []).indexOf(r.date.slice(0, 7)) >= 0;
+    var sickBack = r.sick && !shut && (r.status === '대기' || r.status === '승인' || r.status === '자동확정') && r.date >= E.addDays(today, -7);   // 병가 = 지난날도 7일 동안 카드(본인 취소 길, 12-20 2차 유성)
+    if (((r.status === '대기' || r.status === '승인' || r.status === '자동확정') && r.date >= today) || (r.hold && r.status === '대기') || sickBack) {   // 확인 뒤 확정 병가(12-20)는 지난날이어도 정해질 때까지
       var plan = E.dayPlan(r.date, s, swaps);
       cards.push({
         rid: r.rid, date: r.date, kind: r.kind, hours: r.hours, sick: r.sick, hold: r.hold,
         status: r.status === '대기' ? '대기' : '확정',
         appr: r.status === '승인' && !r.auto,   // 사람이 확인한 확정만(자동 확정, 내일 병가·병가로 바꾸기의 바로 승인 제외) — 승인 소식(apprMark)용. 서버 _status_엔 없다(그 응답을 그리는 화면 없음)
-        cancelable: (r.hold && r.status === '대기') || r.date > today || (r.date === today && plan.work && nowMin < E.toMin(plan.start))
+        cancelable: (r.sick && !shut && !r.from) || r.date > today || (r.date === today && plan.work && nowMin < E.toMin(plan.start))   // 병가 = 시업, 확정과 상관없이 본인 취소(서버 _cancelable_ r.sick)
       });
     }
     if (r.status === '반려' && !r.acked) rejections.push({ rid: r.rid, date: r.date, kind: r.kind, hours: r.hours, memo: r.memo });
@@ -2361,6 +2363,11 @@ function openCancelModal(c) {
   cancelTarget = c;
   $('mTitle').textContent = (+c.date.slice(5, 7)) + '월 ' + (+c.date.slice(8, 10)) + '일 ' + c.kind + '를 취소할까요?';
   $('mSub').textContent = '사용했던 연차 ' + c.hours + '시간이 바로 돌아와요'; // E3(12차 유성): "연차는 바로 돌아와요"가 모호 — 주어를 명시
+  if (c.sick && state.db && c.date <= state.db.today) { // 12-20 2차: 시업 뒤, 지난날 병가를 거두면 그날은 일한 기록대로
+    var E = AttEngine, db = state.db, ds = E.dayStatus(c.date, db.events, db.settings, E.swapOverrides(db.events, db.settings), E.corrections(db.events), db.today, liveNow());
+    var worked = ds.segments.length || ds.open;
+    $('mSub').textContent += worked ? '. 그날은 일한 시간만 근무로 남아요' : '. 출근 기록이 없으면 그날은 결근이 돼요';
+  }
   $('mDim').classList.add('on'); $('cModal').classList.add('on');
 }
 function closeCancelModal() { $('mDim').classList.remove('on'); $('cModal').classList.remove('on'); $('acModal').classList.remove('on'); acFn = null; }
@@ -2548,11 +2555,11 @@ function showMissSheet(miss, r) {
     sh.querySelector('#missConfirm').addEventListener('click', function () {
       var b = this, myCid = cid();
       if (pick === 'sick') {
-        // 병가=즉시 확정(승인 대기 아님) → 완료 연출도 초록 체크(정규 신청 경로와 같은 이벤트 모양)
+        // 12-20 병가 날짜 규칙: 지난날 병가 = 확인 후 확정(신청 hold) → 완료 연출 = 주황 시계(정규 신청 경로와 같은 이벤트 모양)
         missWrite(b,
-          { at: localStamp(), emp: store.emp, date: miss.date, type: '병가', val: { hours: 4, half: '' } },
+          { at: localStamp(), emp: store.emp, date: miss.date, type: '신청', val: { rid: 'tmp-' + myCid, kind: '병가', hours: 4, half: '', hold: true } },
           'request', { kind: '병가', date: miss.date, hours: 4, cid: myCid },
-          function () { showDone('병가로 남겼어요', kDateShort(miss.date)); });
+          function () { showDone('병가 신청을 마쳤어요', kDateShort(miss.date) + '\n확인 후에 반영돼요', true); });
       } else {
         var place = (pick === 'hb') ? '행복센터' : '사무실';
         missWrite(b,
@@ -3253,9 +3260,8 @@ function applySubmit() {
   var tmpRid = 'tmp-' + myCid;
   var evs = kind === '연차'
     ? [{ at: localStamp(), emp: store.emp, date: date, type: '신청', val: { rid: tmpRid, kind: '연차', hours: hours, half: half } }]
-    : way === 'now' ? [{ at: localStamp(), emp: store.emp, date: date, type: '병가', val: { hours: hours, half: half } }]
     : [{ at: localStamp(), emp: store.emp, date: date, type: '신청', val: way === 'hold' ? { rid: tmpRid, kind: '병가', hours: hours, half: half, hold: true } : { rid: tmpRid, kind: '병가', hours: hours, half: half } }]
-      .concat(way === 'next' ? [{ at: localStamp(), emp: store.emp, date: date, type: '승인', val: { target: tmpRid, memo: '' }, src: 'auto' }] : []);
+      .concat(way !== 'hold' ? [{ at: localStamp(), emp: store.emp, date: date, type: '승인', val: { target: tmpRid, memo: '' }, src: 'auto' }] : []);   // 오늘, 내일 = 바로 승인(서버와 같은 모양 — 본인 취소 길)
   var rollback = optimisticEvents(evs);
   // 완료 화면 *즉시*(§4.6) — 서버를 기다리지 않는다(12차 유성 "바로 완료 페이지가 나와야지". fill→weak 구간 소멸)
   if (way === 'hold') {
@@ -4303,10 +4309,10 @@ function demoApi(action, data) {
       if (tmpEv) tmpEv.val.rid = rid; else demoEv(data.date, '신청', { rid: rid, kind: '연차', hours: data.hours, half: data.half || '' });
       return Promise.resolve({ ok: true, pending: true, rid: rid });
     }
-    if (data.date !== today) { // 12-20 병가 날짜 규칙: 내일 = 신청 + 바로 승인, 그 밖 = 확인 뒤 확정 — 낙관 tmp 줄을 채택(rid만 바꿈)
+    if (true) { // 12-20 병가 날짜 규칙: 오늘, 내일 = 신청 + 바로 승인, 그 밖 = 확인 뒤 확정 — 낙관 tmp 줄을 채택(rid만 바꿈)
       var srid = 'demo-r' + (++demo.n);
       var tmpS = demo.events.filter(function (e) { return e.type === '신청' && e.val && e.val.kind === '병가' && String(e.val.rid).indexOf('tmp-') === 0 && e.date === data.date; }).pop();
-      var hold = data.date !== E.addDays(today, 1);
+      var hold = data.date !== today && data.date !== E.addDays(today, 1);
       if (tmpS) {
         demo.events.forEach(function (e) { if (e.type === '승인' && e.val && e.val.target === tmpS.val.rid) e.val.target = srid; });
         tmpS.val.rid = srid;
