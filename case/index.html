@@ -347,7 +347,7 @@ function mergeKids(rows){ (rows || []).forEach(function(r){ kidOf(r.번호, r); 
 
 /* ══════════ 켜짐 = hello ══════════ */
 function hello(){
-  return read({ a: 'hello' }).then(function(d){
+  return read({ a: 'hello', kids: 1 }).then(function(d){
     S.keyBad = false; S.N = d.회기이름 || []; if (d.남은) S.left = d.남은;
     var id = readId(); S.viewer = !!(id && id.role === 'viewer');
     if (d.메뉴) goOn(); else goOff();
@@ -365,11 +365,25 @@ function hello(){
 var offT = null;
 function goOn(){ clearTimeout(offT); if (S.on !== true) { S.on = true; toApp({ type: 'on' }); } }
 function goOff(){ if (S.on !== false) { S.on = false; toApp({ type: 'off' }); } clearTimeout(offT); offT = setTimeout(function(){ boot(); }, OFF_RETRY_MS); }
+/* 지난 답 기억(12-20 밤 다듬기 목표 2 — 노트북 실측: 안 창이 뜬 뒤 hello 2.0초 → 아이 목록 2.6초를 기다려야 「초안 작성」이 먹었다, 앱 열고 약 9초).
+   이 서명(역할|직원번호)으로 받은 회기 이름, 남은 양, 아이 목록(번호, 나이, 성별, 있는 회기 — 아동 이름 없음)을 두었다가 바로 그리고, 서버 답이 오면 맞춘다.
+   메뉴 꺼짐, 서명 불일치 = 기억을 지운다. 못 닿음 = 기억한 화면 그대로(1분 뒤 다시 — hello가 건다) */
+var MEM = 'att_cs_mem';
+function memWho(){ var id = readId(); return id ? (id.role || '') + '|' + (id.emp || '') : ''; }
+function memGet(){ try { var o = JSON.parse(lsGet(MEM) || 'null'); return o && o.who && o.who === memWho() ? o : null; } catch (e) { return null; } }
+function memPut(rows){ lsSet(MEM, JSON.stringify({ who: memWho(), N: S.N, left: S.left, kids: rows || [], t: Date.now() })); }
 function boot(){
-  S.boot = 'wait'; paint();
-  hello().then(function(d){ if (!d.메뉴) throw new Error('menu_off'); return read({ a: 'kids' }).then(function(d){ mergeKids(d.아이들); }); })
-    .then(function(){ return loadPend(); })
-    .then(function(){ S.boot = 'ok'; paint(); }, function(x){ S.boot = S.keyBad ? 'key' : x && x.message === 'menu_off' ? 'off' : 'fail'; paint(); });   // 메뉴 꺼짐(29 CS_MENU_ON 전) = 아이 목록, 작업을 안 읽음
+  var m = S.boot !== 'ok' ? memGet() : null;
+  if (m) { S.N = m.N || []; if (m.left) S.left = m.left; mergeKids(m.kids); S.boot = 'ok'; S.cached = true; }
+  else if (S.boot !== 'ok') S.boot = 'wait';
+  paint();
+  hello().then(function(d){ if (!d.메뉴) throw new Error('menu_off'); if (d.아이들) return d.아이들;   // 29가 hello에 아이 목록을 실으면 왕복 하나 덜(옛 29면 kids를 따로)
+      return read({ a: 'kids' }).then(function(k){ return k.아이들; }); })
+    .then(function(rows){ mergeKids(rows); memPut(rows); return loadPend(); })
+    .then(function(){ S.boot = 'ok'; S.cached = false; paint(); }, function(x){ var nb = S.keyBad ? 'key' : x && x.message === 'menu_off' ? 'off' : 'fail';
+      if (nb === 'fail' && S.cached) { paint(); return; }   // 기억으로 그린 화면은 그대로 — 만들기를 누르면 그 요청이 다시 닿아 본다
+      if (nb !== 'fail') lsDel(MEM);
+      S.boot = nb; S.cached = false; paint(); });   // 메뉴 꺼짐(29 CS_MENU_ON 전) = 아이 목록, 작업을 안 읽음
 }
 
 /* ══════════ 그리기 ══════════ */
