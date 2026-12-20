@@ -186,7 +186,7 @@ function render(info) {
     if (busy) return; busy = true;
     api('approve_act', { decision: 'reject', memo: $('memoIn').value, cid: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) }, true).then(function (r) {
       if (!r.ok) { invalid(r.error, r.state); return; }
-      done(false, '반려했어요', info.kind + ' ' + info.hours + '시간이 돌아가요');
+      done(false, '반려했어요', info.kind === '병가' ? '연차 ' + info.hours + '시간이 돌아가고, 그날은 결근이 돼요' : info.kind + ' ' + info.hours + '시간이 돌아가요');   // 12-20 확인 뒤 확정 병가 반려 = 결근
     }).catch(function () { busy = false; alert('연결이 안 돼요. 다시 눌러 주세요'); });
   });
 }

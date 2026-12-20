@@ -378,6 +378,18 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .dsheet .day.pick{background:#fff;box-shadow:0 1px 3px rgba(25,31,40,.08),0 8px 20px rgba(25,31,40,.10)} /* 13차 유성: 오늘(연두)과 색이 겹침 → 메인 캘린더 .day.sel 이중 그림자 문법 그대로 */
 .dsheet .day.cur.pick{background:var(--green100)} /* 오늘+선택=연두 유지 위에 같은 그림자(메인 .day.cur.sel과 동일) */
 .dsheet .day.pick .n{font-weight:700}
+/* 12-20 병가 날짜 규칙: 날짜 칸 = button(키보드 Tab, Enter) — 배경은 .day.cur/.pick이 이기게 :where로 낮춤 */
+:where(.dsheet) button.day{-webkit-appearance:none;appearance:none;background:transparent;font:inherit;color:inherit;width:100%;margin:0}
+.dsheet .day.why{cursor:pointer} /* 막힌 날(출근, 휴가 기록, 마감 달) = 흐리게 + 누르면 이유 한 줄 */
+.dsheet .day.why:active{transform:none}
+/* 신청 전 가운데 확인 창(12-20) — 관리자 확인 창(acModal) 안 칸. 시안 = prototype/19_근태_병가날짜규칙_휴가신청검수_프리뷰.html 「확인 창 흐름」 */
+#acBody:empty{display:none}
+#acBody .kv{margin-top:14px;border-radius:var(--r-sm);background:var(--g50);padding:4px 12px}
+#acBody .kv div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;font-size:var(--fs-sm);border-bottom:1px solid var(--g100)}
+#acBody .kv div:last-child{border-bottom:0}
+#acBody .kv span{color:var(--g700)} #acBody .kv b{font-weight:600;text-align:right}
+#acBody .warnline{margin-top:12px;background:var(--warn-weak-bg);color:var(--warn-weak-fg);border-radius:var(--r-sm);padding:10px 12px;font-size:var(--fs-sm);font-weight:500}
+#acBody .warnline b{font-weight:700}
 
 /* ── PIN 키패드 (11차 2026-07-25: 태블릿 상담일지 #s-gate 구조 통이식 — 유성 "태블릿에서 쓰던 것과 다르다") ──
    구조: 제목·점=가운데 유동 공간(.g-head flex:1) / 키패드=아래 고정 / '몰라요'=키패드 밑.
@@ -1009,6 +1021,7 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
   <div class="cmodal" id="acModal"><!-- 관리자 확인(구성원 비활성 등, §4.4 좌=닫기·우=주액션) -->
     <div class="mt2" id="acTitle"></div>
     <div class="ms2" id="acSub"></div>
+    <div id="acBody"></div><!-- 12-20 신청 전 확인 창 = 고른 값 표 + 재료날, 무급 줄(openConfirm, openAlert는 비움) -->
     <div class="mbtns"><button class="btn gray" id="acKeep">닫기</button><button class="btn fill" id="acGo" style="background:var(--danger)">확인</button></div>
   </div>
 
@@ -1551,13 +1564,13 @@ function compose() { // 서버 _status_와 같은 모양을 로컬에서
   var nowMin = Math.floor(((+nowHms.slice(0, 2)) * 60 + (+nowHms.slice(3, 5))));
   var cards = [], rejections = [];
   E.listRequests(evs, s, today, nowHms).forEach(function (r) {
-    if ((r.status === '대기' || r.status === '승인' || r.status === '자동확정') && r.date >= today) {
+    if (((r.status === '대기' || r.status === '승인' || r.status === '자동확정') && r.date >= today) || (r.hold && r.status === '대기')) {   // 확인 뒤 확정 병가(12-20)는 지난날이어도 정해질 때까지
       var plan = E.dayPlan(r.date, s, swaps);
       cards.push({
-        rid: r.rid, date: r.date, kind: r.kind, hours: r.hours,
+        rid: r.rid, date: r.date, kind: r.kind, hours: r.hours, sick: r.sick, hold: r.hold,
         status: r.status === '대기' ? '대기' : '확정',
-        appr: r.status === '승인',   // 사람이 확인한 확정만(자동 확정 제외) — 승인 소식(apprMark)용. 서버 _status_엔 없다(그 응답을 그리는 화면 없음)
-        cancelable: r.date > today || (r.date === today && plan.work && nowMin < E.toMin(plan.start))
+        appr: r.status === '승인' && !r.auto,   // 사람이 확인한 확정만(자동 확정, 내일 병가·병가로 바꾸기의 바로 승인 제외) — 승인 소식(apprMark)용. 서버 _status_엔 없다(그 응답을 그리는 화면 없음)
+        cancelable: (r.hold && r.status === '대기') || r.date > today || (r.date === today && plan.work && nowMin < E.toMin(plan.start))
       });
     }
     if (r.status === '반려' && !r.acked) rejections.push({ rid: r.rid, date: r.date, kind: r.kind, hours: r.hours, memo: r.memo });
@@ -1655,7 +1668,7 @@ function instId() {
      옛 조회가 취소한 카드·남긴 미기록일을 되살렸다(다음 60초 조회까지). 쓰기 목록 = 원장(근태이력)에 줄을 남기는 액션. */
 var writeSeq = 0;
 function isLedgerWrite(action) {
-  return /^(punch|amend|request|cancel|ack|extwork|more|matday)$/.test(action) || (/^admin_/.test(action) && !/^admin_(summary|weekly15)$/.test(action));
+  return /^(punch|amend|request|cancel|tosick|ack|extwork|more|matday)$/.test(action) || (/^admin_/.test(action) && !/^admin_(summary|weekly15)$/.test(action));
 }
 function api(action, data, isWrite) {
   if (isLedgerWrite(action)) {
@@ -1742,6 +1755,7 @@ function punchWhy(btn) {
   //   (§4.9 "사유를 모르면 shake만"의 반대 경우 = 사유가 명확하니 말해 준다)
   if (btn.id === 'missConfirm') return '아직 고르지 않았어요. 위에서 하나를 골라 주세요';
   if (btn.id === 'matGo') return '아직 날짜를 고르지 않았어요';
+  if (btn.id === 'applyGo' && !apply.date) return '날짜를 먼저 골라 주세요';   // 12-20 — 막힌 날은 미리보기 칸이 이유를 말한다
   if (!btn.closest('.punch')) return '';                 // 신청하기(날짜 미선택)=shake만 유지(이 라운드 범위 밖)
   if (state.punching) return '기록하는 중이에요. 잠시만 기다려 주세요';
   var r = state.status; if (!r) return '';
@@ -1805,6 +1819,16 @@ function go(name) {
   rsVis(name === 'rs');     // 검사 결과 발송 안 창(보일 때 찾기 칸에 커서, PC만)
   inqViewport(name);        // 폰 키패드 = 문의 채팅, 예약에서만 화면을 줄인다(10-18)
 }
+/* 12-20 키보드: 안 보이는 화면, 닫힌 메뉴, 시트, 확인 창은 inert(Tab이 숨은 버튼으로 새지 않게 — 12-18 검수에서 실측).
+   여닫는 코드는 그대로 'on' 클래스만 바꾸고, 여기서 그 클래스를 보고 따라간다. */
+(function inertWatch() {
+  if (!('inert' in HTMLElement.prototype)) return;
+  document.querySelectorAll('.scr, #drawer, .vsheet, .csheet, .cmodal').forEach(function (el) {
+    var upd = function () { el.inert = !el.classList.contains('on'); };
+    upd();
+    new MutationObserver(upd).observe(el, { attributes: true, attributeFilter: ['class'] });
+  });
+})();
 function closeDrawer() { $('drawer').classList.remove('on'); $('dim').classList.remove('on'); $('outDim').classList.remove('on'); }
 function openDrawer() { $('drawer').classList.add('on'); $('dim').classList.add('on'); $('outDim').classList.add('on'); } // 19차: 바깥(body)도 같이 어둡게
 $('menuBtn').addEventListener('click', openDrawer);
@@ -2349,6 +2373,7 @@ var acFn = null;
 function openConfirm(title, sub, btnLabel, fn, opts) {
   opts = opts || {};
   $('acTitle').textContent = title; $('acSub').textContent = sub; $('acGo').textContent = btnLabel;
+  $('acBody').innerHTML = opts.body || '';   // 12-20 신청 확인 창만 씀(그 밖 호출 = 빈 칸)
   $('acGo').style.background = opts.tone === 'green' ? 'var(--green600)' : 'var(--danger)';
   $('acKeep').textContent = opts.keep || '닫기';   // 기본을 매번 되쓴다 — 안 그러면 앞 호출의 '취소'가 남는다
   $('acKeep').style.display = ''; acFn = fn;
@@ -2959,19 +2984,43 @@ var apply = { kind: '연차', hours: 4, half: 'front', date: '' };
 $('segLeave').addEventListener('click', function () { apply.kind = '연차'; segSync(); });
 $('segSick').addEventListener('click', function () { apply.kind = '병가'; segSync(); });
 function applyToday() { return state.db ? state.db.today : (state.status ? state.status.today : AttEngine.ymd(new Date())); } // 폴백=로컬 날짜(toISOString은 UTC라 자정 전후 9시간 어긋남)
+/* 병가 날짜 규칙(2026-12-20 유성 「권장대로」 — 서버 Code.js _sickWay_, _sickBlock_과 같은 규칙, 계획 = 레포 docs/4_설계_2026-12-20_근태_병가날짜규칙_구현계획.md)
+   오늘 = 바로 확정(출근 뒤엔 반차만) / 내일 = 바로 반영(시업 전 본인 취소) / 모레 이후, 지난날 = 확인 후 확정
+   막는 날 = 출근, 외부근무, 휴가 기록이 있는 날(이미 연차 신청이 있는 날은 「병가로 바꾸기」) / 마감한 달(sync closed) */
+function sickWay(d) { var t = applyToday(); return d === t ? 'now' : (d === AttEngine.addDays(t, 1) ? 'next' : 'hold'); }
+function sickDay(d) { // → { no: 까닭 } | { conv: 연차 신청 } | { ok, worked }
+  var db = state.db, E = AttEngine, s = db.settings, evs = db.events, today = applyToday();
+  if ((db.closed || []).indexOf(d.slice(0, 7)) >= 0) return { no: '마감한 달이라 병가를 남길 수 없어요' };
+  var swaps = E.swapOverrides(evs, s);
+  var ds = E.dayStatus(d, evs, s, swaps, E.corrections(evs), today, liveNow());
+  if (ds.external) return { no: '그날은 ' + (ds.externalPlace || '행복센터') + ' 근무로 남아 있어요' };
+  if (ds.leaves.length) {
+    var conv = E.listRequests(evs, s, today, liveNow()).filter(function (r) {
+      return r.date === d && !r.sick && r.status !== '반려' && r.status !== '취소';
+    });
+    if (conv.length === 1 && ds.leaves.length === 1 && String(conv[0].rid).indexOf('tmp-') !== 0) return { conv: conv[0] };
+    return { no: '그날은 이미 휴가가 있어요' };
+  }
+  var worked = !!(ds.segments.length || ds.open);
+  if (d < today && worked) return { no: '그날은 출근 기록이 있어요' };
+  return { ok: true, worked: d === today && worked };
+}
+function applyKindText() { // 버튼 아래 설명 = 고른 날짜에 따라(병가)
+  if (apply.kind !== '병가') return '신청하면 남은 연차에서 바로 빠지고, 확인 후에 확정돼요';
+  if (!apply.date || sickWay(apply.date) !== 'hold') return '병가는 바로 반영돼요. 남은 연차를 다 쓰면 무급으로 쉬어요.';
+  return '신청하면 남은 연차에서 바로 빠지고, 확인 후에 확정돼요. 남은 연차를 다 쓰면 무급으로 쉬어요.';
+}
 function segSync() {
   $('segLeave').classList.toggle('on', apply.kind === '연차');
   $('segSick').classList.toggle('on', apply.kind === '병가');
   segSlide($('segLeave').parentNode)(); // 흰 필이 고른 칸으로 미끄러짐(§4.9) — 첫 호출이 ResizeObserver도 건다(화면이 보일 때 다시 잼)
-  // v6(§10.1): 연차·반차=미래+당일만 / 병가=당일·과거만(사후 등록) — 범위 밖 선택은 리셋
+  // 연차 = 오늘부터 / 병가 = 날짜 규칙(sickDay) — 범위 밖 선택은 리셋
   var today = applyToday();
-  if (apply.date && ((apply.kind === '연차' && apply.date < today) || (apply.kind === '병가' && apply.date > today))) {
+  if (apply.date && ((apply.kind === '연차' && apply.date < today) || (apply.kind === '병가' && state.db && sickDay(apply.date).no))) {
     apply.date = '';
   }
   $('applyDateTxt').classList.toggle('ph', !apply.date);
-  $('applySub').textContent = apply.kind === '병가'
-    ? '병가는 바로 반영돼요. 남은 연차를 다 쓰면 무급으로 쉬어요.'
-    : '신청하면 남은 연차에서 바로 빠지고, 확인 후에 확정돼요';
+  $('applySub').textContent = applyKindText();
   $('applyDateTxt').textContent = apply.date ? kDate(apply.date) + (apply.kind === '병가' && apply.date < today ? ' (지난 날짜)' : '') : '날짜를 골라 주세요';
   if (ds.open) buildDsCal(); // 종류가 바뀌면 고를 수 있는 날짜 범위도 바뀜
   previewApply();
@@ -2997,15 +3046,15 @@ function dsHasPick(ym) { // 그 달에 고를 수 있는 날이 있나(근무일
   var db = state.db, today = applyToday();
   var swaps = AttEngine.swapOverrides(db.events, db.settings);
   return AttEngine.monthDates(ym).some(function (d) {
-    return AttEngine.dayPlan(d, db.settings, swaps).work && (apply.kind === '연차' ? d >= today : d <= today);
+    return AttEngine.dayPlan(d, db.settings, swaps).work && (apply.kind === '연차' ? d >= today : !sickDay(d).no);
   });
 }
 function openDateSheet() {
   if (!state.db) { syncNow(function () { openDateSheet(); }); return; }
   ds.mat = null;
   ds.ym = (apply.date || applyToday()).slice(0, 7);
-  // 월말·근태 시작 전이면 이번 달에 고를 날이 없음 → 고를 수 있는 첫 달로 열기(연차=앞으로, 병가=뒤로)
-  for (var t = 0; t < 3 && !dsHasPick(ds.ym); t++) ds.ym = apply.kind === '연차' ? nextYm(ds.ym) : prevYm(ds.ym);
+  // 월말·근태 시작 전이면 이번 달에 고를 날이 없음 → 고를 수 있는 첫 달로 열기(앞으로 — 병가도 12-20부터 내일, 모레 이후를 고른다)
+  for (var t = 0; t < 3 && !dsHasPick(ds.ym); t++) ds.ym = nextYm(ds.ym);
   ds.open = true;
   buildDsCal();
   $('dsDim').classList.add('on');
@@ -3024,15 +3073,24 @@ function buildDsCal() {
   for (var b = 0; b < first; b++) { var bd = document.createElement('div'); bd.className = 'day blank'; g.appendChild(bd); }
   AttEngine.monthDates(ds.ym).forEach(function (d) {
     var plan = AttEngine.dayPlan(d, db.settings, swaps);
-    var inRange = apply.kind === '연차' ? d >= today : d <= today;
-    var can = plan.work && inRange;
-    var el = document.createElement('div');
-    el.className = 'day' + (can ? '' : ' off blank') + (d === apply.date ? ' pick' : '') + (d === today ? ' cur' : '');
+    var sk = apply.kind === '병가' && plan.work ? sickDay(d) : null;
+    var why = sk && sk.no ? sk.no : '';                       // 막힌 근무일 = 흐리게 + 누르면 이유(12-20)
+    var can = plan.work && (apply.kind === '연차' ? d >= today : !why);
+    var el = document.createElement(can || why ? 'button' : 'div');   // 고를 수 있는 날, 이유를 말하는 날 = 키보드로 닿는다
+    if (can || why) el.type = 'button';
+    el.className = 'day' + (can ? '' : ' off') + (can || why ? '' : ' blank') + (why ? ' why' : '') + (d === apply.date ? ' pick' : '') + (d === today ? ' cur' : '');
     el.innerHTML = '<span class="n">' + (+d.slice(8, 10)) + '</span>';
+    if (why) { el.setAttribute('aria-disabled', 'true'); el.setAttribute('aria-label', (+d.slice(5, 7)) + '월 ' + (+d.slice(8, 10)) + '일, ' + why); }
+    if (why) el.addEventListener('click', function () {
+      el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+      setTimeout(function () { el.classList.remove('shake'); }, 420);
+      toast(why);
+    });
     if (can) el.addEventListener('click', function () {
       apply.date = d;
       $('applyDateTxt').textContent = kDate(d) + (apply.kind === '병가' && d < today ? ' (지난 날짜)' : '');
       $('applyDateTxt').classList.remove('ph');
+      $('applySub').textContent = applyKindText();
       closeDateSheet(); previewApply();
     });
     g.appendChild(el);
@@ -3049,6 +3107,18 @@ function previewApply() { // 12차: 미리보기=로컬 엔진(왕복 0 — 클�
   if (!apply.date) { $('applyResult').innerHTML = '<span class="old">날짜를 고르면 보여드려요</span>'; return; }
   if (!state.db) { syncNow(function () { previewApply(); }); return; }
   var db = state.db, E = AttEngine;
+  apply.conv = null;
+  $('applySub').textContent = applyKindText();   // 병가 = 날짜에 따라 「바로 반영」 / 「확인 후에 확정」
+  if (apply.kind === '병가') { // 날짜 규칙(12-20) — 서버 _sickBlock_과 같은 순서
+    var sk = sickDay(apply.date);
+    if (sk.no) { $('applyResult').innerHTML = '<span class="old">' + sk.no + '</span>'; return; }
+    if (sk.conv) { // 그날 연차 신청 = 「병가로 바꾸기」(같은 시간, 연차는 한 번만 빠짐)
+      apply.conv = sk.conv;
+      $('applyResult').innerHTML = '<span class="old">그날 ' + (sk.conv.hours === 2 ? '반차' : '연차') + '를 병가로 바꿔요<span class="pvsub">빠지는 연차 ' + fmtMin(sk.conv.hours * 60) + '은 그대로예요</span></span>';
+      $('applyGo').disabled = false; return;
+    }
+    if (sk.worked && apply.hours === 4) { $('applyResult').innerHTML = '<span class="old">오늘은 출근해서 반차로만 쓸 수 있어요</span>'; return; }
+  }
   // 서버 _request_와 같은 사전 검증(같은 날 확정+활성 신청 합산 4h 초과) — 로컬서 안 거르면 낙관 완료가 뒤늦게 롤백된다
   var reqIdx = E.requestIndex(db.events), usedMin = 0;
   db.events.forEach(function (e) {
@@ -3114,29 +3184,89 @@ function openAlert(title, sub) { // 단순 알림 다이얼로그(버튼 1 — �
   // 12-02 검수 A4: 잠긴 뒤(퇴근 1.5초 잠금 등)의 실패는 창이 잠금 화면(850) 밑(641)에 깔려 안 보였다 →
   //   도장 rollback(「퇴근이 기록되지 않았어요. 로그인해서 다시 확인해 주세요」)과 같이 잠금 화면 위 토스트로.
   if (localStorage.getItem('att_locked') && !DEMO) { toast(title + '. 로그인해서 다시 확인해 주세요'); return; }
-  $('acTitle').textContent = title; $('acSub').textContent = sub;
+  $('acTitle').textContent = title; $('acSub').textContent = sub; $('acBody').innerHTML = '';
   $('acGo').textContent = '확인'; $('acGo').style.background = 'var(--green600)'; acFn = null;
   $('acKeep').style.display = 'none';
   $('mDim').classList.add('on'); $('acModal').classList.add('on');
 }
+/* 신청 전 가운데 확인 창(12-20 유성 「권장대로」 — 모든 연차, 병가. 시안 = 프리뷰 「확인 창 흐름」, 재료날 = 「재료날 경고」 1안)
+   §4.4: 글 왼쪽 정렬, 왼쪽 닫기(회색), 오른쪽 주액션(초록 — 파괴 아님). 닫기, 막 누르기, 뒤로가기 = 아무것도 안 남기고 고른 값 그대로.
+   두 번 누름 = acGo가 누르는 순간 acFn을 비우고 창을 닫는다(한 번만) + 아래 applySubmit의 state.applying.
+   막힌 날은 여기까지 안 온다(달력, 미리보기 단계에서 막힘) — 진행할 것처럼 보이는 확인 버튼을 두지 않는다. */
+var MAT_WHAT = { share: '제공인력이 행복센터에 와서 재료와 서류철을 받아 가는 날', prep: '행복센터에서 다음 달 재료를 챙기는 날' };
+function applyConfirmBody(kv, warns) {
+  return '<div class="kv">' + kv.map(function (x) { return '<div><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('') + '</div>' +
+    warns.map(function (w) { return '<div class="warnline">' + w + '</div>'; }).join('');
+}
 $('applyGo').addEventListener('click', function () {
   if ($('applyGo').disabled || state.applying) return; // 따닥 가드(§4.2-3)
+  var kind = apply.kind, date = apply.date, hours = apply.hours, half = hours === 2 ? apply.half : '';
+  var timeTxt = hours === 4 ? '하루 4시간' : (half === 'back' ? '반차 뒤 2시간' : '반차 앞 2시간');
+  if (apply.conv) { // 연차 → 병가 바꾸기
+    var cv = apply.conv;
+    openConfirm('연차를 병가로 바꿀까요?', '바로 반영돼요', '병가로 바꾸기', function () { applyToSick(cv); }, {
+      tone: 'green', body: applyConfirmBody([['날짜', kDate(cv.date)], ['시간', cv.hours === 4 ? '하루 4시간' : '반차 2시간'], ['남는 연차', '그대로']], [])
+    });
+    return;
+  }
+  var pv = AttEngine.previewRequest(state.db.events, state.db.settings, applyToday(), kind, date, hours);
+  if (!pv.ok) { previewApply(); return; }
+  var way = kind === '병가' ? sickWay(date) : '';
+  var whenTxt = kind === '연차' ? '확인 후에 확정돼요' : (way === 'hold' ? '확인 후에 확정돼요' : (way === 'next' ? '바로 반영돼요. 근무 시작 전까지 취소할 수 있어요' : '바로 반영돼요'));
+  var warns = [];
+  if (pv.unpaidAddMin > 0) warns.push('남은 연차보다 커서 <b>' + fmtMin(pv.unpaidAddMin) + '은 무급</b>으로 쉬어요');
+  var mk = matKindOn(date);
+  if (mk) warns.push('<b>' + (+date.slice(8, 10)) + '일은 ' + MAT_NAME[mk] + '이에요.</b> ' + MAT_WHAT[mk] + '이라 미리 함께 정해 두면 좋아요.');
+  var title = kind === '연차' ? (hours === 4 ? '연차' : '반차') + '를 신청할까요?' : (way === 'hold' ? '병가를 신청할까요?' : '병가로 남길까요?');
+  var goTxt = mk ? '그래도 신청하기' : (kind === '연차' ? (hours === 4 ? '연차' : '반차') + ' 신청하기' : (way === 'hold' ? '병가 신청하기' : '병가 남기기'));
+  openConfirm(title, whenTxt, goTxt, applySubmit, {
+    tone: 'green', body: applyConfirmBody([['날짜', kDate(date)], ['시간', timeTxt],
+      ['남는 연차', fmtBalPlain({ baseMin: pv.baseMin, bonusMin: pv.bonusMin }) + ' → ' + fmtBalPlain({ baseMin: pv.afterBaseMin, bonusMin: pv.afterBonusMin })]], warns)
+  });
+});
+function applyToSick(cv) { // 연차 → 병가(서버 tosick = 한 잠금 안에서 취소 + 병가 + 바로 승인). 낙관 반영 = 같은 세 줄
+  if (state.applying) return;
+  state.applying = true; $('applyGo').disabled = true;
+  var myCid = cid(), tmp = 'tmp-' + myCid;
+  var rollback = optimisticEvents([
+    { at: localStamp(), emp: store.emp, date: cv.date, type: '취소', val: { target: cv.rid, memo: '병가로 바꿈' } },
+    { at: localStamp(), emp: store.emp, date: cv.date, type: '신청', val: { rid: tmp, kind: '병가', hours: cv.hours, half: cv.half || '', from: cv.rid } },
+    { at: localStamp(), emp: store.emp, date: cv.date, type: '승인', val: { target: tmp, memo: '' }, src: 'auto' }]);
+  showDone('병가로 바꿨어요', kDateShort(cv.date) + ' - ' + (cv.hours === 4 ? '하루' : '반차'));
+  setTimeout(function () { go('main'); }, 1500);
+  api('tosick', { rid: cv.rid, cid: myCid }, true).then(function (r) {
+    state.applying = false; $('applyGo').disabled = false;
+    if (!r.ok) { rollback(); $('doneOv').classList.remove('on'); openAlert(kDateShort(cv.date) + ' 병가로 바꾸지 못했어요', r.error || '잠시 후 다시 시도해 주세요'); return; }
+    rollback.settle(); adoptOrSync(r);
+  }).catch(function () {
+    state.applying = false; $('applyGo').disabled = false; rollback(); $('doneOv').classList.remove('on');
+    openAlert(kDateShort(cv.date) + ' 병가로 바꾸지 못했어요', '연결이 안 돼요');
+  });
+}
+function applySubmit() {
+  if (state.applying) return;
   state.applying = true;
   $('applyGo').disabled = true;
   var kind = apply.kind, date = apply.date, hours = apply.hours, half = hours === 2 ? apply.half : '';
   var lbl = kind === '병가' ? '병가' : (hours === 4 ? '연차' : '반차');
-  var myCid = cid();
-  var ev = kind === '연차'
-    ? { at: localStamp(), emp: store.emp, date: date, type: '신청', val: { rid: 'tmp-' + myCid, kind: '연차', hours: hours, half: half } }
-    : { at: localStamp(), emp: store.emp, date: date, type: '병가', val: { hours: hours, half: half } };
-  var rollback = optimisticEvents([ev]);
+  var myCid = cid(), way = kind === '병가' ? sickWay(date) : '';
+  var tmpRid = 'tmp-' + myCid;
+  var evs = kind === '연차'
+    ? [{ at: localStamp(), emp: store.emp, date: date, type: '신청', val: { rid: tmpRid, kind: '연차', hours: hours, half: half } }]
+    : way === 'now' ? [{ at: localStamp(), emp: store.emp, date: date, type: '병가', val: { hours: hours, half: half } }]
+    : [{ at: localStamp(), emp: store.emp, date: date, type: '신청', val: way === 'hold' ? { rid: tmpRid, kind: '병가', hours: hours, half: half, hold: true } : { rid: tmpRid, kind: '병가', hours: hours, half: half } }]
+      .concat(way === 'next' ? [{ at: localStamp(), emp: store.emp, date: date, type: '승인', val: { target: tmpRid, memo: '' }, src: 'auto' }] : []);
+  var rollback = optimisticEvents(evs);
   // 완료 화면 *즉시*(§4.6) — 서버를 기다리지 않는다(12차 유성 "바로 완료 페이지가 나와야지". fill→weak 구간 소멸)
-  if (kind === '연차') {
+  if (way === 'hold') {
+    showDone('병가 신청을 마쳤어요', kDateShort(date) + ' - ' + (hours === 4 ? '하루' : '반차') + '\n확인 후에 반영돼요', true);
+    setTimeout(function () { go('main'); }, 1900);
+  } else if (kind === '연차') {
     showDone(lbl + ' 신청을 마쳤어요', kDateShort(date) + ' - ' + (hours === 4 ? '하루' : '반차') + '\n확인 후에 반영돼요', true);
     setTimeout(function () { go('main'); }, 1900);
   } else {
-    showDone('병가로 남겼어요', kDateShort(date) + ' - ' + (hours === 4 ? '하루' : '반차'));
-    setTimeout(function () { go('main'); }, 1500);
+    showDone('병가로 남겼어요', kDateShort(date) + ' - ' + (hours === 4 ? '하루' : '반차') + (way === 'next' ? '\n근무 시작 전까지 취소할 수 있어요' : ''));
+    setTimeout(function () { go('main'); }, way === 'next' ? 1900 : 1500);
   }
   api('request', { kind: kind, date: date, hours: hours, half: half, cid: myCid }, true).then(function (r) {
     state.applying = false; $('applyGo').disabled = false;
@@ -3147,7 +3277,7 @@ $('applyGo').addEventListener('click', function () {
     state.applying = false; $('applyGo').disabled = false; rollback(); $('doneOv').classList.remove('on');
     openAlert(kDateShort(date) + ' ' + lbl + ' 신청이 접수되지 않았어요', '연결이 안 돼요');
   });
-});
+}
 
 /* ── 나의 근태 — 로컬 파생 ── */
 function loadMy() {
@@ -4173,8 +4303,34 @@ function demoApi(action, data) {
       if (tmpEv) tmpEv.val.rid = rid; else demoEv(data.date, '신청', { rid: rid, kind: '연차', hours: data.hours, half: data.half || '' });
       return Promise.resolve({ ok: true, pending: true, rid: rid });
     }
+    if (data.date !== today) { // 12-20 병가 날짜 규칙: 내일 = 신청 + 바로 승인, 그 밖 = 확인 뒤 확정 — 낙관 tmp 줄을 채택(rid만 바꿈)
+      var srid = 'demo-r' + (++demo.n);
+      var tmpS = demo.events.filter(function (e) { return e.type === '신청' && e.val && e.val.kind === '병가' && String(e.val.rid).indexOf('tmp-') === 0 && e.date === data.date; }).pop();
+      var hold = data.date !== E.addDays(today, 1);
+      if (tmpS) {
+        demo.events.forEach(function (e) { if (e.type === '승인' && e.val && e.val.target === tmpS.val.rid) e.val.target = srid; });
+        tmpS.val.rid = srid;
+      } else {
+        demoEv(data.date, '신청', hold ? { rid: srid, kind: '병가', hours: data.hours, half: data.half || '', hold: true } : { rid: srid, kind: '병가', hours: data.hours, half: data.half || '' });
+        if (!hold) demoEv(data.date, '승인', { target: srid, memo: '' }, '', 'auto');
+      }
+      return Promise.resolve({ ok: true, pending: hold, rid: srid });
+    }
     if (!demo.events.some(function (e) { return e.type === '병가' && e.date === data.date; })) demoEv(data.date, '병가', { hours: data.hours, half: data.half || '' });
     return Promise.resolve({ ok: true, pending: false });
+  }
+  if (action === 'tosick') { // 12-20 연차 → 병가(낙관 세 줄을 채택 — tmp rid만 바꿈)
+    var trid = 'demo-r' + (++demo.n);
+    var tmpT = demo.events.filter(function (e) { return e.type === '신청' && e.val && e.val.from === data.rid && String(e.val.rid).indexOf('tmp-') === 0; }).pop();
+    if (tmpT) { demo.events.forEach(function (e) { if (e.type === '승인' && e.val && e.val.target === tmpT.val.rid) e.val.target = trid; }); tmpT.val.rid = trid; }
+    else { // 원장을 공유하지 않는 판(데모 sync 뒤) = 서버처럼 세 줄을 남긴다
+      var old = E.listRequests(demo.events, DEMO_SETTINGS, today, '14:10:00').filter(function (r) { return r.rid === data.rid; })[0];
+      if (!old) return Promise.resolve({ ok: false, error: '신청을 찾을 수 없어요' });
+      demoEv(old.date, '취소', { target: data.rid, memo: '병가로 바꿈' });
+      demoEv(old.date, '신청', { rid: trid, kind: '병가', hours: old.hours, half: old.half || '', from: data.rid });
+      demoEv(old.date, '승인', { target: trid, memo: '' }, '', 'auto');
+    }
+    return Promise.resolve({ ok: true, rid: trid });
   }
   if (action === 'cancel') {
     if (!demo.events.some(function (e) { return e.type === '취소' && e.val && e.val.target === data.rid; })) demoEv(today, '취소', { target: data.rid });

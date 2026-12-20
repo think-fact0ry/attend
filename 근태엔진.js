@@ -135,13 +135,16 @@ var AttEngine = (function () {
       var d = events[j];
       var t = d.val && d.val.target, r = t && map[t];
       if (!r) continue;
-      if (d.type === '승인' || d.type === '반려' || d.type === '취소') { r.decision = d.type; r.memo = String(d.val.memo || ''); r.decidedAt = d.date; }
+      if (d.type === '승인' || d.type === '반려' || d.type === '취소') { r.decision = d.type; r.memo = String(d.val.memo || ''); r.decidedAt = d.date; r.by = d.src || ''; }
       else if (d.type === '반려확인') r.acked = true;
       else if (d.type === '통보') r.notifiedAuto = true;
     }
     return map;
   }
   function reqActive(rec) { return rec.decision !== '반려' && rec.decision !== '취소'; }
+  // 병가 신청(12-20): 오늘 아닌 병가는 `신청` + val.kind '병가'. hold = 확인 뒤 확정(모레 이후, 지난날 — 자동 확정 없음)
+  function reqSick(val) { return !!val && val.kind === '병가'; }
+  function reqKind(val) { return reqSick(val) ? '병가' : (val.hours === 2 ? '반차' : '연차'); }
   function reqHalf(val) { // 구 이벤트는 half를 start 필드에 담았음('front'|'back') — 둘 다 허용
     var h = val.half || val.start || '';
     return (h === 'front' || h === 'back') ? h : '';
@@ -155,6 +158,7 @@ var AttEngine = (function () {
   //   자동확정 = 시작 시각 도달 && 미처리. nowHms 없이 오늘 날짜면 보수적으로 '대기'(차감엔 영향 없음 — 활성이면 차감).
   function reqStatus(rec, settings, swaps, todayStr, nowHms) {
     if (rec.decision) return rec.decision;
+    if (rec.ev.val && rec.ev.val.hold) return '대기';   // 확인 뒤 확정 병가 = 사람이 정할 때까지 대기(시업이 지나도, 지난날이어도)
     var d = rec.ev.date;
     var plan = dayPlan(d, settings, swaps);
     if (d < todayStr) return '자동확정';
@@ -176,7 +180,7 @@ var AttEngine = (function () {
       var startMin = plan.work ? leaveStartMin(plan, v.hours, reqHalf(v)) : null;
       return {
         rid: rid, date: r.ev.date, hours: v.hours, half: reqHalf(v),
-        kind: v.hours === 2 ? '반차' : '연차',
+        kind: reqKind(v), sick: reqSick(v), hold: !!v.hold, auto: r.by === 'auto',   // auto = 내일 병가, 병가로 바꾸기의 바로 승인(사람 승인 아님 — 「확인됐어요」 알림 대상 아님)
         status: reqStatus(r, settings, swaps, todayStr, nowHms),
         memo: r.memo, decidedAt: r.decidedAt, acked: r.acked, notifiedAuto: r.notifiedAuto,
         reqAt: r.ev.at, startHm: startMin != null ? fmtHm(startMin) : null
@@ -238,7 +242,7 @@ var AttEngine = (function () {
       else if (e.type === '외부근무') { external = true; extPlace = (e.val && e.val.place) || EXT_PLACE_DEFAULT; } // place 없는 구 이벤트=행복센터(21차 전)
       else if (e.type === '신청' && e.val && e.val.rid && reqIdx[e.val.rid] && reqActive(reqIdx[e.val.rid])) {
         var st6 = reqStatus(reqIdx[e.val.rid], settings, swaps, todayStr, nowHms);
-        leaves.push({ type: e.val.hours === 2 ? '반차' : '연차', hours: e.val.hours, half: reqHalf(e.val), pending: st6 === '대기', rid: e.val.rid });
+        leaves.push({ type: reqKind(e.val), hours: e.val.hours, half: reqHalf(e.val), pending: st6 === '대기', rid: e.val.rid });
       }
     }
     if (external) { // 외부 근무(행복센터 셀프체크) = 소정근로 자동 인정·개근 유지·지각 없음(§10.14·16)
@@ -430,7 +434,7 @@ var AttEngine = (function () {
       }
       // 신청=즉시 차감(§10.3) — 반려·취소면 목록에서 빠져 파생 재계산이 곧 lot 복원
       if (e.type === '신청' && e.val && e.val.rid && reqIdx[e.val.rid] && reqActive(reqIdx[e.val.rid])) {
-        var kd = e.val.hours === 2 ? '반차' : '연차';
+        var kd = reqKind(e.val);
         ded.push({ at: e.date, min: e.val.hours * 60, type: kd, label: kd + ' ' + e.val.hours + '시간', leave: true });
       }
     }
@@ -547,7 +551,7 @@ var AttEngine = (function () {
         if (r.ev.date !== days[i]) return;
         reqs.push({
           rid: rid, hours: r.ev.val.hours, half: reqHalf(r.ev.val),
-          kind: r.ev.val.hours === 2 ? '반차' : '연차',
+          kind: reqKind(r.ev.val),
           status: reqStatus(r, settings, swaps, todayStr, nowHms)
         });
       });
@@ -595,7 +599,7 @@ var AttEngine = (function () {
     perfectMonth: perfectMonth, monthHasWorkday: monthHasWorkday, buildLots: buildLots, buildDeductions: buildDeductions,
     applyLedger: applyLedger, balance: balance, previewRequest: previewRequest, monthView: monthView,
     requestIndex: requestIndex, reqActive: reqActive, reqStatus: reqStatus, reqHalf: reqHalf,
-    leaveStartMin: leaveStartMin, listRequests: listRequests, missingDays: missingDays,
+    leaveStartMin: leaveStartMin, listRequests: listRequests, reqSick: reqSick, reqKind: reqKind, missingDays: missingDays,
     askOn: askOn, ASK_FROM: ASK_FROM, MORE_WHAT: MORE_WHAT, OT_MIN: OT_MIN
   };
 })();
