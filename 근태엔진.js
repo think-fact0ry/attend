@@ -18,6 +18,8 @@
  *
  * ── 승인 플로우 v6 (2026-07-21, docs/4 §10) — 상태 저장 없이 전부 파생 ──
  *   신청           val={rid, kind:'연차', hours:4|2, half:'front'|'back'|''} date=휴가일
+ *                  병가 표시(mark, 2026-12-20) = val={rid, kind:'병가', mark:true, hours:0, hold?} — 「아파서 일찍 갔어요」:
+ *                  그날 못 채운 분(소정 미달)에 「병가」 이름만 붙인다. 돈(차감·무급·개근)은 그대로, 휴가(leaves)에 안 든다.
  *                  → 활성(반려·취소 아님)이면 즉시 차감. 반려·취소=파생 재계산이 곧 복원.
  *   승인/반려/취소 val={target:rid, memo?}       (반려 memo=유성 원문)
  *   외부근무       val={place:'행복센터'|'사무실'} (그 날 소정근로 자동 인정·개근 유지·지각 없음. place 없는 구 이벤트=행복센터)
@@ -28,6 +30,8 @@
  *
  * settings: { emp, name, schedule:{'1':['11:00','15:00'],...}(0=일…6=토), graceMin:5(지각 판정+미달 오차 공통),
  *             holidays:['YYYY-MM-DD',…], accrualFrom:'2026-08', anchor:'2025-10-01',
+ *             schedHist:[{from:'YYYY-MM-DD', schedule:{…}}](옵션, 2026-12-20 — 근무 시간을 바꾼 날부터 새 시간: 그 날짜에
+ *             from이 가장 늦은 칸을 쓴다. from 앞 날짜 = 첫 칸. 없으면 schedule 하나로 모든 날짜를 센다 = 옛 동작) ,
  *             startFrom:'YYYY-MM-DD'(옵션 — 근태 시작일, 관리자 설정. 그 전 날짜는 근무일 자체가 아님:
  *             도입 전 테스트 도장·런치 지연분이 결근·미기록·부족분 차감을 오염시키지 않게. 미설정=기존 동작) }
  *
@@ -144,6 +148,8 @@ var AttEngine = (function () {
   function reqActive(rec) { return rec.decision !== '반려' && rec.decision !== '취소'; }
   // 병가 신청(12-20): 오늘 아닌 병가는 `신청` + val.kind '병가'. hold = 확인 뒤 확정(모레 이후, 지난날 — 자동 확정 없음)
   function reqSick(val) { return !!val && val.kind === '병가'; }
+  // 병가 표시(12-20 「아파서 일찍 갔어요」) — 시간을 고르지 않고 그날 못 채운 분에 이름만 붙인다(휴가 아님, 차감 줄도 안 만듦)
+  function reqMark(val) { return reqSick(val) && !!val.mark; }
   function reqKind(val) { return reqSick(val) ? '병가' : (val.hours === 2 ? '반차' : '연차'); }
   function reqHalf(val) { // 구 이벤트는 half를 start 필드에 담았음('front'|'back') — 둘 다 허용
     var h = val.half || val.start || '';
@@ -172,7 +178,7 @@ var AttEngine = (function () {
   // 신청 전체 목록(카드·관리자·알림 스윕 공용)
   function listRequests(events, settings, todayStr, nowHms) {
     var swaps = swapOverrides(events, settings);
-    var idx = requestIndex(events);
+    var idx = requestIndex(events), corr0 = null;
     var out = Object.keys(idx).map(function (rid) {
       var r = idx[rid];
       var v = r.ev.val;
@@ -180,16 +186,26 @@ var AttEngine = (function () {
       var startMin = plan.work ? leaveStartMin(plan, v.hours, reqHalf(v)) : null;
       return {
         rid: rid, date: r.ev.date, hours: v.hours, half: reqHalf(v),
-        kind: reqKind(v), sick: reqSick(v), hold: !!v.hold, auto: r.by === 'auto', from: v.from || '',   // from = 연차를 바꾼 병가(본인 취소 시한 = 연차와 같음)   // auto = 내일 병가, 병가로 바꾸기의 바로 승인(사람 승인 아님 — 「확인됐어요」 알림 대상 아님)
+        kind: reqKind(v), sick: reqSick(v), mark: reqMark(v), hold: !!v.hold, auto: r.by === 'auto', from: v.from || '',   // from = 연차를 바꾼 병가(본인 취소 시한 = 연차와 같음)   // auto = 내일 병가, 병가로 바꾸기의 바로 승인(사람 승인 아님 — 「확인됐어요」 알림 대상 아님)
         status: reqStatus(r, settings, swaps, todayStr, nowHms),
         memo: r.memo, decidedAt: r.decidedAt, acked: r.acked, notifiedAuto: r.notifiedAuto,
-        reqAt: r.ev.at, startHm: startMin != null ? fmtHm(startMin) : null
+        reqAt: r.ev.at, startHm: startMin != null ? fmtHm(startMin) : null,
+        markMin: reqMark(v) ? dayStatus(r.ev.date, events, settings, swaps, corr0 || (corr0 = corrections(events)), todayStr, null).deficitMin : 0   // 병가 표시 = 그날 못 채운 분(이름이 붙는 분)
       };
     });
     out.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
     return out;
   }
 
+  // ── 그 날짜의 요일별 근무 시간(12-20 유성 「바꾼 날부터」) — schedHist가 있으면 from이 그 날짜 이하인 마지막 칸,
+  //    그 날짜가 첫 칸보다 앞이면 첫 칸(시작 전 날짜도 무언가는 돌려준다). 없으면 settings.schedule(옛 동작 = 지난 날까지 새 시간).
+  function schedFor(settings, dateStr) {
+    var h = settings.schedHist;
+    if (!h || !h.length) return settings.schedule;
+    var pick = h[0].schedule;
+    for (var i = 0; i < h.length; i++) if (h[i].from <= dateStr) pick = h[i].schedule;
+    return pick || settings.schedule;
+  }
   // ── 스왑: 근무일변경 이벤트 → 날짜 오버라이드 맵 ──
   //    off 날짜=휴무 강제, on 날짜=근무 강제(+off 날짜의 요일 시각을 물려받음 — "시간도 함께 이동")
   function swapOverrides(events, settings) {
@@ -197,7 +213,7 @@ var AttEngine = (function () {
     for (var i = 0; i < events.length; i++) {
       var e = events[i];
       if (e.type !== '근무일변경' || !e.val) continue;
-      var offTimes = settings.schedule[String(weekday(e.val.off))] || null;
+      var offTimes = schedFor(settings, e.val.off)[String(weekday(e.val.off))] || null;
       map[e.val.off] = { work: false };
       map[e.val.on] = { work: true, times: offTimes };
     }
@@ -211,12 +227,12 @@ var AttEngine = (function () {
     var sw = swaps[dateStr];
     if (sw) {
       if (!sw.work) return { work: false, why: '스왑휴무' };
-      var t = sw.times || settings.schedule[String(weekday(dateStr))];
+      var t = sw.times || schedFor(settings, dateStr)[String(weekday(dateStr))];
       if (!t) return { work: false, why: '스왑시각없음' };
       return { work: true, start: t[0], end: t[1], planMin: toMin(t[1]) - toMin(t[0]), why: '스왑근무' };
     }
     if (settings.holidays.indexOf(dateStr) >= 0) return { work: false, why: '공휴일' };
-    var times = settings.schedule[String(weekday(dateStr))];
+    var times = schedFor(settings, dateStr)[String(weekday(dateStr))];
     if (!times) return { work: false, why: '휴무일' };
     return { work: true, start: times[0], end: times[1], planMin: toMin(times[1]) - toMin(times[0]), why: '소정' };
   }
@@ -229,7 +245,7 @@ var AttEngine = (function () {
     var ins = [], outs = [], leaves = [], amended = false, external = false;
     // remoteOut = 등록된 출퇴근 PC가 아닌 곳(폰)에서 남긴 퇴근. 출처 열 src === SRC_PHONE 규약(Code.js `_punch_`/`_amend_`가 심는다).
     //   21차(2026-07-28 유성): 퇴근은 어디서든 남길 수 있게 열되, 어디서 남겼는지는 캘린더·월마감에 보이게 한다.
-    var remoteOut = false, extPlace = '', more = null, workLeave = null;
+    var remoteOut = false, extPlace = '', more = null, workLeave = null, sickMark = null;
     for (var i = 0; i < events.length; i++) {
       var e = events[i];
       if (e.date !== dateStr) continue;
@@ -242,6 +258,7 @@ var AttEngine = (function () {
       else if (e.type === '외부근무') { external = true; extPlace = (e.val && e.val.place) || EXT_PLACE_DEFAULT; } // place 없는 구 이벤트=행복센터(21차 전)
       else if (e.type === '신청' && e.val && e.val.rid && reqIdx[e.val.rid] && reqActive(reqIdx[e.val.rid])) {
         var st6 = reqStatus(reqIdx[e.val.rid], settings, swaps, todayStr, nowHms);
+        if (reqMark(e.val)) { if (!sickMark) sickMark = { rid: e.val.rid, pending: st6 === '대기' }; continue; }   // 병가 표시 = 휴가 아님(넣으면 미달이 사라진다) — 그날 미달에 이름만
         leaves.push({ type: reqKind(e.val), hours: e.val.hours, half: reqHalf(e.val), pending: st6 === '대기', rid: e.val.rid });
       }
     }
@@ -250,7 +267,7 @@ var AttEngine = (function () {
         date: dateStr, plan: plan, segments: [], open: null, firstIn: null, lastOut: null,
         workedMin: plan.work ? plan.planMin : 0, late: false, lateMin: 0, leaves: [], leaveMin: 0,
         amended: false, missingOut: false, absent: false, deficitMin: 0, overtimeMin: 0, offdayMin: 0, stayMin: 0, more: null,
-        workLeave: null, leaveBackMin: 0,
+        workLeave: null, leaveBackMin: 0, sickMark: null, sickMarkMin: 0,
         closed: dateStr < todayStr, external: true, externalPlace: extPlace, remoteOut: false
       };
     }
@@ -343,6 +360,7 @@ var AttEngine = (function () {
       late: late, lateMin: lateMin, leaves: leaves, leaveMin: leaveMin, amended: amended,
       missingOut: missingOut, absent: absent, deficitMin: deficitMin, overtimeMin: overtimeMin, offdayMin: offdayMin,
       stayMin: stayMin, more: more,   // more = 그날 「더 일할게요」 {what, at} 또는 null(마감 전에도 실린다 — 위젯·앱이 물음을 거둘 때 씀)
+      sickMark: sickMark, sickMarkMin: sickMark && !sickMark.pending ? deficitMin : 0,   // 병가 표시(12-20) — 그날 미달 중 「병가」 이름이 붙은 분(= 미달 전부, 돈은 미달과 같음)
       workLeave: workLeave, leaveBackMin: leaveBackMin,   // 반차 날 「더 일할게요」 {at}(마감 전에도 실림) · 돌려받은 반차 분(leaveMin은 신청한 그대로 — 게이지·물음 기준)
       closed: closed, external: false, externalPlace: '', remoteOut: remoteOut
     };
@@ -433,7 +451,7 @@ var AttEngine = (function () {
         ded.push({ at: e.date, min: e.val.hours * 60, type: e.type, label: e.type + ' ' + e.val.hours + '시간', leave: true });
       }
       // 신청=즉시 차감(§10.3) — 반려·취소면 목록에서 빠져 파생 재계산이 곧 lot 복원
-      if (e.type === '신청' && e.val && e.val.rid && reqIdx[e.val.rid] && reqActive(reqIdx[e.val.rid])) {
+      if (e.type === '신청' && e.val && e.val.rid && reqIdx[e.val.rid] && reqActive(reqIdx[e.val.rid]) && !reqMark(e.val)) {   // 병가 표시는 차감 줄을 안 만든다(아래 미달 줄의 이름만 바꿈)
         var kd = reqKind(e.val);
         ded.push({ at: e.date, min: e.val.hours * 60, type: kd, label: kd + ' ' + e.val.hours + '시간', leave: true });
       }
@@ -447,7 +465,9 @@ var AttEngine = (function () {
     for (var d = scanFrom; d <= todayStr; d = addDays(d, 1)) {
       if (seen[d]) continue; seen[d] = 1;
       var st = dayStatus(d, events, settings, swaps, corr, todayStr, null);
-      if (st.deficitMin > 0) ded.push({ at: d, min: st.deficitMin, type: '소정 미달', label: '소정 미달 ' + fmtMin(st.deficitMin) });
+      if (st.deficitMin > 0) ded.push(st.sickMark && !st.sickMark.pending   // 확인 전(지난날 대기)은 이름을 안 바꾼다 — 반려되면 표기가 어긋남(리뷰). 병가 표시한 날 = 같은 분, 이름만 「병가」(「조퇴」 낱말은 07월에 피한 결정 — 시험 ⓙ)
+        ? { at: d, min: st.deficitMin, type: '병가', label: '병가 ' + fmtMin(st.deficitMin), mark: true }
+        : { at: d, min: st.deficitMin, type: '소정 미달', label: '소정 미달 ' + fmtMin(st.deficitMin) });
       // 반차 날 돌려받기(11-05) — 그날 휴가 차감을 돌려받은 분만큼 줄인다(값을 지우지 않고 그 줄의 분을 줄임, 라벨에 남김)
       var back = st.leaveBackMin || 0;
       for (var b = 0; b < ded.length && back > 0; b++) {
@@ -527,7 +547,7 @@ var AttEngine = (function () {
     var days = monthDates(ym), out = [], planTotal = 0, workedTotal = 0;
     var lateCount = 0, absentCount = 0, leaveCount = 0, leaveMinTotal = 0, overtimeTotal = 0, deficitTotal = 0;
     var amendCount = 0, missingOutCount = 0, remoteOutCount = 0, offdayTotal = 0, offdays = [];
-    var stayTotal = 0, stays = [], moreTotal = 0, mores = [], backTotal = 0, backs = [];   // backs = 반차 날 일해서 돌려받은 날들(월마감 문자 「반차 근무」 줄, 11-05)   // C안(ASK_FROM부터): 머문 시간 날들·「더 일할게요」 연장 날들(월마감 문자 줄의 소스)
+    var stayTotal = 0, stays = [], moreTotal = 0, mores = [], backTotal = 0, backs = [], markTotal = 0;   // backs = 반차 날 일해서 돌려받은 날들(월마감 문자 「반차 근무」 줄, 11-05)   // C안(ASK_FROM부터): 머문 시간 날들·「더 일할게요」 연장 날들(월마감 문자 줄의 소스)
     for (var i = 0; i < days.length; i++) {
       var st = dayStatus(days[i], events, settings, swaps, corr, todayStr, days[i] === todayStr ? nowHms : null);
       if (st.plan.work) planTotal += st.plan.planMin;
@@ -540,7 +560,7 @@ var AttEngine = (function () {
       if (st.amended) amendCount++;
       if (st.missingOut) missingOutCount++;
       if (st.remoteOut) remoteOutCount++;
-      overtimeTotal += st.overtimeMin; deficitTotal += st.deficitMin;
+      overtimeTotal += st.overtimeMin; deficitTotal += st.deficitMin; markTotal += st.sickMarkMin || 0;
       if (st.offdayMin) { offdayTotal += st.offdayMin; offdays.push({ date: days[i], min: st.offdayMin, maybeSwap: false }); }
       if (st.stayMin) { stayTotal += st.stayMin; stays.push({ date: days[i], min: st.stayMin, half: st.leaveMin > 0 && st.leaveMin < st.plan.planMin }); }   // half = 반차 날(머문 시간에 반차 시간이 들어 있음 — 문자에 표시)
       if (st.more && st.overtimeMin && days[i] >= ASK_FROM) { moreTotal += st.overtimeMin; mores.push({ date: days[i], min: st.overtimeMin, what: st.more.what }); }
@@ -551,7 +571,7 @@ var AttEngine = (function () {
         if (r.ev.date !== days[i]) return;
         reqs.push({
           rid: rid, hours: r.ev.val.hours, half: reqHalf(r.ev.val),
-          kind: reqKind(r.ev.val),
+          kind: reqKind(r.ev.val), mark: reqMark(r.ev.val),
           status: reqStatus(r, settings, swaps, todayStr, nowHms)
         });
       });
@@ -560,15 +580,16 @@ var AttEngine = (function () {
       if (st.segments.length || st.open) dots.push(st.missingOut ? 'mx' : (st.late ? 'la' : 'ok'));
       if (st.leaves.some(function (l) { return !l.pending; })) dots.push('lv');
       if (st.leaves.some(function (l) { return l.pending; })) dots.push('pd');
+      if (st.sickMark && dots.indexOf(st.sickMark.pending ? 'pd' : 'lv') < 0) dots.push(st.sickMark.pending ? 'pd' : 'lv');   // 병가 표시 날 = 휴가 점(대기면 대기 점)
       out.push({
         date: days[i], work: st.plan.work, hol: st.plan.why === '공휴일',
-        holBadge: st.plan.why === '공휴일' && !!settings.schedule[String(weekday(days[i]))], // 원래 근무 요일의 공휴일만 '휴무' 배지
+        holBadge: st.plan.why === '공휴일' && !!schedFor(settings, days[i])[String(weekday(days[i]))], // 원래 근무 요일의 공휴일만 '휴무' 배지
         dots: dots, requests: reqs, external: st.external, externalPlace: st.externalPlace,
         segs: st.segments, open: st.open, leaves: st.leaves, late: st.late, amended: st.amended,
         missingOut: st.missingOut, absent: st.absent, workedMin: st.workedMin, remoteOut: st.remoteOut,
         planStart: st.plan.start || null, planEnd: st.plan.end || null, offdayMin: st.offdayMin,
         stayMin: st.stayMin, more: st.more, overtimeMin: st.overtimeMin,
-        workLeave: st.workLeave, leaveBackMin: st.leaveBackMin
+        workLeave: st.workLeave, leaveBackMin: st.leaveBackMin, sickMark: st.sickMark, sickMarkMin: st.sickMarkMin, deficitMin: st.deficitMin
       });
     }
     // 「바꾼 날일 수 있어요」 = 그 주(월~일)에 쉰 근무일(absent)이 있다 → 근무일 바꾸기로 정리할 후보(판단은 유성).
@@ -584,7 +605,7 @@ var AttEngine = (function () {
     return {
       ym: ym, days: out, planMin: planTotal, workedMin: workedTotal,
       lateCount: lateCount, absentCount: absentCount, leaveCount: leaveCount, leaveMin: leaveMinTotal,
-      overtimeMin: overtimeTotal, deficitMin: deficitTotal, offdayMin: offdayTotal, offdays: offdays,
+      overtimeMin: overtimeTotal, deficitMin: deficitTotal, sickMarkMin: markTotal, offdayMin: offdayTotal, offdays: offdays,
       // overtimeMin = 그 달 연장 합(ASK_FROM 전 날 = 미승인 연장 플래그, 그 뒤 = 「더 일할게요」 연장) · moreMin = 그중 「더 일할게요」분
       moreMin: moreTotal, mores: mores, stayMin: stayTotal, stays: stays, leaveBackMin: backTotal, leaveBacks: backs,
       amendCount: amendCount, missingOutCount: missingOutCount, remoteOutCount: remoteOutCount,
@@ -595,11 +616,11 @@ var AttEngine = (function () {
   return {
     ymd: ymd, addDays: addDays, toMin: toMin, fmtMin: fmtMin, fmtHm: fmtHm, monthDates: monthDates,
     firstOfNextMonth: firstOfNextMonth, addMonths: addMonths,
-    corrections: corrections, swapOverrides: swapOverrides, dayPlan: dayPlan, dayStatus: dayStatus,
+    corrections: corrections, swapOverrides: swapOverrides, schedFor: schedFor, dayPlan: dayPlan, dayStatus: dayStatus,
     perfectMonth: perfectMonth, monthHasWorkday: monthHasWorkday, buildLots: buildLots, buildDeductions: buildDeductions,
     applyLedger: applyLedger, balance: balance, previewRequest: previewRequest, monthView: monthView,
     requestIndex: requestIndex, reqActive: reqActive, reqStatus: reqStatus, reqHalf: reqHalf,
-    leaveStartMin: leaveStartMin, listRequests: listRequests, reqSick: reqSick, reqKind: reqKind, missingDays: missingDays,
+    leaveStartMin: leaveStartMin, listRequests: listRequests, reqSick: reqSick, reqMark: reqMark, reqKind: reqKind, missingDays: missingDays,
     askOn: askOn, ASK_FROM: ASK_FROM, MORE_WHAT: MORE_WHAT, OT_MIN: OT_MIN
   };
 })();

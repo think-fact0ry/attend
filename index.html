@@ -845,7 +845,7 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
           <svg class="li" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         </div>
       </div>
-      <div class="fld">
+      <div class="fld" id="hoursFld">
         <label>시간</label>
         <div class="optrow">
           <button type="button" class="opt on" id="hoursFull"><b>하루</b><small>4시간</small></button>
@@ -1362,16 +1362,17 @@ var RS_DYING_MS = 180000;
 var rsUi = { frame: null, ready: false, preT: null, on: null, sig: '', busy: 0, dying: [] };   // on = 이번에 07이 한 답(null = 아직 안 물음 → 마지막 답 att_rs_off)
 function rsLastOff() { try { return localStorage.getItem('att_rs_off') === '1'; } catch (e) { return false; } }
 function rsKeepOff(off) { try { if (off) localStorage.setItem('att_rs_off', '1'); else localStorage.removeItem('att_rs_off'); } catch (e) { } }
+function rsMay() { var ok = inqAllowed(); var id = inqIdApp(); return ok === true || (ok === null && !!id && id.role === 'viewer' && menuOk() === 'guess' && !rsLastOff()); }   // 미리 띄우기 = 대표(보기 서명)만 — 행정은 출근 중일 때만 이름이 보인다는 규칙을 근태 상태 전 2초에도 지킴   // 12-20 밤 목표 10: 노트북 실측 결과 발송 준비 = 앱 열고 13~16초(근태 상태 2초 + 4.5초 기다림 + 07 목록 6.5초) → 지난 판정 「됨」이면 근태 상태 전에 띄움. 목록은 아이 이름, 연락처라 저장소에 안 남기고 미리 받아만 둠
 function rsSync() {
   if (!rsUi) return;
   var ok = inqAllowed();
-  if (ok === true) {
-    if (!rsUi.frame && !rsUi.preT) rsUi.preT = setTimeout(function () { rsUi.preT = null; if (inqAllowed() === true) rsFrameEnsure(); }, 4500);   // 예약(3초)보다 조금 뒤 — 앱 첫 그림, 받은함, 예약과 안 겹치게
+  if (ok === true || rsMay()) {
+    if (!rsUi.frame && !rsUi.preT) rsUi.preT = setTimeout(function () { rsUi.preT = null; if (rsMay()) rsFrameEnsure(); }, 1200);   // 예약(3초)보다 조금 뒤 — 앱 첫 그림, 받은함, 예약과 안 겹치게
   } else if (ok === false) {
     if ($('s-rs').classList.contains('on')) { go('main'); refreshMain(); }   // 퇴근 등으로 자격이 사라졌다
     rsUnload();
   }
-  if (ok === true && $('s-rs').classList.contains('on') && !rsUi.frame) rsFrameEnsure();   // 근태 상태 전에 칸을 눌렀으면 상태가 온 그 자리에서
+  if (rsMay() && $('s-rs').classList.contains('on') && !rsUi.frame) rsFrameEnsure();   // 근태 상태 전에 칸을 눌렀으면 상태가 온 그 자리에서
   var mo = menuOk(), show = (ok === true || mo === 'guess') && (rsUi.on === true || (rsUi.on === null && !rsLastOff())), sig = show ? '1' : '0';
   if (sig !== rsUi.sig) { rsUi.sig = sig; $('miRs').style.display = show ? '' : 'none'; }
 }
@@ -1406,7 +1407,7 @@ function rsDyingDrop(f) {
 function rsPost(o) { if (!rsUi) return; o.tf = 'rs'; try { if (rsUi.frame && rsUi.frame.contentWindow) rsUi.frame.contentWindow.postMessage(o, location.origin); } catch (e) { } }
 function rsVis(on) {
   if (!rsUi) return;
-  if (on && inqAllowed() === true) rsFrameEnsure();
+  if (on && rsMay()) rsFrameEnsure();
   rsPost({ type: 'vis', on: !!on });
 }
 /* ── 상담일지 초안(12-20) = 검사 결과 발송과 같은 틀(case/ 안 창). 메뉴 칸 = 문의 채팅 자격 + 안 창이 29 hello를 받아 on을 보냈을 때만
@@ -1647,13 +1648,13 @@ function compose() { // 서버 _status_와 같은 모양을 로컬에서
     if (((r.status === '대기' || r.status === '승인' || r.status === '자동확정') && r.date >= today) || (r.hold && r.status === '대기') || sickBack) {   // 확인 뒤 확정 병가(12-20)는 지난날이어도 정해질 때까지
       var plan = E.dayPlan(r.date, s, swaps);
       cards.push({
-        rid: r.rid, date: r.date, kind: r.kind, hours: r.hours, sick: r.sick, hold: r.hold,
+        rid: r.rid, date: r.date, kind: r.kind, hours: r.hours, sick: r.sick, hold: r.hold, mark: r.mark, markMin: r.markMin,
         status: r.status === '대기' ? '대기' : '확정',
         appr: r.status === '승인' && !r.auto,   // 사람이 확인한 확정만(자동 확정, 내일 병가·병가로 바꾸기의 바로 승인 제외) — 승인 소식(apprMark)용. 서버 _status_엔 없다(그 응답을 그리는 화면 없음)
         cancelable: (r.sick && !shut && !r.from) || r.date > today || (r.date === today && plan.work && nowMin < E.toMin(plan.start))   // 병가 = 시업, 확정과 상관없이 본인 취소(서버 _cancelable_ r.sick)
       });
     }
-    if (r.status === '반려' && !r.acked) rejections.push({ rid: r.rid, date: r.date, kind: r.kind, hours: r.hours, memo: r.memo });
+    if (r.status === '반려' && !r.acked) rejections.push({ rid: r.rid, date: r.date, kind: r.kind, hours: r.hours, memo: r.memo, mark: r.mark });
   });
   return {
     ok: true, name: db.name, today: today, nowHms: nowHms,
@@ -2447,7 +2448,8 @@ function openCancelModal(c) {
   cancelTarget = c;
   $('mTitle').textContent = (+c.date.slice(5, 7)) + '월 ' + (+c.date.slice(8, 10)) + '일 ' + c.kind + '를 취소할까요?';
   $('mSub').textContent = '사용했던 연차 ' + c.hours + '시간이 바로 돌아와요'; // E3(12차 유성): "연차는 바로 돌아와요"가 모호 — 주어를 명시
-  if (c.sick && state.db && c.date <= state.db.today) { // 12-20 2차: 시업 뒤, 지난날 병가를 거두면 그날은 일한 기록대로
+  if (c.mark) $('mSub').textContent = '연차는 그대로예요.\n그날 못 채운 ' + fmtMin(c.markMin || 0) + '은 소정 미달로 남아요';   // 병가 표시(12-20) = 연차가 돌아오지도, 결근도 아님
+  else if (c.sick && state.db && c.date <= state.db.today) { // 12-20 2차: 시업 뒤, 지난날 병가를 거두면 그날은 일한 기록대로
     var E = AttEngine, db = state.db, ds = E.dayStatus(c.date, db.events, db.settings, E.swapOverrides(db.events, db.settings), E.corrections(db.events), db.today, liveNow());
     var worked = ds.segments.length || ds.open;
     $('mSub').textContent += worked ? '.\n그날은 일한 시간만 근무로 남아요' : '.\n출근 기록이 없으면 그날은 결근이 돼요';   // 12-20 밤 유성 「돌아와요. (줄바꿈)」 = 둘째 문장은 새 줄(#mSub pre-line)
@@ -2491,7 +2493,7 @@ $('mCancel').addEventListener('click', function () { // 12차: 취소=낙관 반
   var rollback = optimisticEvents([ev]);
   state.applying = true; // 비행 중 폴링이 서버 원장(취소 없음)으로 되돌리는 레이스 차단(도장 state.punching과 같은 결)
   // 토스트=눈에 보이는 변화(모달·딤 fade, 카드 제거가 드러남)가 정리된 *다음*(13차 유성 — §5.5. 시스템 완료가 아니라 시각 정리 기준)
-  var toastTm = setTimeout(function () { toast('신청을 취소했어요. 연차 ' + c.hours + '시간이 돌아왔어요', true); }, 400);
+  var toastTm = setTimeout(function () { toast(c.mark ? '병가 표시를 취소했어요' : '신청을 취소했어요. 연차 ' + c.hours + '시간이 돌아왔어요', true); }, 400);
   api('cancel', { rid: c.rid, cid: cid() }, true).then(function (r) {
     state.applying = false;
     if (!r.ok) { clearTimeout(toastTm); rollback(); openAlert('취소가 되지 않았어요', r.error || '잠시 후 다시 시도해 주세요'); return; }
@@ -2529,7 +2531,7 @@ function showRejSheet(rej) {
   var sh = $('rejSheet');
   sh.innerHTML = '<div class="handle"></div>' +
     '<div class="ct" style="margin-bottom:5px">' + (+rej.date.slice(5, 7)) + '월 ' + (+rej.date.slice(8, 10)) + '일 ' + rej.kind + '가 반려됐어요</div>' +
-    '<div class="cb">연차 ' + rej.hours + '시간이 돌아왔어요</div>' +
+    '<div class="cb">' + (rej.mark ? '그날 못 채운 시간은 소정 미달로 남아요' : '연차 ' + rej.hours + '시간이 돌아왔어요') + '</div>' +
     (rej.memo ? '<div class="cm">' + esc(rej.memo) + '</div>' : '') +
     '<button class="btn fill" id="rejOk">확인했어요</button>';
   function done() {
@@ -2778,7 +2780,7 @@ function renderCal(r) {
   for (var b = 0; b < first; b++) { var bl = document.createElement('div'); bl.className = 'day blank'; g.appendChild(bl); }
   r.month.days.forEach(function (d) {
     // v6(§10.11): 확정·병가 당일·미래 = 회색 날짜+빨간 텍스트 / 지나면 빨간 점 / 대기=회색 점 / 미체크=링
-    var confirmedReq = (d.requests || []).filter(function (q) { return q.status === '승인' || q.status === '자동확정'; })[0];
+    var confirmedReq = (d.requests || []).filter(function (q) { return !q.mark && (q.status === '승인' || q.status === '자동확정'); })[0];   // 병가 표시(일한 날)는 하루 휴가 글자로 칠하지 않는다(리뷰 12-20)
     var evLeave = (d.leaves || []).filter(function (l) { return !l.rid; })[0]; // 연차·병가 확정 이벤트
     var leaveTxt = null;
     if (d.date >= r.today && (confirmedReq || evLeave)) {
@@ -2829,6 +2831,7 @@ function renderCal(r) {
       parts.push(calRow(IC.leaf, l.hours === 4 ? '하루 4h' : '반차 2h', l.type, 'color:var(--green-dark)'));
     });
     if (sel.external) parts.push(calRow(IC.pin, sel.externalPlace || '행복센터', '근무', 'color:var(--green-dark)')); // 21차: 장소 분기(사무실·행복센터)
+    if (sel.sickMark && !sel.sickMark.pending) parts.push(calRow(IC.leaf, '못 채운 ' + fmtMin(sel.sickMarkMin), '병가', 'color:var(--green-dark)'));   // 병가 표시(12-20) — 확인 전이면 아래 「확인 기다리는 중」 줄
     (sel.requests || []).forEach(function (q) {
       if (q.status === '대기') parts.push(calRow(IC.clock, '확인 기다리는 중<span class="ldd" style="margin-left:4px"><i></i><i></i><i></i></span>', q.kind + ' 신청', 'color:var(--g500);font-weight:600')); // 16차 픽 A2 유지
     });
@@ -3085,6 +3088,10 @@ function sickDay(d) { // → { no: 까닭 } | { conv: 연차 신청 } | { ok, wo
   var swaps = E.swapOverrides(evs, s);
   var ds = E.dayStatus(d, evs, s, swaps, E.corrections(evs), today, liveNow());
   if (ds.external) return { no: '그날은 ' + (ds.externalPlace || '행복센터') + ' 근무로 남아 있어요' };
+  // 12-20 「아파서 일찍 갔어요」 = 일하고 퇴근한 날(오늘, 지난날) 못 채운 분에 병가 이름(서버 _sickMark_와 같은 판정). 휴가 검사보다 앞(반차 날 남은 미달도)
+  var worked0 = !!(ds.segments.length || ds.open);
+  if (ds.sickMark && d <= today) return { no: '그날은 이미 병가로 남겼어요' };
+  if (worked0 && !ds.open && d <= today && ds.deficitMin > 0) return { mark: ds.deficitMin };
   if (ds.leaves.length) {
     var conv = E.listRequests(evs, s, today, liveNow()).filter(function (r) {
       return r.date === d && !r.sick && r.status !== '반려' && r.status !== '취소';
@@ -3093,12 +3100,13 @@ function sickDay(d) { // → { no: 까닭 } | { conv: 연차 신청 } | { ok, wo
     return { no: '그날은 이미 휴가가 있어요' };
   }
   var worked = !!(ds.segments.length || ds.open);
-  if (d < today && worked) return { no: '그날은 출근 기록이 있어요' };
+  if (d < today && worked) return { no: ds.open ? '그날 퇴근 기록이 없어요' : '그날은 다 채웠어요' };
   return { ok: true, worked: d === today && worked };
 }
 function dateLabel(d) { return kDate(d) + (apply.kind === '병가' && d < applyToday() ? '<span class="dsuf">지난 날짜</span>' : ''); }   // 날짜 칸 글(12-20 — 꼬리는 작게)
 function applyKindText() { // 버튼 아래 설명 = 고른 날짜에 따라(병가)
   if (apply.kind !== '병가') return '신청하면 남은 연차에서 바로 빠지고, 확인 후에 확정돼요';
+  if (apply.mark) return apply.date < applyToday() ? '일찍 간 날이에요. 확인 후에 병가로 확정돼요.' : '일찍 간 날이에요. 못 채운 시간이 병가로 남아요.';
   if (!apply.date || sickWay(apply.date) !== 'hold') return '병가는 바로 반영돼요. 남은 연차를 다 쓰면 무급으로 쉬어요.';
   return '신청하면 남은 연차에서 바로 빠지고, 확인 후에 확정돼요. 남은 연차를 다 쓰면 무급으로 쉬어요.';
 }
@@ -3201,10 +3209,10 @@ function previewApply() { // 12차: 미리보기=로컬 엔진(왕복 0 — 클�
   $('applyGo').disabled = true;
   $('applyWarn').style.display = 'none';
   apply.why = '';
-  if (!apply.date) { $('applyResult').innerHTML = '<span class="old">날짜를 고르면 보여드려요</span>'; return; }
+  if (!apply.date) { apply.mark = 0; markFields(false); $('applyResult').innerHTML = '<span class="old">날짜를 고르면 보여드려요</span>'; return; }
   if (!state.db) { syncNow(function () { previewApply(); }); return; }
   var db = state.db, E = AttEngine;
-  apply.conv = null;
+  apply.conv = null; apply.mark = 0; markFields(false);
   $('applySub').textContent = applyKindText();   // 병가 = 날짜에 따라 「바로 반영」 / 「확인 후에 확정」
   if (apply.kind === '병가') { // 날짜 규칙(12-20) — 서버 _sickBlock_과 같은 순서
     var sk = sickDay(apply.date);
@@ -3212,6 +3220,13 @@ function previewApply() { // 12차: 미리보기=로컬 엔진(왕복 0 — 클�
     if (sk.conv) { // 그날 연차 신청 = 「병가로 바꾸기」(같은 시간, 연차는 한 번만 빠짐)
       apply.conv = sk.conv;
       $('applyResult').innerHTML = '<span class="old">그날 ' + (sk.conv.hours === 2 ? '반차' : '연차') + '를 병가로 바꿔요<span class="pvsub">빠지는 연차 ' + fmtMin(sk.conv.hours * 60) + '은 그대로예요</span></span>';
+      $('applyGo').disabled = false; return;
+    }
+    if (sk.mark) { // 12-20 「아파서 일찍 갔어요」 — 시간 칸 없음, 연차는 그대로(미달은 원래 연차에서 빠진다 → 이름만 병가)
+      apply.mark = sk.mark; markFields(true);
+      $('applySub').textContent = applyKindText();
+      var bm = fmtBalPlain(E.balance(db.events, db.settings, applyToday()));
+      $('applyResult').innerHTML = '<span class="old">못 채운 ' + fmtMin(sk.mark) + '<span class="pvsub">이미 연차에서 빠진 시간이라 이름만 병가로 바뀌어요</span></span>';
       $('applyGo').disabled = false; return;
     }
     if (sk.worked && apply.hours === 4) { blockApply('오늘은 출근해서 반차로만 쓸 수 있어요'); return; }
@@ -3242,6 +3257,10 @@ function previewApply() { // 12차: 미리보기=로컬 엔진(왕복 0 — 클�
   if (pv.unpaidAddMin > 0) { w.style.display = 'block'; w.textContent = '남은 연차보다 커서 ' + fmtMin(pv.unpaidAddMin) + '은 무급으로 쉬어요'; }
   else w.style.display = 'none';
   $('applyGo').disabled = false;
+}
+function markFields(on) { // 병가 표시 = 시간을 고르지 않는다(시간, 반차 시간대 칸 숨김)
+  $('hoursFld').style.display = on ? 'none' : '';
+  $('halfFld').style.display = !on && apply.hours === 2 ? 'block' : 'none';
 }
 /* 낙관 반영 공용(12차): 이벤트를 로컬 원장에 선삽입 → 재파생·재렌더. 반환=롤백 함수.
    신뢰성 계약(§13-16): ①cid 멱등=중복 실행 차단 ②실패=롤백+다이얼로그 ③무응답=쓰기 재시도 안 함, 다음 sync가 서버 진실로 교정 */
@@ -3306,6 +3325,13 @@ $('applyGo').addEventListener('click', function () {
     });
     return;
   }
+  if (apply.mark) { // 병가 표시(12-20)
+    var mw = sickWay(date), mb = fmtBalPlain(AttEngine.balance(state.db.events, state.db.settings, applyToday()));
+    openConfirm(mw === 'hold' ? '병가를 신청할까요?' : '병가로 남길까요?', (mw === 'hold' ? '확인 후에 확정돼요' : '바로 반영돼요') + '. 이미 연차에서 빠진 시간이라 이름만 병가로 바뀌어요', mw === 'hold' ? '병가 신청하기' : '병가 남기기', applySubmit, {
+      tone: 'green', body: applyConfirmBody([['날짜', kDate(date)], ['시간', '못 채운 ' + fmtMin(apply.mark)], ['남는 연차', mb + ' 그대로']], [])
+    });
+    return;
+  }
   var pv = AttEngine.previewRequest(state.db.events, state.db.settings, applyToday(), kind, date, hours);
   if (!pv.ok) { previewApply(); return; }
   var way = kind === '병가' ? sickWay(date) : '';
@@ -3348,13 +3374,21 @@ function applySubmit() {
   var lbl = kind === '병가' ? '병가' : (hours === 4 ? '연차' : '반차');
   var myCid = cid(), way = kind === '병가' ? sickWay(date) : '';
   var tmpRid = 'tmp-' + myCid;
-  var evs = kind === '연차'
+  var mk = kind === '병가' ? apply.mark : 0;
+  var evs = mk
+    ? [{ at: localStamp(), emp: store.emp, date: date, type: '신청', val: way === 'hold' ? { rid: tmpRid, kind: '병가', mark: true, hours: 0, hold: true } : { rid: tmpRid, kind: '병가', mark: true, hours: 0 } }]
+      .concat(way !== 'hold' ? [{ at: localStamp(), emp: store.emp, date: date, type: '승인', val: { target: tmpRid, memo: '' }, src: 'auto' }] : [])
+    : kind === '연차'
     ? [{ at: localStamp(), emp: store.emp, date: date, type: '신청', val: { rid: tmpRid, kind: '연차', hours: hours, half: half } }]
     : [{ at: localStamp(), emp: store.emp, date: date, type: '신청', val: way === 'hold' ? { rid: tmpRid, kind: '병가', hours: hours, half: half, hold: true } : { rid: tmpRid, kind: '병가', hours: hours, half: half } }]
       .concat(way !== 'hold' ? [{ at: localStamp(), emp: store.emp, date: date, type: '승인', val: { target: tmpRid, memo: '' }, src: 'auto' }] : []);   // 오늘, 내일 = 바로 승인(서버와 같은 모양 — 본인 취소 길)
   var rollback = optimisticEvents(evs);
   // 완료 화면 *즉시*(§4.6) — 서버를 기다리지 않는다(12차 유성 "바로 완료 페이지가 나와야지". fill→weak 구간 소멸)
-  if (way === 'hold') {
+  if (mk) {
+    if (way === 'hold') showDone('병가 신청을 마쳤어요', kDateShort(date) + ' - 못 채운 ' + fmtMin(mk) + '\n확인 후에 반영돼요', true);
+    else showDone('병가로 남겼어요', kDateShort(date) + ' - 못 채운 ' + fmtMin(mk));
+    setTimeout(function () { go('main'); }, way === 'hold' ? 1900 : 1500);
+  } else if (way === 'hold') {
     showDone('병가 신청을 마쳤어요', kDateShort(date) + ' - ' + (hours === 4 ? '하루' : '반차') + '\n확인 후에 반영돼요', true);
     setTimeout(function () { go('main'); }, 1900);
   } else if (kind === '연차') {
@@ -3364,7 +3398,7 @@ function applySubmit() {
     showDone('병가로 남겼어요', kDateShort(date) + ' - ' + (hours === 4 ? '하루' : '반차'));
     setTimeout(function () { go('main'); }, 1500);
   }
-  api('request', { kind: kind, date: date, hours: hours, half: half, cid: myCid }, true).then(function (r) {
+  api('request', mk ? { kind: '병가', mark: true, date: date, cid: myCid } : { kind: kind, date: date, hours: hours, half: half, cid: myCid }, true).then(function (r) {
     state.applying = false; $('applyGo').disabled = false;
     // 위와 같은 이유로 ' - 다시 신청해 주세요' 꼬리 제거(제목이 이미 "접수되지 않았어요"다).
     if (!r.ok) { rollback(); $('doneOv').classList.remove('on'); openAlert(kDateShort(date) + ' ' + lbl + ' 신청이 접수되지 않았어요', r.error || '잠시 후 다시 시도해 주세요'); return; }
@@ -3392,6 +3426,7 @@ function loadMy() {
       var badges = '';
       d.leaves.forEach(function (l) { if (!l.pending) badges += '<span class="bdg2 ' + (l.type === '병가' ? 'sick' : 'leave') + '">' + l.type + ' ' + l.hours + 'h</span>'; });
       if (d.external) badges += '<span class="bdg2 leave">행복센터</span>';
+      if (d.sickMark && !d.sickMark.pending) badges += '<span class="bdg2 sick">병가 ' + fmtMin(d.sickMarkMin) + '</span>';   // 병가 표시(12-20) — 못 채운 분
       if (d.late) badges += '<span class="wdot"></span>'; // "(보정)" 문구는 표시하지 않음(§10.13 — 내부 플래그로만)
       var inT = d.segs.length ? hm(d.segs[0][0]) : (d.open ? hm(d.open) : '—');
       var outT = d.segs.length ? hm(d.segs[d.segs.length - 1][1]) : '—';
@@ -3942,6 +3977,20 @@ function bootUpLabel(sec) {
   if (mm < 60) return '부팅 후 ' + mm + '분';
   return '켜둔 지 ' + Math.floor(mm / 60) + '시간 뒤';
 }
+function afterSickFix(rr, msg) { // 12-20: 고친 날이 마감한 달이면 다시 마감을 묻는다 + 개근이 바뀌면 알림(서버 closedYm, grant)
+  if (rr.dup) { toast(msg, true); loadAdmin(); return; }   // 다시 누름 = 바뀐 것 없음(마감·개근 알림 X, 리뷰)
+  var gTxt = rr.grant === '+' ? '그 달이 개근이 됐어요(다음 달 1일 연차 +4시간). ' : rr.grant === '-' ? '그 달 개근이 풀렸어요(다음 달 1일 연차 −4시간). ' : '';   // 시제 없는 꼴 — 그 1일이 지났을 수도, 안 왔을 수도
+  toast(msg, true); loadAdmin();
+  if (rr.closedYm) {
+    var ym = rr.closedYm;
+    openConfirm((+ym.slice(5, 7)) + '월은 이미 마감했어요', gTxt + '다시 마감하면 그 달 줄을 지금 숫자로 바꿔 적어요. 급여가 이미 나갔다면 다음 달 급여에서 맞춰 주세요', '다시 마감', function () {
+      adminApi('admin_close', { ym: ym, force: true }, true).then(function (cr) {
+        if (!cr.ok) { toast(cr.error); return; }
+        toast((+ym.slice(5, 7)) + '월을 다시 마감했어요', true);
+      }).catch(function () { toast('연결이 안 돼요'); });
+    }, { tone: 'green', keep: '나중에' });
+  } else if (gTxt) setTimeout(function () { toast(gTxt.trim()); }, 1600);
+}
 function renderAdmin(r) {
   var b = $('adminBody');
   var mi = state.admMi || 0; if (mi >= r.members.length) mi = 0; // 07-23 다중 구성원 — 아래 카드들(스케줄·부여·기기·정정)의 대상
@@ -3957,12 +4006,12 @@ function renderAdmin(r) {
       : '<div style="margin-bottom:12px"><span class="abadge warn">알림 문자 실패</span> <span class="anote" style="margin-top:0">안 나갔어요 (' + agoTxt + ') · ATT_NOTIFY_PHONE·솔라피 속성 확인</span></div>';
   }
   // v6: 승인 대기(연차·반차만 — 병가는 즉시 확정. 조퇴는 신청 개념이 아니라 그날 소정 미달로 파생, 07-24 정의)
-  html += '<div class="asec"><h4>승인 대기 <span class="cavt">연차·반차만, 병가는 즉시 확정</span></h4>';
+  html += '<div class="asec"><h4>승인 대기 <span class="cavt">연차·반차, 지난 날짜·모레 이후 병가</span></h4>';
   if ((r.pending || []).length) {
     html += '<table class="at"><tr><th>날짜</th><th>내용</th><th style="text-align:right"></th></tr>';
     r.pending.forEach(function (p, i) {
       html += '<tr><td>' + p.kd + '<span class="sub2">' + String(p.reqAt).slice(5, 10).replace('-', '/') + ' 신청</span></td>' +
-        '<td>' + p.kind + '<span class="sub2">이미 차감됨, 반려하면 복원</span></td>' +
+        '<td>' + (p.mark ? '병가 (일찍 간 날)<span class="sub2">못 채운 ' + fmtMin(p.markMin || 0) + ', 승인하면 이름만 병가 · 연차 그대로</span>' : p.kind + '<span class="sub2">이미 차감됨, 반려하면 ' + (p.sick ? '결근' : '복원') + '</span>') + '</td>' +
         '<td class="num"><button class="abtn" data-apv="' + p.rid + '">승인</button> <button class="abtn gray" data-rej="' + p.rid + '">반려</button></td></tr>' +
         '<tr id="rejrow-' + p.rid + '" style="display:none"><td colspan="3"><div class="arow" style="margin:4px 0 2px"><input class="ain" id="rejmemo-' + p.rid + '" placeholder="메모 (선택) 신청한 분에게 보여요" style="flex:1;min-width:150px"> <button class="abtn gray" data-rejgo="' + p.rid + '">반려 확정</button></div></td></tr>';
     });
@@ -4001,9 +4050,11 @@ function renderAdmin(r) {
   html += '<div class="asec"><h4>' + memSel + ' 소정근로 스케줄 <span class="cavt">요일마다 다르게 설정 가능</span></h4><div id="schedEdit">';
   for (var wd = 1; wd <= 6; wd++) html += schedRowHtml(wd, m.schedule[String(wd)]);
   html += schedRowHtml(0, m.schedule['0']);
-  html += '</div><div class="arow" style="margin-top:10px"><span style="color:var(--g500)">근태 시작일</span> <input class="ain" type="date" id="startFrom" value="' + (m.startFrom || '') + '"></div>' +
+  html += '</div>' + (r.sickAdd ? '<div class="arow" style="margin-top:10px"><span style="color:var(--g500)">적용 시작일</span> <input class="ain" type="date" id="schFrom" value="' + ((state.db && state.db.today) || new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10)) + '"></div>' +
+    '<div class="anote">이 날부터 새 시간으로 계산해요. 지난 날은 그때 시간 그대로예요. 비우면 지난 날까지 새 시간으로 다시 계산해요(처음 넣은 시간이 틀렸을 때).</div>' : '') +
+    '<div class="arow" style="margin-top:10px"><span style="color:var(--g500)">근태 시작일</span> <input class="ain" type="date" id="startFrom" value="' + (m.startFrom || '') + '"></div>' +
     '<div class="anote">시작일 전 날짜는 근무일로 치지 않아요. 도입 전 시험 기록이 결근·차감으로 잡히는 걸 막아요. 비우면 제한 없음.</div>' +
-    '<div class="arow" style="margin-top:10px"><button class="abtn" id="schedSave">스케줄 저장</button><span class="anote" style="margin-top:0">저장하면 지각·소정 미달·개근·달 소정시간이 전부 새 스케줄 기준으로 바뀌어요</span></div></div>';
+    '<div class="arow" style="margin-top:10px"><button class="abtn" id="schedSave">스케줄 저장</button><span class="anote" style="margin-top:0">' + (r.sickAdd ? '적용 시작일부터 지각·소정 미달·개근이 새 스케줄 기준이에요' : '저장하면 지각·소정 미달·개근·달 소정시간이 전부 새 스케줄 기준으로 바뀌어요') + '</span></div></div>';
 
   // (11차-2) [비밀번호를 몰라요] 문자 인증 번호 = 인사정보 시트 E전화가 진실(수기 카드 폐지 — 이중 진실 방지, 유성)
 
@@ -4020,6 +4071,11 @@ function renderAdmin(r) {
       }).join('') + '</table>' : '') +
     '<div class="anote">이유는 잔여 설명 줄에 그대로 보여요. 쓸 때 보너스부터 빠져요. 취소하면 그 부여만 없던 일이 돼요(이미 쓴 만큼은 잔여에서 다시 계산).</div></div>';
 
+  // 12-20 병가 넣기(관리자) — 마감한 달도 된다. 지우기 = 처리 내역 줄의 [지우기]
+  if (r.sickAdd) html += '<div class="asec"><h4>병가 넣기 <span class="cavt">대상: ' + m.name + ' · 마감한 달도 돼요</span></h4>' +
+    '<div class="arow"><input class="ain" type="date" id="sickD"> <select class="ain" id="sickH"><option value="4">하루 4시간</option><option value="front">반차 앞 2시간</option><option value="back">반차 뒤 2시간</option></select> <button class="abtn" id="sickGo">넣기</button></div>' +
+    '<div class="anote">앱에서 못 남긴 병가를 넣어요. 바로 확정돼요. 출근 기록이 있는 날은 본인이 앱에서 「아파서 일찍 갔어요」로 남겨요.</div></div>';
+
   // v6: 처리 내역(§10.17 — 승인·반려·취소·자동 확정·외부 근무·사후 병가 전부)
   html += '<div class="asec"><h4>처리 내역 <span class="cavt">최근 ' + (r.history || []).length + '건</span></h4>';
   if ((r.history || []).length) {
@@ -4031,9 +4087,10 @@ function renderAdmin(r) {
       else if (h.status === '반려') stTxt = '반려 ' + String(h.decidedAt).slice(5).replace('-', '/');
       else if (h.status === '취소') stTxt = '취소(본인) ' + String(h.decidedAt).slice(5).replace('-', '/');
       else stTxt = h.status;
-      var kindTxt = h.kind + (h.past ? ' (지난 날짜)' : '');
+      var kindTxt = (h.mark ? '병가 (일찍 간 날)' : h.kind) + (h.past ? ' (지난 날짜)' : '');
       var subTxt = h.kind === '외부 근무' ? '본인 체크' : (h.reqAt ? String(h.reqAt).slice(5, 10).replace('-', '/') + ' 신청' : '');
-      var voidBtn = h.cid ? ' <button class="abtn gray" data-void="' + h.cid + '">취소</button>' : ''; // 병가·외부근무=즉시 확정형이라 여기서만 취소 가능(07-23)
+      var voidBtn = h.cid ? ' <button class="abtn gray" data-void="' + h.cid + '" data-emp="' + (h.emp || '') + '">취소</button>' : ''; // 병가·외부근무=즉시 확정형이라 여기서만 취소 가능(07-23)
+      if (r.sickAdd && h.rid && h.sick && (h.status === '승인' || h.status === '자동확정')) voidBtn = ' <button class="abtn gray" data-sickcancel="' + h.rid + '" data-emp="' + (h.emp || '') + '" data-kd="' + h.kd + '"' + (h.mark ? ' data-mark="1"' : '') + '>지우기</button>';   // 12-20 새 꼴 병가 = 취소 줄(마감한 달도)
       html += '<tr><td>' + h.kd + '<span class="sub2">' + subTxt + '</span></td><td>' + kindTxt + '</td>' +
         '<td style="text-align:right;color:' + stColor + ';font-weight:700">' + stTxt + voidBtn + '</td></tr>';
     });
@@ -4129,6 +4186,8 @@ function renderAdmin(r) {
     }
     if (!Object.keys(schedule).length) { toast('근무 요일이 없어요'); return; }
     var payload = { emp: m.emp, schedule: schedule, startFrom: document.getElementById('startFrom').value };
+    var fromEl = document.getElementById('schFrom');
+    if (fromEl) payload.from = fromEl.value;   // 12-20 바꾼 날부터(빈칸 = 지난 날까지, 옛 동작)
     var btn = this;
     var save = function () {
       busyBtn(btn, function () {
@@ -4188,9 +4247,31 @@ function renderAdmin(r) {
   });
   document.querySelectorAll('[data-void]').forEach(function (btn) { // 부여·병가·외부근무 취소 — 원장엔 무효 행으로 남아 복구 가능
     btn.addEventListener('click', function () {
-      adminApi('admin_void', { emp: m.emp, target: btn.dataset.void, cid: cid() }, true).then(function (rr) {
+      adminApi('admin_void', { emp: btn.dataset.emp || m.emp, target: btn.dataset.void, cid: cid() }, true).then(function (rr) {
         if (!rr.ok) { toast(rr.error); return; }
-        toast('기록을 취소했어요', true); loadAdmin();
+        afterSickFix(rr, '기록을 취소했어요');
+      });
+    });
+  });
+  document.querySelectorAll('[data-sickcancel]').forEach(function (btn) { // 12-20 관리자 병가 지우기 — 확인 창 먼저(파괴적 = 빨강)
+    btn.addEventListener('click', function () {
+      openConfirm(btn.dataset.kd + ' 병가를 지울까요?', btn.dataset.mark ? '연차는 그대로예요. 그날 못 채운 시간은 소정 미달로 남아요' : '그날은 출근 기록대로 다시 계산해요. 출근 기록이 없으면 결근이 돼요', '지우기', function () {
+        adminApi('admin_sick_cancel', { emp: btn.dataset.emp || m.emp, rid: btn.dataset.sickcancel, cid: cid() }, true).then(function (rr) {
+          if (!rr.ok) { toast(rr.error); return; }
+          afterSickFix(rr, '병가를 지웠어요');
+        }).catch(function () { toast('연결이 안 돼요'); });
+      });
+    });
+  });
+  var sickGo = document.getElementById('sickGo');
+  if (sickGo) sickGo.addEventListener('click', function () {
+    var d = $('sickD').value, hv = $('sickH').value;
+    if (!d) { toast('날짜를 골라 주세요'); return; }
+    var body = { emp: m.emp, date: d, hours: hv === '4' ? 4 : 2, half: hv === '4' ? '' : hv, cid: cid() };
+    busyBtn(this, function () {
+      return adminApi('admin_sick_add', body, true).then(function (rr) {
+        if (!rr.ok) { toast(rr.error); return; }
+        afterSickFix(rr, rr.dup ? '그날은 이미 병가가 있어요' : m.name + '님 ' + d.slice(5).replace('-', '/') + ' 병가를 넣었어요');
       });
     });
   });
@@ -4277,7 +4358,7 @@ function renderAdmin(r) {
         return adminApi('admin_close', { ym: ym, force: force || undefined }, true).then(function (rr) {
           if (!rr.ok) {
             if (rr.code === 'dup') {
-              openConfirm(ym + '은 이미 마감했어요', '다시 마감하면 월마감 탭에 행이 하나 더 쌓여요. 정정한 게 있으면 다시 마감하세요.', '다시 마감', function () { run(true); });
+              openConfirm(ym + '은 이미 마감했어요', '다시 마감하면 그 달 줄을 지금 숫자로 바꿔 적어요. 고친 게 있으면 다시 마감하세요.', '다시 마감', function () { run(true); });
               return;
             }
             toast(rr.error); return;
@@ -4286,7 +4367,7 @@ function renderAdmin(r) {
             return '<div class="anote">' + ym + ' ' + row.name + ' · 근무 ' + fmtMin(row.workedMin) + ' / 소정 ' + fmtMin(row.planMin) +
               ' / 지각 ' + row.lateCount + '회 / 연차차감 ' + fmtMin(row.dedMin) + (row.unpaidMin ? ' / 무급 ' + fmtMin(row.unpaidMin) : '') +
               ' / 연장 ' + fmtMin(row.overtimeMin) + (row.stayMin ? ' / 머문 시간 ' + fmtMin(row.stayMin) : '') + ' / ' + (row.perfect ? '개근 O (+4시간)' : '개근 X') +
-              ' · 월마감 탭에 ' + (rr.redo ? '새 행으로 다시' : '') + ' 적었어요</div>';
+              ' · 월마감 탭에 ' + (rr.redo ? '다시 ' : '') + '적었어요</div>';
           }).join('');
         });
       });
@@ -4403,12 +4484,14 @@ function demoApi(action, data) {
     if (true) { // 12-20 병가 날짜 규칙: 오늘, 내일 = 신청 + 바로 승인, 그 밖 = 확인 뒤 확정 — 낙관 tmp 줄을 채택(rid만 바꿈)
       var srid = 'demo-r' + (++demo.n);
       var tmpS = demo.events.filter(function (e) { return e.type === '신청' && e.val && e.val.kind === '병가' && String(e.val.rid).indexOf('tmp-') === 0 && e.date === data.date; }).pop();
-      var hold = data.date !== today && data.date !== E.addDays(today, 1);
+      var hold = data.mark ? data.date !== today : (data.date !== today && data.date !== E.addDays(today, 1));
       if (tmpS) {
         demo.events.forEach(function (e) { if (e.type === '승인' && e.val && e.val.target === tmpS.val.rid) e.val.target = srid; });
         tmpS.val.rid = srid;
       } else {
-        demoEv(data.date, '신청', hold ? { rid: srid, kind: '병가', hours: data.hours, half: data.half || '', hold: true } : { rid: srid, kind: '병가', hours: data.hours, half: data.half || '' });
+        var sv = data.mark ? { rid: srid, kind: '병가', mark: true, hours: 0 } : { rid: srid, kind: '병가', hours: data.hours, half: data.half || '' };
+        if (hold) sv.hold = true;
+        demoEv(data.date, '신청', sv);
         if (!hold) demoEv(data.date, '승인', { target: srid, memo: '' }, '', 'auto');
       }
       return Promise.resolve({ ok: true, pending: hold, rid: srid });
@@ -4455,7 +4538,7 @@ function demoApi(action, data) {
     var reqs = E.listRequests(demo.events, DEMO_SETTINGS, today, '14:10:00');
     var pend = [], hist = [];
     reqs.forEach(function (r) {
-      var item = { rid: r.rid, name: '이현아', date: r.date, kd: r.date.slice(5).replace('-', '/'), kind: r.kind, hours: r.hours, status: r.status, reqAt: r.reqAt, decidedAt: r.decidedAt, startHm: r.startHm };
+      var item = { rid: r.rid, emp: 'hyeona', name: '이현아', date: r.date, kd: r.date.slice(5).replace('-', '/'), kind: r.kind, hours: r.hours, status: r.status, reqAt: r.reqAt, decidedAt: r.decidedAt, startHm: r.startHm, sick: !!r.sick, mark: !!r.mark, markMin: r.markMin || 0, hold: !!r.hold };
       if (r.status === '대기') pend.push(item); else hist.push(item);
     });
     var bal2 = E.balance(demo.events, DEMO_SETTINGS, today);
@@ -4463,7 +4546,7 @@ function demoApi(action, data) {
       ? { ts: new Date(Date.now() - 1800000).toISOString(), ok: false, sent: 0, code: 401 }
       : { ts: new Date(Date.now() - 1800000).toISOString(), ok: true, sent: 1 };
     var demoInact = /[?&]ia=1/.test(location.search) ? [{ emp: 'yuseong', name: '한유성' }] : []; // 촬영용: &ia=1=비활성 구성원 섹션
-    return Promise.resolve({ ok: true, ym: '2026-08', pending: pend, history: hist.slice(0, 8), notifyLast: demoNL, inactiveMembers: demoInact, members: [{ emp: 'hyeona', name: '이현아', anchor: '2025-10-01', schedule: DEMO_SETTINGS.schedule, weekMin: 720, monthMin: 1830, monthPlanMin: 3840, lateCount: 1, overtimeMin: 8, deficitMin: 0, balance: { baseMin: bal2.baseMin, bonusMin: bal2.bonusMin, unpaidMin: bal2.unpaidMin }, devices: [{ id: 'x', label: '사무실 PC', at: '2026-07-14' }], pinSet: !/[?&]np=1/.test(location.search) }] });
+    return Promise.resolve({ ok: true, ym: '2026-08', pending: pend, history: hist.slice(0, 8), sickAdd: 1, closed: [], notifyLast: demoNL, inactiveMembers: demoInact, members: [{ emp: 'hyeona', name: '이현아', anchor: '2025-10-01', schedule: DEMO_SETTINGS.schedule, weekMin: 720, monthMin: 1830, monthPlanMin: 3840, lateCount: 1, overtimeMin: 8, deficitMin: 0, balance: { baseMin: bal2.baseMin, bonusMin: bal2.bonusMin, unpaidMin: bal2.unpaidMin }, devices: [{ id: 'x', label: '사무실 PC', at: '2026-07-14' }], pinSet: !/[?&]np=1/.test(location.search) }] });
   }
   if (action === 'admin_weekly15') return Promise.resolve({ ok: true, rows: [{ name: '김OO', weeksH: [18, 17, 16.5, 17.5], avgH: 17.2, over15: true }, { name: '이현아', weeksH: [6, 5.5, 6, 6.2], avgH: 5.9, over15: true, dual: true, combinedAvgH: 21.9 }], weeks: [], note: '4주 평균·실 배정 기준 참고치.' });
   if (action === 'admin_close') { // T5 가드 데모: &cd=1=이미 마감한 달(확인 모달) / 현재·미래 달=거절
@@ -4477,6 +4560,12 @@ function demoApi(action, data) {
   if (action === 'admin_device_register') return Promise.resolve({ ok: true, device: { id: 'demo-dev', token: 'demo-tok', label: data.label || '회사 PC', at: today } });
   if (action === 'admin_device_remove') return Promise.resolve({ ok: true });
   if (action === 'admin_void') return Promise.resolve({ ok: true });
+  if (action === 'admin_sick_add' || action === 'admin_sick_cancel') { // 12-20 — &cy=1 = 마감한 달(다시 마감 창 촬영)
+    if (action === 'admin_sick_add') { var ar = 'demo-r' + (++demo.n); demoEv(data.date, '신청', { rid: ar, kind: '병가', hours: data.hours, half: data.half || '' }, '', 'admin'); demoEv(data.date, '승인', { target: ar, memo: '관리자 넣음' }, '', 'admin'); }
+    else demoEv(today, '취소', { target: data.rid, memo: '관리자 지움' }, '', 'admin');
+    var cy = /[?&]cy=1/.test(location.search);
+    return Promise.resolve({ ok: true, closedYm: cy ? String(data.date || today).slice(0, 7) : '', grant: cy ? (action === 'admin_sick_add' ? '+' : '-') : '' });
+  }
   if (action === 'admin_member_add') return Promise.resolve({ ok: true, emp: data.newEmp, token: 'demo1234' });
   if (action === 'admin_member_deactivate' || action === 'admin_member_reactivate') return Promise.resolve({ ok: true, emp: data.emp });
   if (action === 'login') return Promise.resolve(Object.assign({ ok: true, emp: 'hyeona', token: 'demo', name: '이현아' }, demoSync()));

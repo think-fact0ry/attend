@@ -164,10 +164,12 @@ function done(green, t, s) {
 function render(info) {
   var b = $('body');
   b.innerHTML =
-    '<div class="hero"><div class="hl">' + info.kind + ' 신청</div><div class="hv">' + info.name + '<br>' + (+info.date.slice(5, 7)) + '월 ' + (+info.date.slice(8, 10)) + '일 (' + '일월화수목금토'[new Date(+info.date.slice(0, 4), +info.date.slice(5, 7) - 1, +info.date.slice(8, 10)).getDay()] + ')</div></div>' +
+    '<div class="hero"><div class="hl">' + (info.mark ? '병가 신청 (일찍 간 날)' : info.kind + ' 신청') + '</div><div class="hv">' + info.name + '<br>' + (+info.date.slice(5, 7)) + '월 ' + (+info.date.slice(8, 10)) + '일 (' + '일월화수목금토'[new Date(+info.date.slice(0, 4), +info.date.slice(5, 7) - 1, +info.date.slice(8, 10)).getDay()] + ')</div></div>' +
     '<div class="rows">' +
     '<div class="row"><span class="l">신청한 때</span><span class="v">' + ampmOf(info.reqAt) + '</span></div>' +
-    '<div class="row"><span class="l">남은 연차</span><span class="v">' + fmtMin(info.beforeMin) + ' → <span style="color:var(--green-dark)">' + fmtMin(info.afterMin) + '</span></span></div>' +
+    (info.mark ? '<div class="row"><span class="l">못 채운 시간</span><span class="v">' + fmtMin(info.markMin || 0) + '</span></div>' +
+      '<div class="row"><span class="l">남은 연차</span><span class="v">' + fmtMin(info.beforeMin) + ' 그대로</span></div>'   // 12-20 병가 표시 = 미달에 이름만(연차 변화 없음)
+    : '<div class="row"><span class="l">남은 연차</span><span class="v">' + fmtMin(info.beforeMin) + ' → <span style="color:var(--green-dark)">' + fmtMin(info.afterMin) + '</span></span></div>') +
     (info.planStart ? '<div class="row"><span class="l">그날 근무</span><span class="v">' + info.planStart + ' ~ ' + info.planEnd + '</span></div>' : '') +
     '</div>' +
     '<div class="memo" id="memoFld"><input id="memoIn" placeholder="메모 (선택) 신청한 분에게 보여요"></div>' +
@@ -177,7 +179,7 @@ function render(info) {
     if (busy) return; busy = true; $('apvGo').disabled = true;
     api('approve_act', { decision: 'approve', cid: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) }, true).then(function (r) {
       if (!r.ok) { invalid(r.error, r.state); return; }
-      done(true, '승인했어요', (info.name === '이현아' ? '현아쌤' : info.name) + ' ' + info.kind + ' 사용이 확정됐어요');
+      done(true, '승인했어요', info.mark ? '그날 못 채운 ' + fmtMin(info.markMin || 0) + '이 병가로 남아요' : (info.name === '이현아' ? '현아쌤' : info.name) + ' ' + info.kind + ' 사용이 확정됐어요');
     }).catch(function () { busy = false; $('apvGo').disabled = false; alert('연결이 안 돼요. 다시 눌러 주세요'); });
   });
   $('rejGo').addEventListener('click', function () {
@@ -186,7 +188,7 @@ function render(info) {
     if (busy) return; busy = true;
     api('approve_act', { decision: 'reject', memo: $('memoIn').value, cid: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) }, true).then(function (r) {
       if (!r.ok) { invalid(r.error, r.state); return; }
-      done(false, '반려했어요', info.kind === '병가' ? '연차 ' + info.hours + '시간이 돌아가고, 그날은 결근이 돼요' : info.kind + ' ' + info.hours + '시간이 돌아가요');   // 12-20 확인 뒤 확정 병가 반려 = 결근
+      done(false, '반려했어요', info.mark ? '그날 못 채운 시간은 소정 미달로 남아요' : info.kind === '병가' ? '연차 ' + info.hours + '시간이 돌아가고, 그날은 결근이 돼요' : info.kind + ' ' + info.hours + '시간이 돌아가요');   // 12-20 확인 뒤 확정 병가 반려 = 결근
     }).catch(function () { busy = false; alert('연결이 안 돼요. 다시 눌러 주세요'); });
   });
 }
