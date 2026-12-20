@@ -32,6 +32,8 @@ static class Cfg {
     public const string APP_URL = "https://think-fact0ry.github.io/attend/";
     public const string APP_ADMIN_URL = "https://think-fact0ry.github.io/attend/?admin=1";
     public const int APP_W = 460;   // Chrome 창 하한(~500px) 밖이라 폰 목업(480px 미디어쿼리)이 안 켜진다
+    public const int WIDE_W = 1180;  // 상담일지 초안(attend case/) 두 칸 = 왼쪽 목록 340 + 종이 — 화면이 좁으면 들어가는 만큼(화면 오른쪽 끝 8px 안), 900 아래면 왼쪽으로 밂
+    public const int WIDE_MIN = 900; // 안 창이 「넓은 창이 필요해요」로 떨어지는 폭(case/ WIDE_MIN과 같은 값)
     public const int APP_H = 860;
     public const int PILL_H = 34;
     public const int GAP = 8;
@@ -47,7 +49,7 @@ static class Cfg {
     // ── 판 번호·자동 업데이트(2026-10-09, 문의 알리미 1-c — 유성 「업데이트해도 재설치 안 하게」) ──
     //   ⚠️이 파일을 고치면 **SHELL_VER를 올리고** `node tools/위젯배포/publish.js`로 올린다(안 올리면 스크립트가 거부).
     //   각 PC가 6시간마다 attend/pc/ver.txt를 보고, 서명이 맞는 더 높은 판이면 받아서 **그 PC에서 만들고** 쉬는 틈에 바꿔 끼운다.
-    public const int SHELL_VER = 6;   // 6 = 늦은 퇴근 물음이 알약 자리에서 커짐(state grow, caps grow) 11-04 / 5 = 자동 실행 바로가기 --startup(부팅 때 앱 창이 혼자 뜨던 것) 10-24 / 4 = 문의 알림(소리·두 번 흔들림·미리보기)·앱 열기(닫지 않음)·이름 「생각공작소」 10-10 / 3 = 알약 배율(125%·150% PC에서 잘림) 10-09
+    public const int SHELL_VER = 7;   // 7 = 상담일지 초안 메뉴에서만 창 넓힘(wide/narrow — 왼쪽 끝 고정, 오른쪽으로, 넓힌 채 닫아도 좁은 폭으로 기억) 12-20 / 6 = 늦은 퇴근 물음이 알약 자리에서 커짐(state grow, caps grow) 11-04 / 5 = 자동 실행 바로가기 --startup(부팅 때 앱 창이 혼자 뜨던 것) 10-24 / 4 = 문의 알림(소리·두 번 흔들림·미리보기)·앱 열기(닫지 않음)·이름 「생각공작소」 10-10 / 3 = 알약 배율(125%·150% PC에서 잘림) 10-09
     public const string PC_URL = "https://think-fact0ry.github.io/attend/pc/";
     // 서명 확인용 **공개** 열쇠(RSA 3072). 비밀 열쇠는 레포 밖(유성 노트북 %USERPROFILE%\.saenggak\pc-sign.pem) —
     //   깃허브 계정만 털려서는 가짜 판을 못 만든다. 열쇠를 바꾸면 이 줄이 바뀌므로 전 PC 재설치 1회.
@@ -1559,7 +1561,35 @@ class AppWin : Form {
     // ── 유성 지시 ④: 창 위치·크기 기억 ──
     void SaveBounds() {
         if (closing || WindowState != FormWindowState.Normal) return;   // 최대화·페이드 중 값은 기억할 자리가 아니다
-        AppPos.Save(Location.X, Location.Y, Width, Height);
+        AppPos.Save(Location.X, Location.Y, wide ? narrowW : Width, Height);   // 넓힌 동안엔 좁은 폭으로(다음에 열 땐 460 화면이 넓은 창에 뜨지 않게 — 7판)
+    }
+    // ── 7판(12-20): 상담일지 초안 메뉴에서만 창 넓힘 ──
+    //   앱 페이지가 그 화면을 열면 {type:'wide'}, 다른 화면으로 가면 {type:'narrow'}. 왼쪽 끝은 그대로, 오른쪽으로만(대표 「나」 방향).
+    //   넓힌 채 닫혀도 다음 창은 새 AppWin이라 PlaceOnOpen이 좁은 폭(SaveBounds가 저장한 값)으로 연다. 페이지는 그때 첫 화면.
+    bool wide = false; int narrowW = 0;
+    public bool IsWide { get { return wide; } }
+    void SetWide(bool on) {
+        if (on == wide || closing) return;
+        if (WindowState != FormWindowState.Normal) WindowState = FormWindowState.Normal;
+        float scale = 1f;
+        try { using (Graphics g = CreateGraphics()) scale = g.DpiX / 96f; } catch (Exception) { }
+        Rectangle wa = Screen.FromControl(this).WorkingArea;
+        int frame = Width - ClientSize.Width;
+        if (on) {
+            narrowW = Width;
+            int want = (int)Math.Round(Cfg.WIDE_W * scale) + frame, min = (int)Math.Round(Cfg.WIDE_MIN * scale) + frame;
+            int w = Math.Min(want, wa.Right - 8 - Left), x = Left;
+            if (w < min) { w = Math.Min(want, wa.Width - 16); x = Math.Max(wa.Left + 8, wa.Right - 8 - w); }   // 오른쪽 공간이 모자라면 왼쪽으로 밂
+            wide = true;
+            Bounds = new Rectangle(x, Top, w, Height);
+            EdgeLog("창 넓힘 " + narrowW + " → " + w + " (배율 " + scale + ")");
+        } else {
+            wide = false;
+            int w = narrowW > 0 ? narrowW : (int)Math.Round(Cfg.APP_W * scale) + frame;
+            Bounds = new Rectangle(Left, Top, w, Height);
+            if (GoneRect(Bounds)) FitToScreen();
+            EdgeLog("창 되돌림 → " + w);
+        }
     }
     // 화면 밖 판정 — 어느 화면에도 "잡을 수 있는 만큼"(120×80) 걸쳐 있지 않으면 gone
     static bool GoneRect(Rectangle r) {
@@ -1706,6 +1736,7 @@ class AppWin : Form {
         //   ⚠️구판은 맨 `Close()`라 잠금(PIN) 화면이 한 프레임 번쩍이고 창이 뚝 끊겼다. 그걸 메우려고
         //     잠금 폴링을 150ms까지 당겼던 것이다(=렉의 절반). FadeClose가 화면을 먼저 감추므로 폴링이 불필요해진다.
         if (type == "close") { BeginInvoke((MethodInvoker)delegate { FadeClose(); }); return; }
+        if (type == "wide" || type == "narrow") { bool on = type == "wide"; BeginInvoke((MethodInvoker)delegate { SetWide(on); }); return; }   // 7판 — 상담일지 초안 화면에서만
         // 앱에서 도장·신청이 **서버까지 다녀온 뒤** 오는 신호 → 알약을 지금 갱신시킨다.
         //   `storage` 이벤트에만 기대지 않는 이유 = 컨트롤 두 개 사이 전파를 우리가 확인한 적 없다(호스트 경유는 검증된 길).
         if (type == "punched") { pill.WakePill(J.Str(j, "kind")); return; }
