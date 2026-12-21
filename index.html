@@ -2465,7 +2465,7 @@ function openCancelModal(c) {
   cancelTarget = c;
   $('mTitle').textContent = (+c.date.slice(5, 7)) + '월 ' + (+c.date.slice(8, 10)) + '일 ' + c.kind + '를 취소할까요?';
   $('mSub').textContent = '사용했던 연차 ' + c.hours + '시간이 바로 돌아와요'; // E3(12차 유성): "연차는 바로 돌아와요"가 모호 — 주어를 명시
-  if (c.mark) $('mSub').textContent = '연차는 그대로예요.\n그날 못 채운 ' + fmtMin(c.markMin || 0) + '은 소정 미달로 남아요';   // 병가 표시(12-20) = 연차가 돌아오지도, 결근도 아님
+  if (c.mark) $('mSub').textContent = '연차는 그대로예요.\n그날 못 채운 ' + fmtMin(c.markMin || 0) + '은 그대로 남아요';   // 병가 표시(12-20) = 연차가 돌아오지도, 결근도 아님
   else if (c.sick && state.db && c.date <= state.db.today) { // 12-20 2차: 시업 뒤, 지난날 병가를 거두면 그날은 일한 기록대로
     var E = AttEngine, db = state.db, ds = E.dayStatus(c.date, db.events, db.settings, E.swapOverrides(db.events, db.settings), E.corrections(db.events), db.today, liveNow());
     var worked = ds.segments.length || ds.open;
@@ -2556,7 +2556,7 @@ function showRejSheet(rej) {
   var sh = $('rejSheet');
   sh.innerHTML = '<div class="handle"></div>' +
     '<div class="ct" style="margin-bottom:5px">' + (+rej.date.slice(5, 7)) + '월 ' + (+rej.date.slice(8, 10)) + '일 ' + rej.kind + '가 반려됐어요</div>' +
-    '<div class="cb">' + (rej.mark ? '그날 못 채운 시간은 소정 미달로 남아요' : '연차 ' + rej.hours + '시간이 돌아왔어요') + '</div>' +
+    '<div class="cb">' + (rej.mark ? '그날 못 채운 시간은 그대로 남아요' : '연차 ' + rej.hours + '시간이 돌아왔어요') + '</div>' +
     (rej.memo ? '<div class="cm">' + esc(rej.memo) + '</div>' : '') +
     '<button class="btn fill" id="rejOk">확인했어요</button>';
   function done() {
@@ -3511,7 +3511,7 @@ function loadLedger() {
     else if (row.kind === '차감') { v = '−' + fmtMin(-row.deltaMin); color = 'var(--g700)'; }
     else if (row.kind === '무급') { v = '급여에서 ' + fmtMin(row.unpaidMin || 0); color = 'var(--g400)'; }
     else { v = '소멸 ' + fmtMin(-row.deltaMin); color = 'var(--g400)'; }
-    d.innerHTML = '<span class="l">' + row.at + ': ' + bonusLabel(row.label) + '</span><span class="v" style="color:' + color + '">' + v + '</span>'; // 07-22(2) 유성: 구분자 하이픈→콜론
+    d.innerHTML = '<span class="l">' + row.at + ': ' + bonusLabel(row.label).replace('소정 미달', '못 채운 시간') + '</span><span class="v" style="color:' + color + '">' + v + '</span>'; // 07-22(2) 유성: 구분자 하이픈→콜론
     wrap.appendChild(d);
   });
 }
