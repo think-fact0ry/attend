@@ -185,10 +185,15 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .csheet.on>*:nth-child(5){animation-delay:.46s}
 @keyframes sheetIn{0%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:translateY(0)}}
 .csheet .handle{width:40px;height:4px;border-radius:99px;background:var(--g200);margin:4px auto 16px}
-.csheet .ct{font-size:var(--fs-h3);font-weight:700;letter-spacing:-.3px;margin-bottom:4px}
-.csheet .cs{font-size:var(--fs-sm);color:var(--g600);margin-bottom:13px} /* §13-12(8) */
-.csheet .cw{font-size:var(--fs-sm);color:var(--red);font-weight:700;margin-bottom:12px} /* §13-12(9): 모자란 분=빨강 700 */
-.csheet .cw .cwsub{display:block;color:var(--g600);font-weight:400;margin-top:3px} /* 1줄=사실(모자란 분), 2줄=채우는 법·안 채웠을 때 — 보조줄은 회색 유지 */
+.csheet .ct{font-size:var(--fs-sheet);font-weight:700;letter-spacing:-.5px;line-height:1.4;margin:0 8px 4px} /* 12-21 = .vsheet .ct와 같은 값(§3.2 시트 제목 21), 글은 안쪽으로 8 더(= 22, .vsheet와 같은 줄) */
+.csheet .cs{font-size:var(--fs-sm);color:var(--g600);margin:0 8px 13px} /* §13-12(8) */
+/* 퇴근 시트 표(12-21 유성 「우측 여백 흰 공간이 너무 커」) = 왼쪽 이름, 오른쪽 값(§4.8). 옛 판 = 13.5px 글 네 줄이 왼쪽에 몰림. 꼴 = 신청 확인 창 #acBody .kv, 글자만 본문 크기 */
+.csheet .okv{margin:12px 0 14px;border-radius:14px;background:var(--g50);padding:6px 16px}
+.csheet .okv div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;font-size:var(--fs-body);line-height:1.5}
+.csheet .okv span{color:var(--g600);flex:none} .csheet .okv b{font-weight:600;color:var(--g800);text-align:right}
+.csheet .okv .lack b{color:var(--red);font-weight:700} /* §13-12(9): 모자란 분 = 빨강 700 */
+.csheet .ohint{font-size:var(--fs-sm);color:var(--g600);text-align:center;margin:12px 0 8px} /* 채우는 길 = 버튼 아래 가운데(.vsheet .cs2 자리) */
+#outSheet.on>#outTw{animation-delay:.36s} #outSheet.on>#outWarn{animation-delay:.26s} #outSheet.on>#outNow,#outSheet.on>#outGo{animation-delay:.46s} #outSheet.on>#outHint,#outSheet.on>#outMore{animation-delay:.56s} /* §4.3-6 위 → 아래. 옛 판은 1~5번째만 있어 「퇴근하기」가 글보다 먼저 떴다 */
 .csheet .btn{margin-top:8px}
 
 /* 완료 오버레이 */
@@ -975,13 +980,14 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
     <div class="cs" id="outInfo">—</div>
     <!-- 21차: 종업을 지난 뒤 폰에서 남길 때만 뜨는 시각 칸(빈칸 — 기본값을 종업으로 채우면 가만히 있는 게 유리해진다, 유성 07-28) -->
     <div id="outTw" style="display:none;margin-bottom:14px"></div>
-    <div class="cw" id="outWarn" style="display:none"></div>
+    <div class="okv" id="outWarn" style="display:none"></div>
     <!-- 26차-6: 시각 입력 모드에서만 뜨는 1탭 경로. 문구에 **지금 시각을 박아** 무엇이 기록되는지 누르기 전에 보인다
          (구판은 회사 PC에서 시각을 아예 안 물어 늦게 누른 시각이 조용히 박혔다 — 현아쌤 08-06 "5시간이 기록") -->
-    <button class="btn fill" id="outNow" style="display:none;margin-bottom:10px">지금 나왔어요</button>
+    <button class="btn fill" id="outNow" style="display:none">지금 나왔어요</button>
     <button class="btn fill" id="outGo">퇴근하기</button>
+    <div class="ohint" id="outHint" style="display:none">오늘 안에 다시 출근하면 채울 수 있어요</div>
     <!-- 늦은 퇴근 C안(11-04 유성 「권장대로」): 소정을 채운 뒤 아직 안 골랐으면 「더 일할게요」 → 정해 둔 일 3칸(알약과 같은 흐름 — 알약이 먼저 묻고, 앱은 퇴근 시트에서만. 같은 PC에 물음 둘이 동시에 뜨지 않게) -->
-    <button class="btn weak" id="outMore" style="display:none;margin-top:10px">더 일할게요</button>
+    <button class="btn weak" id="outMore" style="display:none">더 일할게요</button>
     <div class="mopts" id="outCells" style="display:none"></div>
   </div>
 
@@ -2094,7 +2100,7 @@ $('btnOut').addEventListener('click', function () {
     $('outNow').style.display = 'block';
   } else {
     $('outTitle').textContent = '지금 퇴근할까요?';
-    $('outInfo').textContent = ampm(r.nowHms) + ' - 오늘 ' + fmtMin(r.workedMin) + ' 근무했어요';
+    $('outInfo').textContent = '';   // 시각, 근무 시간 = 아래 표(paintOutWarn)
     tw.style.display = 'none'; tw.innerHTML = '';
     $('outNow').style.display = 'none';
   }
@@ -2128,14 +2134,15 @@ function outMoreReset(r) {
   $('outCells').style.display = 'none';
   $('outGo').style.display = '';
   $('outMore').style.display = outAskPending(r) ? 'block' : 'none';
-  if (r && r.open && r.more && r.more.what) $('outInfo').textContent += ', 연장 중 ' + r.more.what;   // 이미 골랐으면 한 마디(누른 게 남았는지 보이게)
+  if (r && r.open && r.more && r.more.what) $('outInfo').textContent += ($('outInfo').textContent ? ', ' : '') + '연장 중 ' + r.more.what;   // 이미 골랐으면 한 마디(누른 게 남았는지 보이게)
+  $('outInfo').style.display = $('outInfo').textContent ? '' : 'none';
 }
 $('outMore').addEventListener('click', function () {
   var r = state.status; if (!outAskPending(r)) { hideSheet(); return; }
   if (outAskStage(r) === 'leave') { doLeave(); return; }   // 반차 날 = 일 고르기 없이 바로(연장이 아니라 반차를 돌려받는 기록 — 11-05)
   $('outTitle').textContent = '무슨 일을 더 하세요?';
-  $('outInfo').textContent = outFillHm(r) + '부터 연장으로 세요';
-  ['outTw', 'outWarn', 'outNow', 'outGo', 'outMore'].forEach(function (id) { $(id).style.display = 'none'; });
+  $('outInfo').textContent = outFillHm(r) + '부터 연장으로 세요'; $('outInfo').style.display = '';
+  ['outTw', 'outWarn', 'outNow', 'outGo', 'outHint', 'outMore'].forEach(function (id) { $(id).style.display = 'none'; });
   $('outCells').style.display = 'grid';
 });
 $('outCells').addEventListener('click', function (e) { var b = e.target.closest('.mopt'); if (b) doMore(b.dataset.v); });
@@ -2198,18 +2205,25 @@ function doLeave() {
 /* 두 버튼의 위계는 **적었는지에 따라 뒤바뀐다** — 화면당 fill(1차 액션)은 언제나 하나다(docs/1 §4.14).
    안 적었으면 '지금 나왔어요'가 주 경로, 적었으면 그 시각으로 '퇴근하기'가 주 경로. */
 function outRank() {
-  if (!outLateMode) return;
+  if (!outLateMode) { $('outGo').className = 'btn fill'; return; } // 켜 둔 PC에서 어제 늦은 퇴근의 옅은 버튼이 남지 않게(12-21)
   var wrote = !!($('outTw').value24 && $('outTw').value24());
   $('outNow').className = 'btn ' + (wrote ? 'weak' : 'fill');
   $('outGo').className = 'btn ' + (wrote ? 'fill' : 'weak');
 }
-// 소정 미달 경고 — 시각 입력 모드에선 적은 시각으로 다시 계산한다(안 그러면 "왜 연차가 줄었지?"가 된다)
+/* 지금 퇴근하면 급여에서 빠질 분(12-21) — 앞으로 잡아 둔 연차까지 셈한 합계(첫 화면 남은 연차와 같은 기준). 잡아 둔 연차가 있으면 원장에선 그 뒤 날짜가 모자라지지만,
+   빠지는 합계는 같아서 한 줄로 말한다(나눠 말하던 판 = 유성 「이해 못했어. 너무 복잡하게 쓴 것 같아」). 옛 판은 연차가 0이어도 「연차에서 52분」이라 적었다 */
+function outUnpaid(d, min) {
+  if (!state.db) return 0;
+  var db = state.db, un = function (evs) { return AttEngine.balance(evs, db.settings, db.today).unpaidMin; };
+  return Math.max(0, Math.round(un(db.events.concat([{ at: '', emp: store.emp, date: d, type: '병가', val: { hours: min / 60 } }])) - un(db.events)));
+}
+// 퇴근 시트 표 + 소정 미달 — 시각 입력 모드에선 적은 시각으로 다시 계산한다(안 그러면 "왜 연차가 줄었지?"가 된다)
 function paintOutWarn(r) {
   var leaveMin = r.leaves.reduce(function (a, l) { return a + l.hours * 60; }, 0);
   var workedMin = r.workedMin;
   if (outLateMode) {
     var t = $('outTw').value24 && $('outTw').value24();
-    if (!t) { $('outWarn').style.display = 'none'; return; } // 아직 안 적었으면 계산할 게 없다
+    if (!t) { $('outWarn').style.display = 'none'; $('outHint').style.display = 'none'; return; } // 아직 안 적었으면 계산할 게 없다
     // ⚠️ r.workedMin은 열린 구간을 **지금까지**로 이미 세고 있다(엔진 dayStatus: open이면 nowHms까지 가산).
     //   그대로 더하면 이중 계산이라 밤에 열면 항상 '미달 0'이 됐다 → 닫힌 구간만 합하고 열린 구간은 적은 시각으로 닫는다.
     // ⏱️2026-08-04: 구간 길이는 **분**으로 센다(초 버림 — 엔진 `dayStatus`·`toMin`과 같은 규칙).
@@ -2222,15 +2236,18 @@ function paintOutWarn(r) {
   var short0 = r.plan.work ? Math.max(0, r.plan.planMin - workedMin - leaveMin) : 0;
   var grace = (state.db && state.db.settings.graceMin) || 0;
   var shortfall = short0 <= grace ? 0 : short0; // 엔진과 같은 오차 허용(다르면 시트가 겁주고 실제론 차감 0)
+  // 정의(07-24): 기준은 '몇 시에 왔나'가 아니라 '채웠나' → 확정 단언 금지. 그래서 이름이 「안 채우면」이고, 채우는 길은 버튼 아래(outHint). 늦은 퇴근은 채울 길이 지나 「모자란 만큼」
+  function kv(k, v, c) { return '<div' + (c ? ' class="' + c + '"' : '') + '><span>' + k + '</span><b>' + v + '</b></div>'; }
+  var rows = outLateMode ? '' : kv('퇴근 시각', ampm(r.nowHms)) + kv('오늘 근무', fmtMin(workedMin));
   if (shortfall > 0) {
-    // 정의(07-24): 기준은 '몇 시에 왔나'가 아니라 '채웠나' → 확정 단언("연차에서 30분을 써요") 금지.
-    //   채울 길을 먼저 알려주고, 안 채웠을 때를 뒤에 붙인다. 차감은 실제로 되돌릴 수 있다(재출근=복원).
-    $('outWarn').style.display = 'block';
-    $('outWarn').innerHTML = (outLateMode ? '그날' : '오늘') + ' 근무가 ' + fmtMin(shortfall) + ' 모자라요'
-      + '<span class="cwsub">' + (outLateMode
-        ? '연차에서 ' + fmtMin(shortfall) + '을 써요'
-        : '오늘 안에 다시 출근하면 채울 수 있어요.<br>안 채우면 연차에서 ' + fmtMin(shortfall) + '을 써요') + '</span>'; // 유성 지시 ①(07-31): 이 문장 다음 줄바꿈
-  } else $('outWarn').style.display = 'none';
+    var un = Math.min(shortfall, outUnpaid(r.date || state.db.today, shortfall));   // 글 = 유성 12-21 「연차에서 30분이 빠지고, 급여에서 22분이 빠져요」. 「무급」, 「연차 없이」 X
+    var use = !un ? '연차에서 ' + fmtMin(shortfall) + '이 빠져요' : un >= shortfall ? '급여에서 ' + fmtMin(un) + '이 빠져요'
+      : '연차에서 ' + fmtMin(shortfall - un) + '이 빠지고,<br>급여에서 ' + fmtMin(un) + '이 빠져요';
+    rows += kv('모자란 시간', fmtMin(shortfall), 'lack') + kv(outLateMode ? '모자란 만큼' : '안 채우면', use);
+  }
+  $('outWarn').innerHTML = rows;
+  $('outWarn').style.display = rows ? 'block' : 'none';
+  $('outHint').style.display = shortfall > 0 && !outLateMode ? 'block' : 'none';
 }
 function hideSheet() { $('outSheet').classList.remove('on'); $('outSheet').style.transform = ''; }
 document.addEventListener('pointerdown', function (e) { // 시트 밖 탭 = 닫힘(논모달)
@@ -2610,8 +2627,8 @@ function showMissSheet(miss, r) {
   } else { // 케이스 B — 둘 다 없음: 옵션카드 3칸 + 확정 버튼 하나 + 무급 3상태 문구(§10.14)
     var total = r.balance.baseMin + r.balance.bonusMin;
     var subTxt = total >= 240 ? '병가는 남은 연차에서 4시간을 써요'
-      : (total > 0 ? '남은 연차 ' + fmtMin(total) + '을 쓰고 나머지는 무급으로 쉬어요'
-        : '남은 연차가 없어 무급으로 쉬어요');
+      : (total > 0 ? '연차에서 ' + fmtMin(total) + '이 빠지고, 급여에서 ' + fmtMin(240 - total) + '이 빠져요'
+        : '급여에서 4시간이 빠져요');
     // 21차(유성 07-28): [사무실에서 근무했어요] 신설 — 그 전엔 행복센터·병가뿐이라 **사무실에서 정상 근무했는데
     //   PC를 못 켜 출근조차 못 찍은 날**에 고를 게 없었다(관리자 정정으로만 해결).
     // 26차-13(유성 08-15, 4안 프리뷰 → A안): 세 개를 **같은 무게의 옵션카드**로 좌→우에 놓고 초록 채움은
@@ -2886,7 +2903,7 @@ function renderCal(r) {
   var pct = r.month.planMin ? Math.min(100, Math.round(r.month.workedMin / r.month.planMin * 100)) : 0;
   $('progTxt').innerHTML = fmtMin(r.month.workedMin) + ' <small>/ ' + fmtMin(r.month.planMin) + '</small>';
   $('progFill').style.width = pct + '%';
-  $('calUsed').textContent = fmtMin(r.monthDedMin + (r.monthUnpaidMin || 0)) + (r.monthUnpaidMin ? ' (무급 ' + fmtMin(r.monthUnpaidMin) + ' 포함)' : '');
+  $('calUsed').textContent = r.monthUnpaidMin ? fmtMin(r.monthDedMin) + ', 급여에서 ' + fmtMin(r.monthUnpaidMin) : fmtMin(r.monthDedMin);   // 12-21: 둘을 더하지 않고 나눠 말함(옛 = 합계 (무급 N 포함))
   $('calLeft').innerHTML = fmtBal(r.balance);
   matCalRow(r.month.ym);
 }
@@ -3115,8 +3132,8 @@ function dateLabel(d) { return kDate(d) + (apply.kind === '병가' && d < applyT
 function applyKindText() { // 버튼 아래 설명 = 고른 날짜에 따라(병가)
   if (apply.kind !== '병가') return '신청하면 남은 연차에서 바로 빠지고, 확인 후에 확정돼요';
   if (apply.mark) return apply.date < applyToday() ? '일찍 간 날이에요. 확인 후에 병가로 확정돼요.' : '일찍 간 날이에요. 못 채운 시간이 병가로 남아요.';
-  if (!apply.date || sickWay(apply.date) !== 'hold') return '병가는 바로 반영돼요. 남은 연차를 다 쓰면 무급으로 쉬어요.';
-  return '신청하면 남은 연차에서 바로 빠지고, 확인 후에 확정돼요. 남은 연차를 다 쓰면 무급으로 쉬어요.';
+  if (!apply.date || sickWay(apply.date) !== 'hold') return '병가는 바로 반영돼요. 남은 연차를 다 쓰면 급여에서 빠져요.';
+  return '신청하면 남은 연차에서 바로 빠지고, 확인 후에 확정돼요. 남은 연차를 다 쓰면 급여에서 빠져요.';
 }
 function segSync() {
   $('segLeave').classList.toggle('on', apply.kind === '연차');
@@ -3253,7 +3270,7 @@ function previewApply() { // 12차: 미리보기=로컬 엔진(왕복 0 — 클�
     //   연차가 모자란 경우 병가는 막히지 않는다(잔여 초과분=무급) — 이 앱의 명분이 "아프면 어떡해요?"에 답하는 것이라
     //   정확히 그 순간에 길이 보여야 한다. 설명을 늘리지는 않는다(유성: "0은 당연히 0, 굳이 설명 X").
     var extra = (pv.code === 'short' && apply.kind === '연차')
-      ? '<span class="pvsub">아파서 쉬는 거라면 병가로 쉬어요 (무급)</span>' : '';
+      ? '<span class="pvsub">아파서 쉬는 거라면 병가로 쉴 수 있어요</span>' : '';
     blockApply(pv.code === 'short' ? '남은 연차가 부족해요' : pv.reason, extra); return;   // 12-20 유성: 「(0분)」 꼬리 없이 — 엔진 글은 서버와 같이 두고 화면만
   }
   var oldTxt = fmtBalPlain({ baseMin: pv.baseMin, bonusMin: pv.bonusMin });
@@ -3262,7 +3279,7 @@ function previewApply() { // 12차: 미리보기=로컬 엔진(왕복 0 — 클�
   $('applyResult').innerHTML = '<span class="old">연차 ' + oldTxt + '</span><span class="arr">→</span><span class="new">' + newTxt.replace(/(시간|분)/g, '<small>$1</small>') + '</span>';
   // 무급 경고=미리보기 박스 안(버튼 위 문단 폐지 — 07-22(3) 유성. 병가 기본 설명은 버튼 아래 applySub로 이동)
   var w = $('applyWarn');
-  if (pv.unpaidAddMin > 0) { w.style.display = 'block'; w.textContent = '남은 연차보다 커서 ' + fmtMin(pv.unpaidAddMin) + '은 무급으로 쉬어요'; }
+  if (pv.unpaidAddMin > 0) { w.style.display = 'block'; w.textContent = '남은 연차보다 커서 급여에서 ' + fmtMin(pv.unpaidAddMin) + '이 빠져요'; }
   else w.style.display = 'none';
   $('applyGo').disabled = false;
 }
@@ -3279,7 +3296,7 @@ function markNote(d) {
     if (r.at !== d || String(r.label).indexOf('소정 미달') !== 0) return;
     if (r.kind === '무급') un += r.unpaidMin || 0; else if (r.kind === '차감') took -= r.deltaMin;
   });
-  return !un ? '이미 연차에서 빠진 시간이에요' : !took ? '남은 연차가 없어 무급이에요' : '연차에서 ' + fmtMin(took) + ' 빠졌고, ' + fmtMin(un) + '은 무급이에요';
+  return !un ? '이미 연차에서 빠진 시간이에요' : !took ? '급여에서 빠지는 시간이에요' : '연차에서 ' + fmtMin(took) + '이 빠지고, 급여에서 ' + fmtMin(un) + '이 빠져요';
 }
 /* 낙관 반영 공용(12차): 이벤트를 로컬 원장에 선삽입 → 재파생·재렌더. 반환=롤백 함수.
    신뢰성 계약(§13-16): ①cid 멱등=중복 실행 차단 ②실패=롤백+다이얼로그 ③무응답=쓰기 재시도 안 함, 다음 sync가 서버 진실로 교정 */
@@ -3356,7 +3373,7 @@ $('applyGo').addEventListener('click', function () {
   var way = kind === '병가' ? sickWay(date) : '';
   var whenTxt = kind === '연차' ? '확인 후에 확정돼요' : (way === 'hold' ? '확인 후에 확정돼요' : '바로 반영돼요');
   var warns = [];
-  if (pv.unpaidAddMin > 0) warns.push('남은 연차보다 커서 <b>' + fmtMin(pv.unpaidAddMin) + '은 무급</b>으로 쉬어요');
+  if (pv.unpaidAddMin > 0) warns.push('남은 연차보다 커서 <b>급여에서 ' + fmtMin(pv.unpaidAddMin) + '이 빠져요</b>');
   var mk = matKindOn(date);
   if (mk) warns.push('<b>' + (+date.slice(8, 10)) + '일은 ' + MAT_NAME[mk] + '이에요.</b>');   // 12-20 유성: 한 줄(뜻 풀이 X)
   var title = kind === '연차' ? (hours === 4 ? '연차' : '반차') + '를 신청할까요?' : (way === 'hold' ? '병가를 신청할까요?' : '병가로 남길까요?');
@@ -3492,7 +3509,7 @@ function loadLedger() {
     var v, color;
     if (row.kind === '발생' || row.kind === '부여') { v = '+' + fmtMin(row.deltaMin); color = 'var(--green-dark)'; }
     else if (row.kind === '차감') { v = '−' + fmtMin(-row.deltaMin); color = 'var(--g700)'; }
-    else if (row.kind === '무급') { v = '무급 ' + fmtMin(row.unpaidMin || 0); color = 'var(--g400)'; }
+    else if (row.kind === '무급') { v = '급여에서 ' + fmtMin(row.unpaidMin || 0); color = 'var(--g400)'; }
     else { v = '소멸 ' + fmtMin(-row.deltaMin); color = 'var(--g400)'; }
     d.innerHTML = '<span class="l">' + row.at + ': ' + bonusLabel(row.label) + '</span><span class="v" style="color:' + color + '">' + v + '</span>'; // 07-22(2) 유성: 구분자 하이픈→콜론
     wrap.appendChild(d);
