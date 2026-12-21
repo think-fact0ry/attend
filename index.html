@@ -3230,11 +3230,11 @@ function previewApply() { // 12차: 미리보기=로컬 엔진(왕복 0 — 클�
       $('applyResult').innerHTML = '<span class="old">그날 ' + (sk.conv.hours === 2 ? '반차' : '연차') + '를 병가로 바꿔요<span class="pvsub">빠지는 연차 ' + fmtMin(sk.conv.hours * 60) + '은 그대로예요</span></span>';
       $('applyGo').disabled = false; return;
     }
-    if (sk.mark) { // 12-20 「아파서 일찍 갔어요」 — 시간 칸 없음, 연차는 그대로(미달은 원래 연차에서 빠진다 → 이름만 병가)
+    if (sk.mark) { // 12-20 「아파서 일찍 갔어요」 — 시간 칸 없음, 연차는 그대로(미달은 원래 연차에서, 없으면 무급으로 이미 셈 → 이름만 병가, 글 = markNote)
       apply.mark = sk.mark; markFields(true);
       $('applySub').textContent = applyKindText();
       var bm = fmtBalPlain(E.balance(db.events, db.settings, applyToday()));
-      $('applyResult').innerHTML = '<span class="old">못 채운 ' + fmtMin(sk.mark) + '<span class="pvsub">이미 연차에서 빠진 시간이라 이름만 병가로 바뀌어요</span></span>';
+      $('applyResult').innerHTML = '<span class="old">못 채운 ' + fmtMin(sk.mark) + '<span class="pvsub">' + markNote(apply.date) + '</span></span>';
       $('applyGo').disabled = false; return;
     }
     if (sk.worked && apply.hours === 4) { blockApply('오늘은 출근해서 반차로만 쓸 수 있어요'); return; }
@@ -3269,6 +3269,16 @@ function previewApply() { // 12차: 미리보기=로컬 엔진(왕복 0 — 클�
 function markFields(on) { // 병가 표시 = 시간을 고르지 않는다(시간, 반차 시간대 칸 숨김)
   $('hoursFld').style.display = on ? 'none' : '';
   $('halfFld').style.display = !on && apply.hours === 2 ? 'block' : 'none';
+}
+/* 병가 표시 안내 글(12-21) — 못 채운 시간이 그날 어디로 갔나를 원장 줄 그대로 말한다. 남은 연차가 없던 날은 연차가 아니라 무급(엔진 applyLedger)이라
+   「이미 연차에서 빠진」으로 못박으면 거짓이 된다(유성 12-21 「이거 맞아?」). 같은 날 휴가 줄은 빼고 「소정 미달」 줄만 본다 */
+function markNote(d) {
+  var un = 0, took = 0;
+  AttEngine.balance(state.db.events, state.db.settings, applyToday()).rows.forEach(function (r) {
+    if (r.at !== d || String(r.label).indexOf('소정 미달') !== 0) return;
+    if (r.kind === '무급') un += r.unpaidMin || 0; else if (r.kind === '차감') took -= r.deltaMin;
+  });
+  return (!un ? '이미 연차에서 빠진 시간이라 ' : !took ? '남은 연차가 없어 무급인 시간이에요. ' : '연차에서 ' + fmtMin(took) + ' 빠졌고, ' + fmtMin(un) + '은 무급이에요. ') + '이름만 병가로 바뀌어요';
 }
 /* 낙관 반영 공용(12차): 이벤트를 로컬 원장에 선삽입 → 재파생·재렌더. 반환=롤백 함수.
    신뢰성 계약(§13-16): ①cid 멱등=중복 실행 차단 ②실패=롤백+다이얼로그 ③무응답=쓰기 재시도 안 함, 다음 sync가 서버 진실로 교정 */
@@ -3335,7 +3345,7 @@ $('applyGo').addEventListener('click', function () {
   }
   if (apply.mark) { // 병가 표시(12-20)
     var mw = sickWay(date), mb = fmtBalPlain(AttEngine.balance(state.db.events, state.db.settings, applyToday()));
-    openConfirm(mw === 'hold' ? '병가를 신청할까요?' : '병가로 남길까요?', (mw === 'hold' ? '확인 후에 확정돼요' : '바로 반영돼요') + '. 이미 연차에서 빠진 시간이라 이름만 병가로 바뀌어요', mw === 'hold' ? '병가 신청하기' : '병가 남기기', applySubmit, {
+    openConfirm(mw === 'hold' ? '병가를 신청할까요?' : '병가로 남길까요?', (mw === 'hold' ? '확인 후에 확정돼요' : '바로 반영돼요') + '. ' + markNote(date), mw === 'hold' ? '병가 신청하기' : '병가 남기기', applySubmit, {
       tone: 'green', body: applyConfirmBody([['날짜', kDate(date)], ['시간', '못 채운 ' + fmtMin(apply.mark)], ['남는 연차', mb + ' 그대로']], [])
     });
     return;
