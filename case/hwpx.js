@@ -1,5 +1,5 @@
 /* 상담일지 초안 → 한글(HWPX) 파일 (12-20 밤, 유성 「다운로드 폴더의 상담일지.hwpx 확인. 양식은 그대로」)
-   틀 = case/form.hwpx — 대표님이 주신 서식 그대로(표 1개: 제공회차 / 상세내용, 1~4회차, 비고란), 작성자 칸만 비우고 압축 없이(stored) 다시 묶은 것.
+   틀 = case/form.hwpx — 대표님이 주신 서식에서 제목 옆 연월과 표 아래 비고란을 뺀 것(12-22 — 실제 일지와 다르게. 표 1개: 제공회차 / 상세내용, 1~4회차), 작성자 칸만 비우고 압축 없이(stored) 다시 묶은 것.
    그래서 이 파일은 압축을 풀지 않는다: 묶음 목록(central directory)을 읽고, Contents/section0.xml의 회차 칸에 글만 넣어, 다시 압축 없이 묶는다.
    종이 한 장 = 회기 넷(틀의 표 하나). 넷을 넘으면 제목 문단과 표를 복사해 다음 쪽(pageBreak)으로.
    브라우저와 node(시험) 둘 다에서 돈다 — 바깥 라이브러리 0. */
@@ -51,7 +51,7 @@
   function cellParas(lines, pp, cp){ return lines.map(function(t){ return '<hp:p id="2147483648" paraPrIDRef="' + pp + '" styleIDRef="23" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="' + cp + '">' + (t ? '<hp:t>' + xesc(t) + '</hp:t>' : '') + '</hp:run></hp:p>'; }).join(''); }
   // 표 하나 채우기: rows = [{n, lines}] 넷까지(모자라면 그 칸은 회차 번호만, 글은 빈칸)
   function fillTable(tbl, rows, first){
-    var trs = tbl.split(/(?=<hp:tr>)/);   // [0] = 표 머리, [1] = 제공회차/상세내용, [2..5] = 회차, [6..7] = 비고
+    var trs = tbl.split(/(?=<hp:tr>)/);   // [0] = 표 머리, [1] = 제공회차/상세내용, [2..5] = 회차
     for (var i = 0; i < 4; i++) {
       var tr = trs[2 + i], r = rows[i], no = r ? r.n : first + i;
       tr = tr.replace(/<hp:t>\d+회차<\/hp:t>/, '<hp:t>' + no + '회차</hp:t>');

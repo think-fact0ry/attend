@@ -208,8 +208,8 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .r-tbl td.rd{height:198px;font-size:14px;line-height:1.65;overflow:hidden}
 .r-tbl td.rd.empty{color:#999}
 .r-tbl td.rd .sub2{font-size:15.5px;font-weight:600;line-height:1.5;margin-bottom:2px;color:#000}
-.r-bigo-tbl{margin-top:-1.2px}
-.r-bigo{height:64px}
+
+
 
 /* 확인 창, 토스트 */
 .mdim{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
@@ -472,7 +472,7 @@ function paper(k, f, forPrint){ var h = '', got = [];
   for (var n = f; n < f + 4 && n <= 48; n++) { var t = k.has[n] ? k.t[n] : null; if (t) got.push(n);
     h += '<tr><td class="rc">' + n + '회차</td><td class="rd' + (t ? '' : ' empty') + '">' + (t ? '<div class="sub2">미술치료: ' + esc(S.N[n - 1] || '') + '</div><div>' + esc(t).replace(/\n/g, '<br>') + '</div>' : '') + '</td></tr>'; }
   var title = got.length ? rng(got[0], got[got.length - 1]) : rng(f, Math.min(48, f + 3));
-  return '<div class="a4" data-pg="' + f + '"><div class="r-h"><div class="r-title">' + title + '</div><div class="r-sub">' + esc(markOf(k)) + '</div></div><table class="r-tbl"><colgroup><col style="width:13%"><col></colgroup><thead><tr><th>제공회차</th><th>상세내용</th></tr></thead><tbody>' + h + '</tbody></table><table class="r-tbl r-bigo-tbl"><tr><th>비고란</th></tr><tr><td class="r-bigo"></td></tr></table></div>'; }
+  return '<div class="a4" data-pg="' + f + '"><div class="r-h"><div class="r-title">' + title + '</div><div class="r-sub">' + esc(markOf(k)) + '</div></div><table class="r-tbl"><colgroup><col style="width:13%"><col></colgroup><thead><tr><th>제공회차</th><th>상세내용</th></tr></thead><tbody>' + h + '</tbody></table></div>'; }
 function markOf(k){ return String(k.id || ''); }   // 종이 머리 아이 표시 = 서버 아이 번호(이름은 종이에 안 찍음 — 건네는 분이 손으로)
 function dupRec(){ var v = S.view; return (S.kid.prints || []).filter(function(x){ return +x.부터 === v.a && +x.까지 === v.b; }).pop() || null; }
 function dayTxt(t){ var m = /(\d{4})-(\d{2})-(\d{2})/.exec(String(t || '')); return m ? (+m[2]) + '/' + (+m[3]) : String(t || ''); }
