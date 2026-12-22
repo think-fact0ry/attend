@@ -278,7 +278,7 @@ var act = null, actAt = 0;
      그래서 08-15에 배포한 알약 수정이 **그 PC에서 한 번도 실행되지 않은 채** "아직도 안 고쳐졌다"가 됐다.
      ⇒ 날짜가 바뀌면 알약이 스스로 다시 읽는다. 자정=세션 종료 규칙과 이미 같은 결이라 잃는 것도 없다
        (act가 없을 때만 = 아무도 쓰는 중이 아닐 때만). 호스트는 `ready`에 auth·앱상태를 다시 밀어준다. */
-var PILL_VER = 'v188';                    // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
+var PILL_VER = 'v206';                    // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
 function ymdLocal(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 var BOOT_DAY = ymdLocal();
 var ACT_IDLE_MS = 60 * 60 * 1000;
@@ -422,7 +422,7 @@ if (window.chrome && window.chrome.webview) {
     // 호스트가 "나 언제 떴는지"를 넘겨준다 → 서버에 올려 관리자 화면에서 보이게 한다(2026-08-05).
     if (m.type === 'boot')    { bootRep = { up: m.up, at: m.at, v: m.v }; sendBoot(); }   // v = exe 판(1-c 10-09, 관리자 화면에서 PC별 판 확인)
     // 앱 창이 열리고 닫힐 때마다 호스트가 보내준다 → 버튼 글자를 실제 동작에 맞춘다(26차-11).
-    if (m.type === 'appwin')  { var was = appOpen; appOpen = !!m.open; if (was !== appOpen) { diag('앱창 ' + (appOpen ? '열림 → 버튼=닫기' : '닫힘 → 버튼=열기')); render(); if (appOpen) inqSpeedUp(); } }
+    if (m.type === 'appwin')  { var was = appOpen; appOpen = !!m.open; if (was !== appOpen) { diag('앱창 ' + (appOpen ? '열림' : '닫힘')); render(); if (appOpen) inqSpeedUp(); } }
     // exe 4판부터: 알약이 뜰 때마다 「할 줄 아는 것」을 알려 준다 → 이걸 받은 뒤에만 notify·show-app을 쓴다(아래 문의 알림).
     if (m.type === 'caps')    { caps = (m.v >= 4) ? m : null; }
     // 미리보기 창을 누름 = 호스트가 이미 앱을 앞으로 띄웠다 → 갈 곳(받은함)만 남긴다(show-app을 또 보내지 않는다).
@@ -496,7 +496,14 @@ function setOpen(v){
   render();
 }
 $('mini').addEventListener('click', function(e){ e.stopPropagation(); setOpen(false); });
-$('pOpen').addEventListener('click', function(){ setOpen(false); toHost({ type: 'open' }); });
+/* 행정앱 열기 = 닫혀 있으면 열고, 열려 있으면(다른 창 뒤, 최소화 포함) **맨 앞으로**. 알약에서는 닫지 않는다
+   (유성 12-22 「닫기 버튼이 필요가 없음 … 알약으로도 맨 위로 올리고 싶음」 — 09-08 「가려져도 닫기 유지」를 뒤집음).
+   닫는 길 = 앱 머리 −, 작업표시줄, 트레이. ⚠️4판 미만 exe는 show-app을 모르고 open이 토글이라 옛 「열기, 닫기」 그대로.
+   글자(openLabel)와 신호(openMsg)는 같은 canRaise()를 본다 — 따로 판정하면 글자와 동작이 갈린다(26차-11). */
+function canRaise(){ return !!(caps && caps.showApp); }
+function openMsg(){ return canRaise() ? 'show-app' : 'open'; }
+function openLabel(lateOut){ return appOpen ? (canRaise() ? '행정앱 열기' : '행정앱 닫기') : (lateOut ? '다른 시각에 나왔어요' : '행정앱 열기'); }   // 이름 「행정앱」 = 유성 12-07
+$('pOpen').addEventListener('click', function(){ setOpen(false); toHost({ type: openMsg() }); });
 
 /* ══════════ 키패드 — 앱 #s-gate 문법 이식(§4.2). 랜덤 배열은 뺀다(유성 07-30) ══════════ */
 (function buildKeypad(){
@@ -1274,12 +1281,7 @@ function render(){
     var lateOut = working && !!(snap && snap.end) && serverSecNow() >= hms2sec(snap.end);
     $('pDo').textContent = working ? (lateOut ? (ampm(sec2hms(serverSecNow())) + '에 퇴근') : '퇴근') : '출근';
     $('pDo').style.display = (snap && !snap.external) ? '' : 'none';   // 10-09: 휴무일에도 찍는다(서버가 근태 시작일 전만 막음)
-    /* 26차-11(유성 08-13 "앱이 열린 상태에서 중간위젯을 켜면 '근태 앱 닫기'로 표기되어야 맞음"):
-       호스트는 **이미 토글**이었다(`ToggleApp` — 열려 있으면 FadeClose). 동작은 옳은데 글자만 늘 '열기'라
-       누르기 전에 무슨 일이 날지 못 알려주는 버튼이었다(26차-6 "버튼 문구에 그 시각을 박는다"와 같은 결).
-       ⚠️열려 있으면 `lateOut`(다른 시각에 나왔어요)보다 '닫기'가 이긴다 — 그 버튼은 *앱으로 보내는* 길인데
-       이미 앱 안에 있으니 보낼 곳이 없다. */
-    $('pOpen').textContent = appOpen ? '행정앱 닫기' : (lateOut ? '다른 시각에 나왔어요' : '행정앱 열기');   // 12-07 유성 「행정 어플로 바꿔」 → 같은 밤 「행정 어플은 좀 길다 '행정앱'으로 통일」(옛 글 = 근태 앱 열기, 닫기)
+    $('pOpen').textContent = openLabel(lateOut);   // 열려 있으면 lateOut보다 「행정앱 열기」 — show-app은 보던 화면을 안 옮겨 시각 입력으로 못 데려간다
   }
   if (open && (step === 'ask' || step === 'cells') && snap && snap.planMin) {   // 늦은 퇴근 물음 글자(채운 시각은 지금 기준으로 다시 셈)
     var fillAt = askFillHm();
