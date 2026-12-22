@@ -278,7 +278,7 @@ var act = null, actAt = 0;
      그래서 08-15에 배포한 알약 수정이 **그 PC에서 한 번도 실행되지 않은 채** "아직도 안 고쳐졌다"가 됐다.
      ⇒ 날짜가 바뀌면 알약이 스스로 다시 읽는다. 자정=세션 종료 규칙과 이미 같은 결이라 잃는 것도 없다
        (act가 없을 때만 = 아무도 쓰는 중이 아닐 때만). 호스트는 `ready`에 auth·앱상태를 다시 밀어준다. */
-var PILL_VER = 'v209';                    // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
+var PILL_VER = 'v210';                    // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
 function ymdLocal(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 var BOOT_DAY = ymdLocal();
 var ACT_IDLE_MS = 60 * 60 * 1000;
@@ -419,6 +419,7 @@ if (window.chrome && window.chrome.webview) {
     //   서버 진실은 이어서 도는 fetchTick 이 덮는다(틀릴 일이 없다 — 앱이 성공 응답을 받은 뒤에만 온다).
     // `wake`는 앱 창을 닫을 때도 온다 — 그 시점 서버는 아직 방금의 도장을 모를 수 있으므로 잠시 뒤 한 번 더.
     if (m.type === 'wake')    { if (m.kind) applyRemotePunch(m.kind); fetchTick(); recheckSoon(4000); }
+    if (m.type === 'fold')    { foldIdle(); }   // exe 11판: 새 판을 끼우려는데 펼쳐진 채 1분 비었다
     if (m.type === 'dragend') { endHold(); }
     // 호스트가 "나 언제 떴는지"를 넘겨준다 → 서버에 올려 관리자 화면에서 보이게 한다(2026-08-05).
     if (m.type === 'boot')    { bootRep = { up: m.up, at: m.at, v: m.v }; sendBoot(); }   // v = exe 판(1-c 10-09, 관리자 화면에서 PC별 판 확인)
@@ -495,6 +496,10 @@ function setOpen(v){
     askAct = null;                 // 물음에서 키패드로 갔다가 접었으면 누른 일도 잊는다(다음에 열면 다시 물음)
   }
   render();
+}
+function foldIdle(){   // 하던 일이 없을 때만 접는다 — 늦은 퇴근 물음(ask, cells)은 답을 기다리는 화면이라 그대로 둔다
+  if (!open || punching || verifying || outPending || step === 'ask' || step === 'cells') return;
+  diag('새 판을 끼우려고 접음'); setOpen(false);
 }
 $('mini').addEventListener('click', function(e){ e.stopPropagation(); setOpen(false); });
 /* 앱이 보이면 「행정앱 닫기」, 닫혀 있거나 다른 창 뒤, 최소화면 「행정앱 열기」 = **맨 앞으로**(유성 12-22 — 뒤로 밀렸을 땐 「닫기 버튼이 필요가 없음」,
