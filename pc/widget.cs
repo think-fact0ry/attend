@@ -49,7 +49,7 @@ static class Cfg {
     // ── 판 번호·자동 업데이트(2026-10-09, 문의 알리미 1-c — 유성 「업데이트해도 재설치 안 하게」) ──
     //   ⚠️이 파일을 고치면 **SHELL_VER를 올리고** `node tools/위젯배포/publish.js`로 올린다(안 올리면 스크립트가 거부).
     //   각 PC가 6시간마다 attend/pc/ver.txt를 보고, 서명이 맞는 더 높은 판이면 받아서 **그 PC에서 만들고** 쉬는 틈에 바꿔 끼운다.
-    public const int SHELL_VER = 7;   // 7 = 상담일지 초안 메뉴에서만 창 넓힘(wide/narrow — 왼쪽 끝 고정, 오른쪽으로, 넓힌 채 닫아도 좁은 폭으로 기억) 12-20 / 6 = 늦은 퇴근 물음이 알약 자리에서 커짐(state grow, caps grow) 11-04 / 5 = 자동 실행 바로가기 --startup(부팅 때 앱 창이 혼자 뜨던 것) 10-24 / 4 = 문의 알림(소리·두 번 흔들림·미리보기)·앱 열기(닫지 않음)·이름 「생각공작소」 10-10 / 3 = 알약 배율(125%·150% PC에서 잘림) 10-09
+    public const int SHELL_VER = 8;   // 8 = 앱 창이 가려졌나를 알약에 알림(appwin front) + close-app — 보이면 「행정앱 닫기」, 가려졌거나 최소화면 「행정앱 열기」 = 앞으로 12-22 / 7 = 상담일지 초안 메뉴에서만 창 넓힘(wide/narrow — 왼쪽 끝 고정, 오른쪽으로, 넓힌 채 닫아도 좁은 폭으로 기억) 12-20 / 6 = 늦은 퇴근 물음이 알약 자리에서 커짐(state grow, caps grow) 11-04 / 5 = 자동 실행 바로가기 --startup(부팅 때 앱 창이 혼자 뜨던 것) 10-24 / 4 = 문의 알림(소리·두 번 흔들림·미리보기)·앱 열기(닫지 않음)·이름 「생각공작소」 10-10 / 3 = 알약 배율(125%·150% PC에서 잘림) 10-09
     public const string PC_URL = "https://think-fact0ry.github.io/attend/pc/";
     // 서명 확인용 **공개** 열쇠(RSA 3072). 비밀 열쇠는 레포 밖(유성 노트북 %USERPROFILE%\.saenggak\pc-sign.pem) —
     //   깃허브 계정만 털려서는 가짜 판을 못 만든다. 열쇠를 바꾸면 이 줄이 바뀌므로 전 PC 재설치 1회.
@@ -115,6 +115,52 @@ static class Native {
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int RegisterWindowMessage(string name);
     [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, int msg, IntPtr wp, IntPtr lp);
     public static readonly IntPtr HWND_BROADCAST = new IntPtr(0xFFFF);
+
+    // 창 겹침 보기(8판 Cover)
+    public const int GW_HWNDPREV = 3, GWL_EXSTYLE = -20, DWMWA_EXTENDED_FRAME_BOUNDS = 9, DWMWA_CLOAKED = 14;
+    [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr h, int cmd);
+    [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
+    [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int i);
+    [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+    [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, int a, out int v, int s);
+    [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, int a, out RECT r, int s);
+}
+
+// ── 앱 창이 다른 창에 가려졌나(8판, 2026-12-22 유성) ───────────────
+//   「맨 앞 창(GetForegroundWindow)인가」로 보면 안 된다 — 알약을 누르는 순간 알약이 맨 앞 창이 된다. 그래서 **겹침 순서**를 본다:
+//   앱 창보다 위에 있는 창 가운데, 앱 자리와 눈에 띄게 겹치는 보통 창이 있으면 가려진 것.
+//   안 세는 것 = 우리 창(알약, 미리보기), 숨은 창과 다른 바탕화면의 창(cloaked), 늘 위에 뜨는 창과 도구, 투명, 초점 안 받는 덧그림 창
+//     (앱을 앞으로 올려도 그 위로는 못 가고, 눈에 안 보이는 것이 많아 세면 「닫기」가 영영 안 나온다).
+static class Cover {
+    public const int MIN_OVERLAP = 40;   // 이보다 얇게 걸친 것은 가려진 것으로 안 친다(px)
+    const int SKIP = 0x8 | 0x20 | 0x80 | 0x08000000;   // TOPMOST, TRANSPARENT, TOOLWINDOW, NOACTIVATE
+    static bool Rect(IntPtr h, out Native.RECT r) {   // 눈에 보이는 테두리(GetWindowRect는 안 보이는 7px를 더한다)
+        if (Native.DwmGetWindowAttribute(h, Native.DWMWA_EXTENDED_FRAME_BOUNDS, out r, 16) == 0 && r.right > r.left) return true;
+        return Native.GetWindowRect(h, out r);
+    }
+    public static bool Covered(IntPtr app, uint ownPid) {
+        Native.RECT a, r;
+        if (Native.IsIconic(app)) return true;   // 최소화 = 안 보임
+        int mine;
+        if (Native.DwmGetWindowAttribute(app, Native.DWMWA_CLOAKED, out mine, 4) == 0 && mine != 0) return true;   // 다른 바탕화면에 있음 = 안 보임
+        if (!Rect(app, out a)) return false;
+        IntPtr h = app;
+        for (int i = 0; i < 2000; i++) {   // 도는 동안 순서가 바뀌어 맴도는 것 막기
+            h = Native.GetWindow(h, Native.GW_HWNDPREV);
+            if (h == IntPtr.Zero) return false;
+            if (!Native.IsWindowVisible(h) || Native.IsIconic(h)) continue;
+            if ((Native.GetWindowLong(h, Native.GWL_EXSTYLE) & SKIP) != 0) continue;
+            uint pid; Native.GetWindowThreadProcessId(h, out pid);
+            if (pid == ownPid) continue;
+            int cloak;
+            if (Native.DwmGetWindowAttribute(h, Native.DWMWA_CLOAKED, out cloak, 4) == 0 && cloak != 0) continue;
+            if (!Rect(h, out r)) continue;
+            if (Math.Min(a.right, r.right) - Math.Max(a.left, r.left) >= MIN_OVERLAP
+                && Math.Min(a.bottom, r.bottom) - Math.Max(a.top, r.top) >= MIN_OVERLAP) return true;
+        }
+        return false;
+    }
 }
 
 // ── 약속된 창 메시지 ────────────────────────────────────────────
@@ -1073,6 +1119,7 @@ class Pill : Form {
         if (type == "diag") return;   // 페이지가 남기고 싶은 한 줄(위에서 이미 기록했다)
         if (type == "open") { ToggleApp(Cfg.APP_URL); return; }
         if (type == "show-app") { ShowApp(); return; }   // 4판: 닫지 않고 열기(받은함 열기·미리보기 누름) — open은 토글이라 열린 창에 보내면 닫힌다
+        if (type == "close-app") { if (AppOpen) app.FadeClose(); return; }   // 8판: 알약 「행정앱 닫기」 — 토글이 아니라 닫기만(글자가 말한 그대로)
         if (type == "notify") { OnNotify(j); return; }   // 4판: 새 문의·3분 지남 → 소리·미리보기·두 번 흔들림(판정 = Alert.Decide)
         if (type == "need-auth") { Session.Clear(); return; }
         if (type == "alert") {   // 도장이 실패했을 때 — 위젯은 이미 접혀 있으므로 트레이 풍선으로 알린다
@@ -1087,6 +1134,7 @@ class Pill : Form {
         if (type == "state") {
             if (shaking) StopShake();   // 흔들림 자리(±5px)에서 재면 제자리가 밀린다 — 먼저 제자리로
             if (growing) EndGrow();     // 커지는 도중 새 크기가 오면 끝 크기로 먼저 맞추고 이어서 잰다(6판)
+            PushAppState();   // 패널을 펼치는 순간의 앱 창 상태로 글자를 맞춘다(1초 틱을 기다리지 않게)
             int w = J.Int(j, "w", pillW);
             int h = J.Int(j, "h", Cfg.PILL_H);
             bool nOn = J.Bool(j, "on"), nWarn = J.Bool(j, "warn"), nDim = J.Bool(j, "dim");
@@ -1153,13 +1201,16 @@ class Pill : Form {
     //   AppOpen을 '열림'으로 읽었다(작업표시줄 창닫기·Alt+F4처럼 FadeClose를 안 지나는 길에서만 드러남).
     //   ⇒ 24차-2 최대 수확의 재적용: **플래그를 읽어 분기하지 말고 매번 원하는 상태로 만든다.**
     //   우리가 못 떠올린 경로(크래시·예기치 못한 Dispose)까지 1초 안에 자동 교정된다.
-    bool appOpenLast = false, appOpenSent = false;
+    //   8판: front = 앱 창이 가려지지 않고 보인다 → 알약 글자 「닫기」, 아니면 「열기」(앞으로).
+    static readonly uint OwnPid = (uint)Process.GetCurrentProcess().Id;
+    bool AppSeen() { try { return AppOpen && !app.IsGone() && !Cover.Covered(app.Handle, OwnPid); } catch (Exception) { return false; } }
+    bool appOpenLast = false, appOpenSent = false, appSeenLast = false;
     public void PushAppState() {
         if (!ready) return;                                     // 페이지가 아직 없다 — ready에서 강제로 다시 부른다
-        bool now = AppOpen;
-        if (appOpenSent && now == appOpenLast) return;           // 안 바뀌었으면 조용히(1초마다 불러도 값싸다)
-        appOpenSent = true; appOpenLast = now;
-        Send("{\"type\":\"appwin\",\"open\":" + (now ? "true" : "false") + "}");
+        bool now = AppOpen, seen = AppSeen();
+        if (appOpenSent && now == appOpenLast && seen == appSeenLast) return;           // 안 바뀌었으면 조용히(1초마다 불러도 값싸다)
+        appOpenSent = true; appOpenLast = now; appSeenLast = seen;
+        Send("{\"type\":\"appwin\",\"open\":" + (now ? "true" : "false") + ",\"front\":" + (seen ? "true" : "false") + "}");
     }
     void ToggleApp(string url) {
         if (AppOpen) { app.FadeClose(); return; }
