@@ -278,7 +278,7 @@ var act = null, actAt = 0;
      그래서 08-15에 배포한 알약 수정이 **그 PC에서 한 번도 실행되지 않은 채** "아직도 안 고쳐졌다"가 됐다.
      ⇒ 날짜가 바뀌면 알약이 스스로 다시 읽는다. 자정=세션 종료 규칙과 이미 같은 결이라 잃는 것도 없다
        (act가 없을 때만 = 아무도 쓰는 중이 아닐 때만). 호스트는 `ready`에 auth·앱상태를 다시 밀어준다. */
-var PILL_VER = 'v207';                    // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
+var PILL_VER = 'v208';                    // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
 function ymdLocal(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 var BOOT_DAY = ymdLocal();
 var ACT_IDLE_MS = 60 * 60 * 1000;
@@ -546,7 +546,9 @@ $('gForgot').addEventListener('click', function(){
   //   ⚠️그냥 열면 앱 세션이 안 잠겨 있을 때 **PIN 없이 메인이 뜬다**(유성 08-01 버그 신고) —
   //   같은 프로필 localStorage로 신호를 넘겨, 앱이 열리자마자 잠그고 본인 확인 화면으로 직행하게 한다.
   try { localStorage.setItem('att_forgot', '1'); } catch (e) { }
-  setOpen(false); toHost({ type: 'open' });
+  // 앱은 **켜질 때만** 이 신호를 읽는다 → 열려 있으면 닫고 새로 연다. open은 토글이라 두 번 = 닫기 + 새 창(모든 exe 판에서 같음).
+  //   구판은 한 번만 보내 열린 앱이 닫히기만 했다(12-22). 앞으로 올리기만(show-app) 하면 보던 화면이 그대로라 본인 확인이 안 뜬다.
+  setOpen(false); if (appOpen) toHost({ type: 'open' }); toHost({ type: 'open' });
 });
 function pinFail(msg){
   pin = ''; drawDots();

@@ -49,7 +49,7 @@ static class Cfg {
     // ── 판 번호·자동 업데이트(2026-10-09, 문의 알리미 1-c — 유성 「업데이트해도 재설치 안 하게」) ──
     //   ⚠️이 파일을 고치면 **SHELL_VER를 올리고** `node tools/위젯배포/publish.js`로 올린다(안 올리면 스크립트가 거부).
     //   각 PC가 6시간마다 attend/pc/ver.txt를 보고, 서명이 맞는 더 높은 판이면 받아서 **그 PC에서 만들고** 쉬는 틈에 바꿔 끼운다.
-    public const int SHELL_VER = 8;   // 8 = 앱 창이 가려졌나를 알약에 알림(appwin front) + close-app — 보이면 「행정앱 닫기」, 가려졌거나 최소화면 「행정앱 열기」 = 앞으로 12-22 / 7 = 상담일지 초안 메뉴에서만 창 넓힘(wide/narrow — 왼쪽 끝 고정, 오른쪽으로, 넓힌 채 닫아도 좁은 폭으로 기억) 12-20 / 6 = 늦은 퇴근 물음이 알약 자리에서 커짐(state grow, caps grow) 11-04 / 5 = 자동 실행 바로가기 --startup(부팅 때 앱 창이 혼자 뜨던 것) 10-24 / 4 = 문의 알림(소리·두 번 흔들림·미리보기)·앱 열기(닫지 않음)·이름 「생각공작소」 10-10 / 3 = 알약 배율(125%·150% PC에서 잘림) 10-09
+    public const int SHELL_VER = 9;   // 9 = 최소화했다 되돌릴 때마다 앱 창이 38px씩 커지던 것 12-22 / 8 = 앱 창이 가려졌나를 알약에 알림(appwin front) + close-app — 보이면 「행정앱 닫기」, 가려졌거나 최소화면 「행정앱 열기」 = 앞으로 12-22 / 7 = 상담일지 초안 메뉴에서만 창 넓힘(wide/narrow — 왼쪽 끝 고정, 오른쪽으로, 넓힌 채 닫아도 좁은 폭으로 기억) 12-20 / 6 = 늦은 퇴근 물음이 알약 자리에서 커짐(state grow, caps grow) 11-04 / 5 = 자동 실행 바로가기 --startup(부팅 때 앱 창이 혼자 뜨던 것) 10-24 / 4 = 문의 알림(소리·두 번 흔들림·미리보기)·앱 열기(닫지 않음)·이름 「생각공작소」 10-10 / 3 = 알약 배율(125%·150% PC에서 잘림) 10-09
     public const string PC_URL = "https://think-fact0ry.github.io/attend/pc/";
     // 서명 확인용 **공개** 열쇠(RSA 3072). 비밀 열쇠는 레포 밖(유성 노트북 %USERPROFILE%\.saenggak\pc-sign.pem) —
     //   깃허브 계정만 털려서는 가짜 판을 못 만든다. 열쇠를 바꾸면 이 줄이 바뀌므로 전 PC 재설치 1회.
@@ -1534,7 +1534,24 @@ class AppWin : Form {
             return;
         }
         base.WndProc(ref m);
+        if (m.Msg == WM_WINDOWPOSCHANGED) KeepSize();
         // WM_NCHITTEST는 오버라이드하지 않는다 — 인셋으로 남긴 비클라이언트 밴드는 DefWindowProc가 판정한다.
+    }
+
+    // 9판(12-22 실측): 최소화 → 되돌리기마다 높이가 38px씩 자랐다(904 → 942 → 980 → 1018). WinForms가 되돌릴 때
+    //   클라이언트 크기에 제목 표시줄 높이를 더해 다시 잡는데, 우리 창엔 그 줄이 없다(WS_CAPTION은 그림자용).
+    //   ⇒ 최소화 직전 자리와 크기를 들고 있다가 되돌아온 그 자리에서 맞춘다.
+    const int WM_WINDOWPOSCHANGED = 0x0047;
+    Rectangle keep = Rectangle.Empty; bool wasMin = false;
+    void KeepSize() {
+        if (!IsHandleCreated) return;
+        if (Native.IsIconic(Handle)) { wasMin = true; return; }
+        if (WindowState != FormWindowState.Normal) return;   // 최대화는 그대로 둔다
+        if (wasMin) {
+            wasMin = false;   // 먼저 내린다 — 아래 Bounds가 이 함수를 다시 부른다
+            if (!keep.IsEmpty && Bounds != keep && !GoneRect(keep)) Bounds = keep;   // 그사이 모니터가 빠졌으면 안 돌린다(여는 쪽이 FitToScreen)
+        }
+        keep = Bounds;
     }
 
     public AppWin(CoreWebView2Environment env, Pill p) {
