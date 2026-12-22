@@ -278,7 +278,7 @@ var act = null, actAt = 0;
      그래서 08-15에 배포한 알약 수정이 **그 PC에서 한 번도 실행되지 않은 채** "아직도 안 고쳐졌다"가 됐다.
      ⇒ 날짜가 바뀌면 알약이 스스로 다시 읽는다. 자정=세션 종료 규칙과 이미 같은 결이라 잃는 것도 없다
        (act가 없을 때만 = 아무도 쓰는 중이 아닐 때만). 호스트는 `ready`에 auth·앱상태를 다시 밀어준다. */
-var PILL_VER = 'v208';                    // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
+var PILL_VER = 'v209';                    // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
 function ymdLocal(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 var BOOT_DAY = ymdLocal();
 var ACT_IDLE_MS = 60 * 60 * 1000;
@@ -541,6 +541,24 @@ $('kp').addEventListener('click', function(e){
   pin += k; drawDots();
   if (pin.length === 4) verify();
 });
+/* 키보드로도 누른다(유성 12-22, 앱 잠금 화면과 같은 규칙) — 화면 버튼을 대신 눌러 준다. */
+function pinKeyOf(e) {
+  if (e.ctrlKey || e.altKey || e.metaKey) return '';
+  if (/^[0-9]$/.test(e.key)) return e.key;
+  if (e.key === 'Backspace') return 'del';
+  var m = /^Numpad([0-9])$/.exec(e.code || '') || (e.key === 'Process' && !e.shiftKey && /^Digit([0-9])$/.exec(e.code || ''));   // 숫자 잠금이 꺼진 숫자판, 한글 입력 상태
+  return m ? m[1] : '';
+}
+document.addEventListener('keydown', function(e){
+  if (!open || step !== 'pin') return;
+  var k = pinKeyOf(e); if (!k) return;
+  e.preventDefault();
+  if (verifying || (e.repeat && k !== 'del') || (k === 'del' && !pin.length)) return;
+  var b = $('kp').querySelector('button[data-k="' + k + '"]'); if (b) b.click();
+});
+// 알약 창은 눌러도 키보드가 안 온다(쓰던 창을 안 뺏는 창) → 사람이 눌러서 비밀번호 화면이 떴을 때만 exe에 키보드를 달라고 한다(10판부터, 옛 판은 무시).
+//   저절로 펼쳐진 화면(늦은 퇴근 물음, 실패 안내)은 안 부른다 — 치던 글을 끊지 않게. isTrusted = 위 b.click()으로 돌아온 것 거르기.
+document.addEventListener('click', function(e){ if (e.isTrusted && open && step === 'pin') toHost({ type: 'keys' }); });
 $('gForgot').addEventListener('click', function(){
   // 몰라요=문자 인증 흐름. 그건 앱에 이미 있으므로 앱을 연다(위젯에 또 만들지 않는다).
   //   ⚠️그냥 열면 앱 세션이 안 잠겨 있을 때 **PIN 없이 메인이 뜬다**(유성 08-01 버그 신고) —

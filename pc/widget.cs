@@ -49,7 +49,7 @@ static class Cfg {
     // ── 판 번호·자동 업데이트(2026-10-09, 문의 알리미 1-c — 유성 「업데이트해도 재설치 안 하게」) ──
     //   ⚠️이 파일을 고치면 **SHELL_VER를 올리고** `node tools/위젯배포/publish.js`로 올린다(안 올리면 스크립트가 거부).
     //   각 PC가 6시간마다 attend/pc/ver.txt를 보고, 서명이 맞는 더 높은 판이면 받아서 **그 PC에서 만들고** 쉬는 틈에 바꿔 끼운다.
-    public const int SHELL_VER = 9;   // 9 = 최소화했다 되돌릴 때마다 앱 창이 38px씩 커지던 것 12-22 / 8 = 앱 창이 가려졌나를 알약에 알림(appwin front) + close-app — 보이면 「행정앱 닫기」, 가려졌거나 최소화면 「행정앱 열기」 = 앞으로 12-22 / 7 = 상담일지 초안 메뉴에서만 창 넓힘(wide/narrow — 왼쪽 끝 고정, 오른쪽으로, 넓힌 채 닫아도 좁은 폭으로 기억) 12-20 / 6 = 늦은 퇴근 물음이 알약 자리에서 커짐(state grow, caps grow) 11-04 / 5 = 자동 실행 바로가기 --startup(부팅 때 앱 창이 혼자 뜨던 것) 10-24 / 4 = 문의 알림(소리·두 번 흔들림·미리보기)·앱 열기(닫지 않음)·이름 「생각공작소」 10-10 / 3 = 알약 배율(125%·150% PC에서 잘림) 10-09
+    public const int SHELL_VER = 10;   // 10 = 알약 비밀번호를 키보드로(keys — 눌러서 연 비밀번호 화면만 키보드를 받고, 접히면 쓰던 창으로 돌려줌) 12-22 / 9 = 최소화했다 되돌릴 때마다 앱 창이 38px씩 커지던 것 12-22 / 8 = 앱 창이 가려졌나를 알약에 알림(appwin front) + close-app — 보이면 「행정앱 닫기」, 가려졌거나 최소화면 「행정앱 열기」 = 앞으로 12-22 / 7 = 상담일지 초안 메뉴에서만 창 넓힘(wide/narrow — 왼쪽 끝 고정, 오른쪽으로, 넓힌 채 닫아도 좁은 폭으로 기억) 12-20 / 6 = 늦은 퇴근 물음이 알약 자리에서 커짐(state grow, caps grow) 11-04 / 5 = 자동 실행 바로가기 --startup(부팅 때 앱 창이 혼자 뜨던 것) 10-24 / 4 = 문의 알림(소리·두 번 흔들림·미리보기)·앱 열기(닫지 않음)·이름 「생각공작소」 10-10 / 3 = 알약 배율(125%·150% PC에서 잘림) 10-09
     public const string PC_URL = "https://think-fact0ry.github.io/attend/pc/";
     // 서명 확인용 **공개** 열쇠(RSA 3072). 비밀 열쇠는 레포 밖(유성 노트북 %USERPROFILE%\.saenggak\pc-sign.pem) —
     //   깃허브 계정만 털려서는 가짜 판을 못 만든다. 열쇠를 바꾸면 이 줄이 바뀌므로 전 PC 재설치 1회.
@@ -107,6 +107,7 @@ static class Native {
     [StructLayout(LayoutKind.Sequential)] public struct LASTINPUTINFO { public uint cbSize; public uint dwTime; }
     [DllImport("user32.dll")] public static extern bool GetLastInputInfo(ref LASTINPUTINFO p);
     [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr h);   // 창이 놓인 모니터의 배율(96=100%)
+    [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();     // 지금 사람이 쓰는 창 — 앱 창이면 「보고 있음」(4판 알림 판정)
 
     // 프로세스끼리 한 마디 주고받기(2026-08-05) — 작업표시줄에 고정한 아이콘을 눌렀을 때
@@ -849,6 +850,28 @@ class Pill : Form {
     }
     protected override bool ShowWithoutActivation { get { return true; } }
 
+    // ── 키보드 잠깐 받기(10판, 2026-12-22 유성 「키보드로도 입력할 수 있게」) ──
+    //   알약은 NOACTIVATE라 눌러도 키보드가 안 온다(12-22 실측). 사람이 눌러 비밀번호 화면이 떴을 때만 페이지가 keys를 보내고,
+    //   그때만 초점을 받는다. 접히면 쓰던 창으로 돌려준다 — 그사이 다른 창을 눌렀으면(맨 앞이 알약이 아니면) 안 건드린다.
+    IntPtr keysBack = IntPtr.Zero; bool keysOn = false;
+    void TakeKeys() {
+        if (!Visible || !expanded) return;
+        try {
+            IntPtr f = Native.GetForegroundWindow();
+            if (f != Handle) keysBack = f;
+            keysOn = true;
+            Activate();
+            web.Focus();
+        } catch (Exception) { }
+    }
+    void ReturnKeys() {
+        if (!keysOn) return;
+        keysOn = false;
+        IntPtr b = keysBack; keysBack = IntPtr.Zero;
+        if (b == IntPtr.Zero || Native.GetForegroundWindow() != Handle || !Native.IsWindowVisible(b) || Native.IsIconic(b)) return;
+        Native.SetForegroundWindow(b);
+    }
+
     // ── 밖에서 오는 두 마디 ──────────────────────────────────────
     protected override void WndProc(ref Message m) {
         // ①작업표시줄에 고정한 아이콘을 눌렀다(두 번째 인스턴스가 보내고 스스로 끝난다)
@@ -1120,6 +1143,7 @@ class Pill : Form {
         if (type == "open") { ToggleApp(Cfg.APP_URL); return; }
         if (type == "show-app") { ShowApp(); return; }   // 4판: 닫지 않고 열기(받은함 열기·미리보기 누름) — open은 토글이라 열린 창에 보내면 닫힌다
         if (type == "close-app") { if (AppOpen) app.FadeClose(); return; }   // 8판: 알약 「행정앱 닫기」 — 토글이 아니라 닫기만(글자가 말한 그대로)
+        if (type == "keys") { TakeKeys(); return; }   // 10판
         if (type == "notify") { OnNotify(j); return; }   // 4판: 새 문의·3분 지남 → 소리·미리보기·두 번 흔들림(판정 = Alert.Decide)
         if (type == "need-auth") { Session.Clear(); return; }
         if (type == "alert") {   // 도장이 실패했을 때 — 위젯은 이미 접혀 있으므로 트레이 풍선으로 알린다
@@ -1150,6 +1174,7 @@ class Pill : Form {
             bool grow = J.Bool(j, "grow") && !expanded && newH > Cfg.PILL_H && Visible && !dragging;
             Size from = ClientSize;
             expanded = newH > Cfg.PILL_H;
+            if (!expanded) ReturnKeys();
             cssH = newH;
             if (grow) StartGrow(from, PhysSize(pillW, newH), Location.X, bottom);
             else {

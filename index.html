@@ -3748,6 +3748,7 @@ function pinPrompt(opts) {
   renderPinEntry(); shufflePad(); // 전화 모드=폐기(14차 — 몰라요는 idOv 본인 확인 화면으로, 태블릿 규약)
   var gt = $('pinTitles'); gt.classList.add('hide'); // 진입 애니메이션 시작점 — 제목 부드럽게 등장
   $('pinOv').classList.add('on');
+  try { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); } catch (e) { }   // 뒤에 깔린 입력 칸, 안 창(문의 채팅)이 키보드를 쥐고 있지 않게
   requestAnimationFrame(function () { requestAnimationFrame(function () { if (!pin.length) gt.classList.remove('hide'); }); });
   pinArmForgot();
 }
@@ -3788,6 +3789,24 @@ function pushPin(c) {
   pin += c; renderPinEntry(); pinTitleSync(); // 숫자 들어가면 제목 접고 dots가 위로
   if (pin.length === pinCtx.digits) pinCtx.onDone(pin, pinHelpers);
 }
+/* 키보드로도 누른다(유성 12-22) — 숫자와 지움(←). 화면 버튼을 대신 눌러 준다 = 물결, 오답, 자동 확인이 손으로 누를 때와 같은 길. */
+function pinKeyOf(e) {
+  if (e.ctrlKey || e.altKey || e.metaKey) return '';
+  if (/^[0-9]$/.test(e.key)) return e.key;
+  if (e.key === 'Backspace') return 'del';
+  var m = /^Numpad([0-9])$/.exec(e.code || '') || (e.key === 'Process' && !e.shiftKey && /^Digit([0-9])$/.exec(e.code || ''));   // 숫자 잠금이 꺼진 숫자판, 한글 입력 상태
+  return m ? m[1] : '';
+}
+document.addEventListener('keydown', function (e) {
+  if (!pinCtx || !$('pinOv').classList.contains('on')) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName || '')) return;
+  var k = pinKeyOf(e); if (!k) return;
+  e.preventDefault();
+  if (pin.length >= pinCtx.digits) return;          // 확인하러 간 사이엔 안 받는다(지우고 또 치면 두 번 보냄)
+  if (k === 'del') { if (pin.length) $('pinDel').click(); return; }
+  if (e.repeat) return;                             // 꾹 눌러 같은 숫자가 줄줄이 들어가는 것 막기
+  var b = document.querySelector('#pinPad button[data-k="' + k + '"]'); if (b) b.click();
+});
 $('pinBack').addEventListener('click', function () {
   var ctx = pinCtx;
   if (ctx && ctx.back && typeof ctx.back === 'function') { ctx.back(); return; }
