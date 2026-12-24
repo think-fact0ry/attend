@@ -60,7 +60,7 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .mdot.on{display:block}
 
 /* 두 칸 */
-.split{flex:1;min-height:0;display:flex}
+.split{flex:1;min-height:0;display:flex;position:relative}
 .lp{width:340px;flex:none;display:flex;flex-direction:column;border-right:1px solid var(--g100);min-height:0;position:relative}
 .rp{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0;position:relative}
 .body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:8px var(--side) 24px;scrollbar-width:none}
@@ -179,7 +179,7 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .sft{background:linear-gradient(to top,rgba(25,31,40,0) 0%,rgba(25,31,40,.028) 100%),linear-gradient(to top,rgba(25,31,40,0) 58%,rgba(25,31,40,.058) 100%)}
 
 /* 오른쪽 */
-.t2{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;height:66px;padding:15px max(24px,calc((100% - 660px)/2)) 7px max(16px,calc((100% - 660px)/2 - 8px));background:#fff}   /* 유성 12-24: 넘김과 버튼의 가운데 = 왼쪽 「상담일지 초안」 줄(.hd와 같은 위아래 여백), 아래 끝 = 세그 위 선 */
+.t2{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;height:66px;padding:15px 24px 7px 10px;background:#fff}   /* 유성 12-24: 넘김과 버튼의 가운데 = 왼쪽 「상담일지 초안」 줄, 아래 끝 = 세그 위 선. 양옆 = 왼쪽 칸과 같은 24(화살표 그림이 24에 오게 버튼은 10부터) — 창이 넓어도 끝에 붙음 */
 .pgr{position:relative;display:flex;align-items:center;flex:none}
 .ar{width:36px;height:44px;border:0;background:none;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--g800);cursor:pointer;padding:0}
 .ar:hover,.pk:hover{background:var(--g50)}
@@ -190,7 +190,7 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .acts{position:relative;display:flex;gap:8px;flex:none}
 .acts .wbtn{padding:0 13px}.acts .btn.sm{padding:0 14px}
 .pp{position:absolute;top:50px;z-index:12;background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(25,31,40,.18);padding:10px}
-.p12{left:8px;display:grid;grid-template-columns:repeat(3,104px);gap:2px}
+.p12{left:14px;display:grid;grid-template-columns:repeat(3,104px);gap:2px}
 .p12 button{height:38px;border:0;background:none;border-radius:10px;font-size:14px;font-weight:600;color:var(--g900);cursor:pointer;padding:0;font-variant-numeric:tabular-nums}
 .p12 button:hover{background:var(--g50)}
 .p12 .no0{font-weight:400;color:var(--g600)}
@@ -202,9 +202,8 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .sv small{display:block;font-size:13px;color:var(--g600);line-height:1.5;font-weight:400}
 .sv .wbtn{min-height:38px;padding:0 12px;font-size:14px;border-radius:12px;box-shadow:none}
 /* 화면 종이(읽는 크기) — 저장, 인쇄는 .a4 */
-.body.shb{padding:0 24px 20px}
-.pa{max-width:660px;margin:0 auto;background:#fff}   /* 종이를 감싸던 회색 테두리 없음(유성 12-24). 제목 줄 = 세그와 같은 자리와 높이, 표 위 선 = 정렬 단추 위 선 */
-.pt{display:block;text-align:center;font-size:19px;font-weight:700;letter-spacing:-.4px;line-height:48px;margin-bottom:10px}
+.body.shb{padding:0 24px 44px}
+.pa{max-width:660px;margin:0 auto;background:#fff}   /* 종이 테두리와 제목 「상담일지」 없음(유성 12-24, 한글과 PDF에는 있음). 표 위 선 = 세그 위 선 */
 .pa table{width:100%;border-collapse:collapse;table-layout:fixed}
 .pa th,.pa td{border:1px solid var(--g800);padding:9px 11px;font-size:var(--fs-sm);line-height:1.6;vertical-align:top;text-align:left;font-weight:400}
 .pa thead th{background:var(--g100);text-align:center;font-weight:600;padding:5px 4px}
@@ -212,7 +211,8 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .pa td{height:132px}
 .pa .sub2{font-size:14.5px;font-weight:700;margin-bottom:2px}
 .pa .tx{white-space:pre-line;-webkit-user-select:text;user-select:text}
-.pa .lk{display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:8px 0 0;margin:auto 0 0;align-self:flex-end}
+.pa .lk{display:inline-flex;align-items:center;gap:4px;font-size:13px;line-height:1.5;padding:0 0 2px;margin:auto 0 0;align-self:flex-end;text-decoration:none;border-bottom:1px solid var(--g400)}
+.pa .tx{margin-bottom:8px}
 .lk svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 /* 누름(§5.3) = 글, 아이콘은 .93, 고르는 칸은 .96, 목록 줄은 살짝 */
 .lk,.ar svg,.pk,.p12 button,.krow,.mseg button,.kseg button{transition:transform .12s,color .2s}
@@ -232,9 +232,10 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .bt label{display:flex;align-items:center;min-height:112px;padding:9px 11px;cursor:text}
 .bt textarea{display:block;width:100%;field-sizing:content;min-height:22px;resize:none;border:0;outline:0;background:none;padding:0;font:inherit;line-height:1.6;color:var(--g900);text-align:center;-webkit-user-select:text;user-select:text;overflow:hidden}
 .bt textarea::placeholder{color:var(--g500)}
-.bt:focus-within{box-shadow:inset 0 0 0 2px var(--green600)}
-.ms{max-width:660px;margin:6px auto 0;min-height:20px;font-size:13px;line-height:20px;color:var(--g600);text-align:right}
+.bt textarea:focus::placeholder{color:transparent}   /* 누르면 깜빡이는 커서만(유성 12-24) */
+.ms{max-width:660px;margin:6px auto 0;min-height:20px;font-size:13px;line-height:20px;color:var(--g600);text-align:center}
 .ms.err{color:var(--red)}
+.ms.ok:before{content:"";display:inline-block;width:16px;height:16px;margin-right:5px;vertical-align:-3px;border-radius:50%;background:var(--green600) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6.5 12.5 10.5 16.5 17.5 8.5'/%3E%3C/svg%3E")}
 /* 이어 쓰기 창 */
 .ctw{display:flex;align-items:flex-end;gap:10px;margin:14px 0 2px}
 .ctw .ff{flex:1;margin:0}.ctw .tilde{padding-bottom:10px;color:var(--g500);font-size:18px}
@@ -250,14 +251,18 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .resume p{font-size:var(--fs-body);color:var(--g600);margin:6px 0 14px}
 .note{background:var(--warn-weak-bg);color:var(--warn-weak-fg);border-radius:var(--r-md);padding:12px 14px;font-size:var(--fs-sm);font-weight:500}
 /* 이번 달 남은 양 */
-.quota{display:flex;align-items:center;gap:12px;text-align:left;position:absolute;left:24px;right:24px;bottom:20px;max-width:440px;margin:0 auto;padding:0 4px;line-height:1.4}
-.quota .ql{flex:none;font-size:var(--fs-sm);color:var(--g600)}
-.quota>b{flex:none;font-size:var(--fs-sm);font-weight:600;color:var(--g800);font-variant-numeric:tabular-nums}
-.quota .qbar{flex:1;position:relative;height:6px;border-radius:99px;background:var(--g100);overflow:hidden}
+/* 바닥 가운데 작은 흰 탭, 마우스를 대면 펼쳐지고 떼면 접힘(유성 12-24 「그림자 가진 흰색 박스 … 마우스를 가져다 대면 펼쳐지기」). 어느 화면에서나 같은 자리. 키보드로 와도 펼침 */
+.quota{position:absolute;bottom:0;left:calc(50% + 170px);transform:translateX(-50%);z-index:8;width:84px;height:24px;display:flex;align-items:center;gap:0;padding:0 18px;overflow:hidden;background:#fff;border-radius:14px 14px 0 0;box-shadow:0 0 18px rgba(25,31,40,.18);line-height:1.4;white-space:nowrap;outline:0;transition:width .26s cubic-bezier(.22,.85,.25,1),height .26s cubic-bezier(.22,.85,.25,1),gap .26s}
+.quota[hidden]{display:none}
+.quota .ql,.quota>b{flex:none;max-width:0;opacity:0;overflow:hidden;font-size:var(--fs-sm);transition:max-width .26s cubic-bezier(.22,.85,.25,1),opacity .12s}
+.quota .ql{color:var(--g600)}
+.quota>b{font-weight:600;color:var(--g800);font-variant-numeric:tabular-nums}
+.quota:hover,.quota:focus-visible{width:440px;height:56px;gap:12px}
+.quota:hover .ql,.quota:hover>b,.quota:focus-visible .ql,.quota:focus-visible>b{max-width:150px;opacity:1;transition:max-width .26s cubic-bezier(.22,.85,.25,1),opacity .2s .1s}
+.quota .qbar{flex:1;position:relative;height:6px;border-radius:99px;background:var(--g200);overflow:hidden}
 .quota .qbar i{position:absolute;left:0;top:0;bottom:0;background:var(--green500);border-radius:99px;transition:width .3s}
 .quota .qbar s{position:absolute;top:0;bottom:0;background:var(--green200)}
-.rp.hasq{padding-bottom:58px}   /* 남은 양 막대 자리(바닥 20 + 줄) — 글, 종이, 아래 넘김 단추가 그 밑으로 안 들어감 */
-.state .quota>b{display:inline;margin:0;font-size:var(--fs-sm)}
+@media (prefers-reduced-motion:reduce){.quota,.quota *{transition:none!important}}
 
 /* 인쇄 종이 = 4회기 한 쪽(A4 794×1123) */
 .a4{width:210mm;height:297mm;padding:27mm 20mm 12mm;margin:0 auto 18px;background:#fff;border:1px solid var(--g200);overflow:hidden;color:#000;font-family:'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif;line-height:1.5}
@@ -310,6 +315,7 @@ body.narrow #narrow{display:flex}
   <div class="split">
     <div class="lp" id="lp"></div>
     <div class="rp" id="rp"></div>
+    <div class="quota" id="qt" role="img" tabindex="0" hidden></div>
   </div>
   <div id="narrow">
     <div class="hd"><div class="lt"><button class="ic back" data-a="back" title="뒤로" aria-label="뒤로"><svg class="li" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button><div class="t">상담일지 초안</div></div></div>
@@ -464,9 +470,10 @@ function boot(){
 function hd(){ return '<div class="hd"><div class="lt"><button class="ic back" data-a="back" title="뒤로" aria-label="뒤로">' + ICON.back + '</button><div class="t">상담일지 초안</div></div>'
   + '<div class="rt"><button class="ic" data-a="hmin" id="hostMin" title="창 닫기" aria-label="창 닫기"' + (HOSTED ? ' style="display:flex"' : '') + '>' + ICON.min + '</button><button class="ic" data-a="menu" title="메뉴" aria-label="메뉴">' + ICON.menu + '<span class="mdot' + (S.dot ? ' on' : '') + '" id="menuDot"></span></button></div></div>'; }
 function stateBox(ill, t, p, extra){ return '<div class="body mid"><div class="state"><div class="ill">' + ill + '</div><b>' + t + '</b>' + (p ? '<p>' + p + '</p>' : '') + (extra || '') + '</div></div>'; }
-function quota(plan){ var q = S.left; if (!q || !q.전체) return '';
-  var w = function(x){ return (Math.max(0, Math.min(x, q.전체)) / q.전체 * 100).toFixed(1) + '%'; }, pc = Math.min(plan || 0, q.회기);
-  return '<div class="quota"><span class="ql">이번 달 남은 양</span><div class="qbar"><i style="width:' + w(q.회기) + '"></i>' + (pc ? '<s style="left:' + w(q.회기 - pc) + ';width:' + w(pc) + '"></s>' : '') + '</div><b>' + q.회기 + ' / ' + q.전체 + '회기</b></div>'; }
+function quota(plan){ var e = $('qt'), q = S.left; e.hidden = !q || !q.전체; if (e.hidden) return;   // 같은 요소를 고쳐 씀(다시 그려도 펼친 채 그대로)
+  var w = function(x){ return (Math.max(0, Math.min(x, q.전체)) / q.전체 * 100).toFixed(1) + '%'; }, pc = Math.min(plan || 0, q.회기), t = q.회기 + ' / ' + q.전체 + '회기';
+  if (!e.firstChild) e.innerHTML = '<span class="ql">이번 달 남은 양</span><div class="qbar"><i></i><s></s></div><b></b>';
+  e.querySelector('i').style.width = w(q.회기); e.querySelector('s').style.cssText = 'left:' + w(q.회기 - pc) + ';width:' + w(pc); e.querySelector('b').textContent = t; e.setAttribute('aria-label', '이번 달 남은 양 ' + t); }
 
 // ── 첫 화면 ──
 function ff(key, lab, up, ph, unit, val){ var on = !!val;
@@ -565,7 +572,7 @@ function cell(k, n){ var one = '<button class="wbtn" data-a="mk1:' + n + '">' + 
   if (s === 'cap') { var day = (J ? J.why : k.stopWhy) === 'day'; return st(day ? '오늘 만들 수 있는 만큼 다 만들었어요' : '이번 달 한도를 다 썼어요', day ? '내일 다시 만들 수 있어요' : '다음 달 1일에 다시 만들 수 있어요', n < lastDone(k) ? one : ''); }
   if (s === 'stop') return n === firstStop(k) ? st(n + '회기를 만들다 멈췄어요', J && J.note ? J.note : '창을 닫아서 멈췄어요', '<button class="wbtn" data-a="' + (J ? 'again' : 'resume') + '">' + ICON.mk + '이어서 만들기</button>') : '';
   return canOne(k, n) ? '<div class="cst">' + one + '</div>' : ''; }   // 안 만든 회기 = 그 회기 만들기 단추만(유성 12-24 「'아직 안 만들었어요' 넣지 말것」, 끝 회기 뒤도 「하나씩 만드는 것도 버튼화」). 이 아이를 만드는 중이면 빈칸(눌러도 못 만드니까)
-function sheet(k, f){ return '<div class="pa" data-pg="' + f + '"><b class="pt">상담일지</b><table><colgroup><col style="width:76px"><col></colgroup><thead><tr><th>제공회차</th><th>상세내용</th></tr></thead><tbody>'
+function sheet(k, f){ return '<div class="pa" data-pg="' + f + '"><table><colgroup><col style="width:76px"><col></colgroup><thead><tr><th>제공회차</th><th>상세내용</th></tr></thead><tbody>'
   + [0, 1, 2, 3].map(function(j){ return '<tr><th>' + (f + j) + '회차</th><td data-n="' + (f + j) + '"><div class="cw">' + cell(k, f + j) + '</div></td></tr>'; }).join('') + '<tr><th colspan="2" class="bh">☐ 비고란</th></tr><tr><td colspan="2" class="bt">' + memoBox(k, f) + '</td></tr></tbody></table></div>'; }
 function canOne(k, n){ return !!k.id && !(job && job.k === k && job.run) && (n < lastDone(k) || !firstStop(k)); }   // 멈춘 회기가 있으면 끝 회기 뒤는 그것부터 이어서
 function canMore(k){ return madeOf(k).length < 48 && !!k.id && !(job && job.k === k && job.run) && !firstStop(k); }   // 도는 중, 멈춤 = 그 회기 칸에서 이어서. 한도 뒤엔 보임(다음 달, 내일 바로 이어 쓰게)
@@ -589,7 +596,7 @@ function contR(){ var k = S.kid, x = !k && bootR(); if (x) return x;
    치면 1초 뒤 저장, 칸을 떠나면 바로. 29가 비고를 안 주는 판이면 빈칸만. memoD = 아직 저장 안 된 글(서버 답이 늦게 와도 안 덮음) */
 function memoOf(k, f){ return k.memo && k.memo[f] || ''; }
 function memoBox(k, f){ return !k.memo || !k.id ? '' : '<label><textarea id="memo" rows="1" maxlength="500" spellcheck="false" aria-label="비고란" data-k="' + esc(k.id) + '" data-f="' + f + '" placeholder="여기에 적을 수 있어요">' + esc(memoOf(k, f)) + '</textarea></label>'; }
-function memoSay(k, f, t, bad){ var m = $('memo'), p = $('memoS'); if (m && p && m.dataset.k === k.id && +m.dataset.f === f) { p.textContent = t; p.className = bad ? 'ms err' : 'ms'; } }
+function memoSay(k, f, t, bad){ var m = $('memo'), p = $('memoS'); if (m && p && m.dataset.k === k.id && +m.dataset.f === f) { p.textContent = t; p.className = bad ? 'ms err' : t ? 'ms ok' : 'ms'; } }
 function memoIn(m){ var k = KIDS[m.dataset.k], f = +m.dataset.f; if (!k || !k.memo) return; k.memo[f] = m.value; k.memoD = k.memoD || {}; k.memoD[f] = m.value; memoSay(k, f, ''); clearTimeout(k.memoT); k.memoT = setTimeout(function(){ memoSend(k); }, 1000); }
 function memoSend(k, tries){ clearTimeout(k.memoT); var f = k.memoD && Object.keys(k.memoD)[0]; if (!f || k.memoRun) return; var t = k.memoD[f]; k.memoRun = true;
   once({ a: 'memo', 아이: k.id, 부터: +f, 글: t }, 40000).then(function(){ k.memoRun = false; if (k.memoD[f] === t) { delete k.memoD[f]; memoSay(k, +f, '비고를 저장했어요'); } memoSend(k); },
@@ -618,7 +625,7 @@ function fitPages(box){ box.style.cssText = 'display:block;position:absolute;lef
 function dayTxt(t){ var m = /(\d{4})-(\d{2})-(\d{2})/.exec(String(t || '')); return m ? (+m[2]) + '/' + (+m[3]) : String(t || ''); }
 
 function rightR(h){ var rp = $('rp'), m = document.activeElement, t; if (!m || m.id !== 'memo' || !S.kid || m.dataset.k !== S.kid.id || +m.dataset.f !== S.band || S.tab !== 'cont') { rp.innerHTML = h; return; }
-  t = document.createElement('div'); t.innerHTML = h; var a = rp.querySelector('.t2'), b = t.querySelector('.t2'); if (a && b) a.replaceWith(b); t.querySelectorAll('td[data-n]').forEach(function(x){ var y = rp.querySelector('td[data-n="' + x.dataset.n + '"]'); if (y && y.innerHTML !== x.innerHTML) y.innerHTML = x.innerHTML; }); var q = rp.querySelector('.quota'); if (q) q.remove(); }
+  t = document.createElement('div'); t.innerHTML = h; var a = rp.querySelector('.t2'), b = t.querySelector('.t2'); if (a && b) a.replaceWith(b); t.querySelectorAll('td[data-n]').forEach(function(x){ var y = rp.querySelector('td[data-n="' + x.dataset.n + '"]'); if (y && y.innerHTML !== x.innerHTML) y.innerHTML = x.innerHTML; }); }
 function paint(){
   if (!EMBED || moving) return;   // 움직이는 중 = stepGo 끝에서 한 번
   document.body.classList.toggle('narrow', innerWidth < WIDE_MIN);
@@ -628,7 +635,7 @@ function paint(){
   if (S.tab === 'cont') { lp.innerHTML = hd() + contL(); rightR(contR()); }
   else { lp.innerHTML = hd() + homeL(); rightR(homeR()); }
   // 이번 달 남은 양 = 오른쪽 칸 바닥 한 자리, 모든 상태(유성 12-20 「만드는 중일 때 … 이전 위치를 계속 유지해. 다른 상황일 때도 마찬가지」 — 옛 판은 상태 박스 안으로 올라가거나 사라짐)
-  var qh = quota(S.tab === 'new' && !pendKid() ? planCount() : 0); rp.classList.toggle('hasq', !!qh); if (qh) rp.insertAdjacentHTML('beforeend', qh);
+  quota(S.tab === 'new' && !pendKid() ? planCount() : 0);
   [[lp, keepL], [rp, keepR]].forEach(function(p){ [].forEach.call(p[0].querySelectorAll('.body'), function(e, i){ if (p[1][i]) e.scrollTop = p[1][i]; }); });
   if (actKey) { var ni = lp.querySelector('[data-in="' + actKey + '"]'); if (ni) { ni.focus(); try { ni.setSelectionRange(sel[0], sel[1]); } catch (e) { } var g = ni.closest('.ff'); if (g) { g.classList.add('up', 'focus'); ni.placeholder = actKey === 'to' ? (S.f.n || '') : g.dataset.ph1; } } }
   glide(lp.querySelector('.seg .pl'), 'segPrev', ['모름', '남', '여'].indexOf(S.f.sex)); glide(lp.querySelector('.mseg .mp'), 'tabPrev', S.tab === 'cont' ? 1 : 0); glide(lp.querySelector('.kseg .mp'), 'skPrev', KEYS.indexOf(S.sk));
@@ -814,7 +821,7 @@ document.addEventListener('input', function(e){ if (e.target.id === 'memo') retu
   if (S.err.age || S.err.n) { S.err = {}; document.querySelectorAll('#lp .err').forEach(function(x){ x.remove(); }); }
   var g = $('goFind'); if (g) g.classList.toggle('off', !canGo());
   if (key === 'age') { var gi = gOf(v); document.querySelectorAll('#lp .chips.band .chip').forEach(function(c, i){ c.classList.toggle('on', gi === i); }); }
-  var qo = document.querySelector('#rp .quota'); if (qo && !pendKid()) { var t = document.createElement('div'); t.innerHTML = quota(planCount()); if (t.firstChild) qo.replaceWith(t.firstChild); } });
+  if (!pendKid()) quota(planCount()); });
 document.addEventListener('focusin', function(e){ var g = e.target.closest && e.target.closest('.ff'); if (g) { g.classList.add('up', 'focus'); e.target.placeholder = e.target.dataset.in === 'to' ? (S.f.n || '') : g.dataset.ph1; } });
 document.addEventListener('focusout', function(e){ if (e.target.id === 'memo') { var mk = KIDS[e.target.dataset.k]; if (mk) memoSend(mk); return; } var g = e.target.closest && e.target.closest('.ff'); if (g) { g.classList.remove('focus'); if (!e.target.value) { g.classList.remove('up'); e.target.placeholder = g.dataset.ph0; } } });
 document.addEventListener('keydown', function(e){ if (e.key === 'Enter' && e.target.dataset && /^c(n|to)$/.test(e.target.dataset.in)) return A.contgo(); if (e.key === 'Enter' && e.target.dataset && e.target.dataset.in) { var b = $('goFind'); if (b) { e.target.blur(); b.click(); } } if (e.key === 'Escape') { if (boxOn()) boxClose(); else popOff(); } });
