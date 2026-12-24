@@ -13,7 +13,7 @@
   · 신원 = 문의 채팅과 같은 서명(att_inq — 19가 등록 PC + 한유성 폰에서만 줌), 요청마다 새로 읽어 `inq`로 보냄. 29가 같은 키(INQ_KEY)로 확인.
     hello 답 `메뉴` = 앱 메뉴 칸 보이기(on/off). 서명이 안 맞으면(key) 행정은 off, 대표(보기 서명)는 칸을 보이고 이 화면에 「서명이 맞지 않아요」 — 실기기 첫 확인에서 메뉴 꺼짐과 가르려고.
   · 아동 이름 칸은 없다(12-22 유성 「아동 이름을 넣는 칸은 빼도 돼」). 만든 아이 = 번호(29 순번 「01」)와 특징으로 찾는다.
-  · 두 칸(12-24 유성 확정): 왼쪽 위 「새 아이 / 이어 쓰기」. 새 아이 = 넣는 칸 + 빈 오른쪽. 이어 쓰기 = 왼쪽 아이 목록(시간순, 성별순, 나이순 + 문장 단추, 기준을 바꾸면 첫 값으로), 오른쪽 종이 그대로(네 회기 한 장, 저장하기 한 단추), 종이 아래 비고(화면에만, 29에 저장).
+  · 두 칸(12-24 유성 확정): 왼쪽 위 「새 아이 / 이어 쓰기」. 새 아이 = 넣는 칸 + 빈 오른쪽. 이어 쓰기 = 왼쪽 아이 목록(시간순, 성별순, 나이순 + 문장 단추, 기준을 바꾸면 첫 값으로), 오른쪽 종이 그대로(네 회기 한 장, 저장하기 한 단추), 종이 안 비고란(4회차 아래, 바로 적음, 29에 저장, 한글과 PDF에도 나옴 — 유성 12-24).
     오른쪽 위에 번호, 나이, 성별, 특징을 다시 쓰지 않는다(왼쪽에 다 있음 — 유성 12-20, 12-24 두 번). 그림 정본 = prototype/아청_상담사례_이어쓰기_오른쪽_4방향_프리뷰.html 2번(왼쪽 = 정한 모양).
     화면 종이 = 한글 서식과 같은 꼴을 읽기 좋은 크기로 다시 그린 것(sheet), 인쇄 종이 = paper(A4) — 단추, 상태 글은 sheet에만 있어 저장 파일에 안 들어간다.
     회기는 띄엄띄엄 있을 수 있다(9~12만, 가운데 빈 곳) — 「1회기부터 쭉」으로 셈하지 않는다.
@@ -115,7 +115,7 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .gt{display:flex;align-items:baseline;gap:6px;font-size:16px;font-weight:700;letter-spacing:-.3px;line-height:1.4;color:var(--g900);margin:32px 0 10px}
 .dtB .bot{padding-top:22px}.dtB .bot .gt:first-child{margin-top:0}
 .gt em{font-style:normal;font-size:13px;font-weight:400;letter-spacing:0;color:var(--g600)}
-@media (max-height:760px){.gt{margin:24px 0 8px}.dtB .bot{padding-top:14px}}   /* 낮은 창 = 스크롤 없이 한 화면 */
+@media (max-height:760px){.gt{margin:16px 0 7px}.dtB .bot{padding-top:8px}.kws{gap:5px}}   /* 낮은 창 = 스크롤 없이 한 화면 */
 .kws{display:flex;flex-wrap:wrap;gap:6px}
 .kw{border:0;border-radius:99px;background:var(--g100);color:var(--g700);font-size:var(--fs-sm);font-weight:500;min-height:36px;padding:0 10px;cursor:pointer;transition:background .15s,transform .08s}
 .kw:active{transform:scale(.96)}
@@ -210,7 +210,7 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .pa thead th{background:var(--g100);text-align:center;font-weight:600;padding:5px 4px}
 .pa tbody th{text-align:center;vertical-align:middle;font-weight:600;padding:9px 4px}
 .pa td{height:132px}
-.pa .sub2{font-size:14.5px;font-weight:600;margin-bottom:2px}
+.pa .sub2{font-size:14.5px;font-weight:700;margin-bottom:2px}
 .pa .tx{white-space:pre-line;-webkit-user-select:text;user-select:text}
 .pa .lk{font-size:13px;padding:8px 0 0;margin:auto 0 0;align-self:flex-end}
 .cw{min-height:114px;display:flex;flex-direction:column}
@@ -223,14 +223,14 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .cst.dim b{color:var(--g600);font-weight:500}
 .cst .wbtn{min-height:38px;padding:0 12px;font-size:14px;border-radius:12px;margin-top:10px}
 .lk{border:0;background:none;font-size:var(--fs-body);font-weight:500;color:var(--g600);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--g400);padding:10px 0;cursor:pointer;margin-top:18px}
-/* 비고 = 화면에만(종이 틀 밖) */
-.memo{max-width:660px;margin:16px auto 0}
-.memo label{display:block;font-size:var(--fs-body);font-weight:700;margin-bottom:6px}
-.memo textarea{display:block;width:100%;min-height:84px;field-sizing:content;resize:none;border:1px solid var(--g200);border-radius:12px;padding:12px 14px;font:inherit;font-size:var(--fs-body);line-height:1.6;color:var(--g900);background:#fff;outline:0;-webkit-user-select:text;user-select:text;transition:border-color .15s;scrollbar-width:none}
-.memo textarea::placeholder{color:var(--g500)}
-.memo textarea:focus{border-color:var(--green600)}
-.memo p{margin:6px 0 0;font-size:13px;color:var(--g600)}
-.memo p.err{color:var(--red)}
+.pa .bh{text-align:center;font-weight:600;padding:5px}
+.pa .bt{height:112px;padding:0}
+.bt label{display:flex;align-items:center;min-height:112px;padding:9px 11px;cursor:text}
+.bt textarea{display:block;width:100%;field-sizing:content;min-height:22px;resize:none;border:0;outline:0;background:none;padding:0;font:inherit;line-height:1.6;color:var(--g900);text-align:center;-webkit-user-select:text;user-select:text;overflow:hidden}
+.bt textarea::placeholder{color:var(--g500)}
+.bt:focus-within{box-shadow:inset 0 0 0 2px var(--green600)}
+.ms{max-width:660px;margin:6px auto 0;min-height:20px;font-size:13px;line-height:20px;color:var(--g600);text-align:right}
+.ms.err{color:var(--red)}
 /* 이어 쓰기 창 */
 .ctw{display:flex;align-items:flex-end;gap:10px;margin:14px 0 2px}
 .ctw .ff{flex:1;margin:0}.ctw .tilde{padding-bottom:10px;color:var(--g500);font-size:18px}
@@ -256,18 +256,16 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .state .quota>b{display:inline;margin:0;font-size:var(--fs-sm)}
 
 /* 인쇄 종이 = 4회기 한 쪽(A4 794×1123) */
-.a4{width:210mm;height:297mm;padding:53px;margin:0 auto 18px;background:#fff;border:1px solid var(--g200);overflow:hidden;color:#000;font-family:'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif;line-height:1.5}
-.a4 .r-h{display:flex;align-items:baseline;justify-content:center;gap:12px;margin-bottom:8px}
-.a4 .r-title{font-size:24px;font-weight:700;letter-spacing:-.8px;white-space:nowrap}
+.a4{width:210mm;height:297mm;padding:27mm 20mm 12mm;margin:0 auto 18px;background:#fff;border:1px solid var(--g200);overflow:hidden;color:#000;font-family:'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif;line-height:1.5}
+.a4 .r-title{font-size:26px;font-weight:700;letter-spacing:-.5px;text-align:center;line-height:1.3;margin-bottom:26px}
 .r-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
-.r-tbl th,.r-tbl td{border:1.2px solid #000;padding:8px 10px;font-size:13px;vertical-align:top;text-align:left}
-.r-tbl th{background:#f2f2f2;text-align:center;font-weight:700}
-.r-tbl td.rc{text-align:center;font-weight:600;vertical-align:middle}
-.r-tbl td.rd{height:198px;font-size:14px;line-height:1.65;overflow:hidden}
-.r-tbl td.rd.empty{color:#999}
-.r-tbl td.rd .sub2{font-size:15.5px;font-weight:600;line-height:1.5;margin-bottom:2px;color:#000}
-
-
+.r-tbl th,.r-tbl td{border:1px solid #000;padding:4px 7px;font-size:13px;vertical-align:middle;text-align:left}
+.r-tbl th{text-align:center;font-weight:700;height:36px}
+.r-tbl td.rc{text-align:center}
+.r-tbl td.rd{height:151px;font-size:12.5px;line-height:1.45;text-align:justify}
+.r-tbl td.rd .sub2{font-weight:700}
+.r-tbl th.bh{height:30px}
+.r-tbl td.bt{height:132px;text-align:center;white-space:pre-line}
 
 /* 확인 창, 토스트 */
 .mdim{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
@@ -488,7 +486,7 @@ function trRoll(){ var one = function(L){ return L[Math.floor(Math.random() * L.
   for (var i = 0; i < 20; i++) { var h = one(T.h.filter(function(x){ return !trOld(x); })), g = one(T.g.filter(function(x){ return ((T.부딪힘 || {})[x] || []).indexOf(h) < 0; })); o = { h: [h], g: [g] }; if (h + ',' + g !== was) break; }
   S.tr = o; S.trAuto = true; }
 function dtL(){ var T = S.TR, kws = function(s){ return '<div class="kws">' + T[s].map(function(x, i){ var on = S.tr[s].indexOf(x) >= 0; return '<button class="kw' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-a="kw:' + s + i + '">' + esc(trName(x)) + '</button>'; }).join('') + '</div>'; }, f = S.f, mx = '<em>' + T.최대 + '개까지</em>';
-  return '<div class="body homeB dtB"><div class="sum"><span data-to="age">' + esc(f.age) + '세</span><span data-to="sx">' + (f.sex === '모름' ? '' : ' ' + sexWord(f.sex)) + '</span>, <span data-to="n">' + rng(+f.n, f.to === '' ? +f.n : +f.to) + '</span></div>'
+  return tabs() + '<div class="body homeB dtB"><div class="sum"><span data-to="age">' + esc(f.age) + '세</span><span data-to="sx">' + (f.sex === '모름' ? '' : ' ' + sexWord(f.sex)) + '</span>, <span data-to="n">' + rng(+f.n, f.to === '' ? +f.n : +f.to) + '</span></div>'
     + '<div class="hrow"><h2>어떤 아이예요?</h2><button class="re" data-a="roll">' + ICON.retry + '다시 뽑기</button></div><div class="bot">'
     + '<div class="gt">도움이 필요한 점' + mx + '</div>' + kws('h') + '<div class="gt">잘하는 점' + mx + '</div>' + kws('g')
     + '</div></div><div class="cta"><button class="btn" data-a="make" id="goMake">초안 작성</button></div>'; }
@@ -500,7 +498,7 @@ function stepGo(v){ if (moving || S.step === v) return; var stage = document.que
   if (document.activeElement && stage.contains(document.activeElement)) document.activeElement.blur();
   var rb = document.querySelector('#rp .state b'); if (rb && (rb.textContent === TIP[0] || rb.textContent === TIP[1])) rb.textContent = TIP[f ? 1 : 0]; moving = true; var nw = document.createElement('div'), W = [], over = false; nw.className = 'pane clear'; nw.innerHTML = f ? dtL() : baseL(); stage.appendChild(nw); document.querySelectorAll('#lp .sfb,#lp .sft').forEach(function(x){ x.remove(); });
   var an = function(e, k, ms, ea, dl){ W.push(e.animate(k, { duration: ms, easing: ea || 'cubic-bezier(.22,.7,.25,1)', delay: dl || 0, fill: 'both' }).finished.then(function(){ if (e.className === 'fly') e.remove(); })); };   // 날아온 글자는 닿으면 지움(요약 줄이 이어받음)
-  var BASE = '.tbs,h1,.ff,.band,.lab2,.seg,.tilde,.cta', DT = '.hrow,.gt,.kw,.cta';
+  var BASE = 'h1,.ff,.band,.lab2,.seg,.tilde,.cta', DT = '.hrow,.gt,.kw,.cta';
   old.querySelectorAll(f ? BASE : '.sum,' + DT).forEach(function(e){ an(e, [{ opacity: 1 }, { opacity: 0 }], 160, 'ease-out'); });
   nw.querySelectorAll(f ? DT : BASE).forEach(function(e, i){ an(e, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], f ? 340 : 300, null, f ? 350 + i * 12 : 260); });
   var from = f ? old : nw, to = f ? nw : old, L = stage.getBoundingClientRect(); if (f) an(nw.querySelector('.sum'), [{ opacity: 0 }, { opacity: 1 }], 60, 'linear', 430);
@@ -563,8 +561,8 @@ function cell(k, n){ var one = '<button class="wbtn" data-a="mk1:' + n + '">' + 
   if (s === 'cap') { var day = (J ? J.why : k.stopWhy) === 'day'; return st(day ? '오늘 만들 수 있는 만큼 다 만들었어요' : '이번 달 한도를 다 썼어요', day ? '내일 다시 만들 수 있어요' : '다음 달 1일에 다시 만들 수 있어요', n < lastDone(k) ? one : ''); }
   if (s === 'stop') return n === firstStop(k) ? st(n + '회기를 만들다 멈췄어요', J && J.note ? J.note : '창을 닫아서 멈췄어요', '<button class="wbtn" data-a="' + (J ? 'again' : 'resume') + '">' + ICON.mk + '이어서 만들기</button>') : '';
   return n < lastDone(k) ? '<div class="cst">' + one + '</div>' : ''; }   // 안 만든 회기 = 빈칸(유성 12-24 「'아직 안 만들었어요' 넣지 말것」). 가운데 빈 회기만 그 회기 만들기 단추
-function sheet(k, f){ return '<div class="pa" data-pg="' + f + '"><b class="pt">상담일지</b><table><colgroup><col style="width:68px"><col></colgroup><thead><tr><th>제공회차</th><th>상세내용</th></tr></thead><tbody>'
-  + [0, 1, 2, 3].map(function(j){ return '<tr><th>' + (f + j) + '회차</th><td data-n="' + (f + j) + '"><div class="cw">' + cell(k, f + j) + '</div></td></tr>'; }).join('') + '</tbody></table></div>'; }
+function sheet(k, f){ return '<div class="pa" data-pg="' + f + '"><b class="pt">상담일지</b><table><colgroup><col style="width:76px"><col></colgroup><thead><tr><th>제공회차</th><th>상세내용</th></tr></thead><tbody>'
+  + [0, 1, 2, 3].map(function(j){ return '<tr><th>' + (f + j) + '회차</th><td data-n="' + (f + j) + '"><div class="cw">' + cell(k, f + j) + '</div></td></tr>'; }).join('') + '<tr><th colspan="2" class="bh">☐ 비고란</th></tr><tr><td colspan="2" class="bt">' + memoBox(k, f) + '</td></tr></tbody></table></div>'; }
 function canMore(k){ return madeOf(k).length < 48 && !!k.id && !(job && job.k === k && job.run) && !firstStop(k); }   // 도는 중, 멈춤 = 그 회기 칸에서 이어서. 한도 뒤엔 보임(다음 달, 내일 바로 이어 쓰게)
 // 저장 = 보이는 종이(b) 또는 만든 회기 전부(a). 범위 = 만든 첫 회기 ~ 끝 회기(가운데 안 만든 회기는 빈칸), 만드는 중인 회기가 끼면 못 저장
 function madeIn(k, a, b){ var L = madeOf(k).filter(function(n){ return n >= a && n <= b; }); return L.length ? { a: L[0], b: L[L.length - 1] } : null; }
@@ -581,21 +579,21 @@ function contR(){ var k = S.kid, x = !k && bootR(); if (x) return x;
       + (S.pop === 'pg' ? '<div class="pp p12">' + list(0, 11).map(function(i){ var a = i * 4 + 1; return '<button class="' + (a === f ? 'on' : madeIn(k, a, a + 3) ? '' : 'no0') + '" data-a="pg:' + a + '">' + rng(a, a + 3) + '</button>'; }).join('') + '</div>' : '') + '</div>'
     + '<div class="acts">' + (m ? '<button class="wbtn' + (one ? '' : ' off') + '" data-a="pop:save" aria-expanded="' + (S.pop === 'save') + '">' + ICON.dl + '저장하기</button>' : '') + (canMore(k) ? '<button class="btn sm" data-a="cont">' + (lastDone(k) < 48 ? (lastDone(k) + 1) + '회기부터 이어 쓰기' : '빈 회기 만들기') + '</button>' : '')
       + (S.pop === 'save' && one ? '<div class="pp psv">' + saveRow(k, one, 'b') + (all && (all.a !== one.a || all.b !== one.b) ? saveRow(k, all, 'a') : '') + '</div>' : '') + '</div></div>'
-    + '<div class="body shb">' + sheet(k, f) + memoBox(k, f) + '</div>'; }
-/* 비고(유성 12-24 「아래에 비고란을 만들어 행정이 무언가를 쓸 수 있는 칸」): 종이(네 회기)마다 하나, 29에 저장, 저장 파일에는 안 찍음(12-22 「비고란도 없애줘서 상담일지 양식과 차이를 둬줘」), AI에 안 감.
-   치면 1초 뒤 저장, 칸을 떠나면 바로. 29가 비고를 안 주는 판이면 칸을 안 그림. memoD = 아직 저장 안 된 글(서버 답이 늦게 와도 안 덮음) */
-var MEMO_TIP = '이 화면에만 남고, 저장한 한글과 PDF에는 안 나와요';
-function memoBox(k, f){ return !k.memo || !k.id ? '' : '<div class="memo"><label for="memo">비고</label><textarea id="memo" maxlength="500" data-k="' + esc(k.id) + '" data-f="' + f + '" placeholder="적어 둘 것을 써 주세요">' + esc(k.memo[f] || '') + '</textarea><p id="memoS">' + MEMO_TIP + '</p></div>'; }
-function memoSay(k, f, t, bad){ var m = $('memo'), p = $('memoS'); if (m && p && m.dataset.k === k.id && +m.dataset.f === f) { p.textContent = t; p.className = bad ? 'err' : ''; } }
-function memoIn(m){ var k = KIDS[m.dataset.k], f = +m.dataset.f; if (!k || !k.memo) return; k.memo[f] = m.value; k.memoD = k.memoD || {}; k.memoD[f] = m.value; memoSay(k, f, MEMO_TIP); clearTimeout(k.memoT); k.memoT = setTimeout(function(){ memoSend(k); }, 1000); }
+    + '<div class="body shb">' + sheet(k, f) + '<div class="ms" id="memoS"></div></div>'; }
+/* 비고란(유성 12-24 「우측 페이지 상담일지 자체에 칸을 넣고 텍스트를 직접 넣을 수 있게」): 종이(네 회기)마다 하나, 4회차 아래. 29에 저장, 한글과 PDF에도 나옴(유성이 준 서식), AI에 안 감.
+   치면 1초 뒤 저장, 칸을 떠나면 바로. 29가 비고를 안 주는 판이면 빈칸만. memoD = 아직 저장 안 된 글(서버 답이 늦게 와도 안 덮음) */
+function memoOf(k, f){ return k.memo && k.memo[f] || ''; }
+function memoBox(k, f){ return !k.memo || !k.id ? '' : '<label><textarea id="memo" rows="1" maxlength="500" spellcheck="false" aria-label="비고란" data-k="' + esc(k.id) + '" data-f="' + f + '" placeholder="여기에 적을 수 있어요">' + esc(memoOf(k, f)) + '</textarea></label>'; }
+function memoSay(k, f, t, bad){ var m = $('memo'), p = $('memoS'); if (m && p && m.dataset.k === k.id && +m.dataset.f === f) { p.textContent = t; p.className = bad ? 'ms err' : 'ms'; } }
+function memoIn(m){ var k = KIDS[m.dataset.k], f = +m.dataset.f; if (!k || !k.memo) return; k.memo[f] = m.value; k.memoD = k.memoD || {}; k.memoD[f] = m.value; memoSay(k, f, ''); clearTimeout(k.memoT); k.memoT = setTimeout(function(){ memoSend(k); }, 1000); }
 function memoSend(k, tries){ clearTimeout(k.memoT); var f = k.memoD && Object.keys(k.memoD)[0]; if (!f || k.memoRun) return; var t = k.memoD[f]; k.memoRun = true;
-  once({ a: 'memo', 아이: k.id, 부터: +f, 글: t }, 40000).then(function(){ k.memoRun = false; if (k.memoD[f] === t) { delete k.memoD[f]; memoSay(k, +f, '저장했어요'); } memoSend(k); },
-    function(){ k.memoRun = false; if ((tries || 0) < 2) { k.memoT = setTimeout(function(){ memoSend(k, (tries || 0) + 1); }, 2000); return; } memoSay(k, +f, '저장하지 못했어요. 칸을 다시 눌렀다 떼면 한 번 더 저장해요', true); }); }
+  once({ a: 'memo', 아이: k.id, 부터: +f, 글: t }, 40000).then(function(){ k.memoRun = false; if (k.memoD[f] === t) { delete k.memoD[f]; memoSay(k, +f, '비고를 저장했어요'); } memoSend(k); },
+    function(){ k.memoRun = false; if ((tries || 0) < 2) { k.memoT = setTimeout(function(){ memoSend(k, (tries || 0) + 1); }, 2000); return; } memoSay(k, +f, '비고를 저장하지 못했어요. 칸을 다시 눌렀다 떼면 한 번 더 저장해요', true); }); }
 function popOff(){ S.pop = ''; var p = document.querySelector('#rp .pp'); if (p) p.remove(); }
 function kidSet(k){ var L = madeOf(k); S.kid = k; S.pop = ''; S.topR = true; S.showN = job && job.k === k ? curN(job) : firstStop(k) || redoStop(k); S.band = bandOf(S.showN || L[0] || 1);   // 도는 회기 → 멈춘 회기 → 만든 첫 회기가 든 종이
   if (!k.loaded && k.id) reload(k); }
 function reload(k){ k.bad = false; loadKid(k).then(function(){ if (S.kid === k) paint(); }, function(){ k.bad = true; if (S.kid === k) paint(); }); }
-function openCont(k){ S.tab = 'cont'; S.step = 'base'; S.sk = 't'; S.sv = 0; S.topL = true; k = k || kidRows()[0]; S.kid = null; if (k) kidSet(k); }   // 들어올 때마다 시간순 최근(유성 12-24 「기본으로 돌아왔으면」)
+function openCont(k){ S.tab = 'cont'; S.sk = 't'; S.sv = 0; S.topL = true; k = k || kidRows()[0]; S.kid = null; if (k) kidSet(k); }   // 들어올 때마다 시간순 최근(유성 12-24 「기본으로 돌아왔으면」)
 function canStart(){ if (S.boot !== 'ok') { toast(S.boot === 'key' ? '서명이 맞지 않아 만들 수 없어요' : '아직 불러오는 중이에요\n잠시 뒤 다시 눌러 주세요'); return false; }
   if (job && job.run) { toast('지금 쓰는 글이 끝나면 만들 수 있어요'); return false; } return true; }
 function freshForm(){ S.step = 'base'; S.f.age = ''; S.f.sex = '모름'; S.f.n = ''; S.f.to = ''; S.err = {}; S.tr = null; }
@@ -607,11 +605,15 @@ function contMsg(){ var a = +S.f.cn, z = +S.f.cto, c = a && z ? list(a, Math.min
 function paper(k, f){ var h = '';   // 머리 = 「상담일지」만(12-24 유성 「go」 — 화면 종이, 한글 파일과 같게. 옛 판 = 범위 + 아이 번호)
   for (var n = f; n < f + 4 && n <= 48; n++) { var t = k.has[n] ? k.t[n] : null;
     h += '<tr><td class="rc">' + n + '회차</td><td class="rd' + (t ? '' : ' empty') + '">' + (t ? '<div class="sub2">미술치료: ' + esc(S.N[n - 1] || '') + '</div><div>' + esc(t).replace(/\n/g, '<br>') + '</div>' : '') + '</td></tr>'; }
-  return '<div class="a4" data-pg="' + f + '"><div class="r-h"><div class="r-title">상담일지</div></div><table class="r-tbl"><colgroup><col style="width:13%"><col></colgroup><thead><tr><th>제공회차</th><th>상세내용</th></tr></thead><tbody>' + h + '</tbody></table></div>'; }
+  return '<div class="a4" data-pg="' + f + '"><div class="r-title">상담일지</div><table class="r-tbl"><colgroup><col style="width:17.2%"><col></colgroup><thead><tr><th>제공회차</th><th>상세내용</th></tr></thead><tbody>' + h + '<tr><th colspan="2" class="bh">☐ 비고란</th></tr><tr><td colspan="2" class="bt">' + esc(memoOf(k, f)) + '</td></tr></tbody></table></div>'; }
+// 글이 길어 한 쪽을 넘으면 비고 칸(70px까지) → 글자(10.5px까지) 순으로 줄여 한 쪽에(넘친 줄은 인쇄에서 잘림)
+function fitPages(box){ box.style.cssText = 'display:block;position:absolute;left:-9999px;top:0;visibility:hidden';
+  box.querySelectorAll('.a4').forEach(function(p){ var b = p.querySelector('td.bt'), h = 132, z = 12.5; while (p.scrollHeight > p.clientHeight + 1 && (h > 70 || z > 9)) { if (h > 70) { h -= 8; b.style.height = h + 'px'; } else { z -= .5; p.querySelectorAll('td.rd,td.bt').forEach(function(c){ c.style.fontSize = z + 'px'; }); } } });
+  box.style.cssText = ''; }
 function dayTxt(t){ var m = /(\d{4})-(\d{2})-(\d{2})/.exec(String(t || '')); return m ? (+m[2]) + '/' + (+m[3]) : String(t || ''); }
 
 function rightR(h){ var rp = $('rp'), m = document.activeElement, t; if (!m || m.id !== 'memo' || !S.kid || m.dataset.k !== S.kid.id || +m.dataset.f !== S.band || S.tab !== 'cont') { rp.innerHTML = h; return; }
-  t = document.createElement('div'); t.innerHTML = h; ['.t2', '.pa'].forEach(function(q){ var a = rp.querySelector(q), b = t.querySelector(q); if (a && b) a.replaceWith(b); }); var q = rp.querySelector('.quota'); if (q) q.remove(); }
+  t = document.createElement('div'); t.innerHTML = h; var a = rp.querySelector('.t2'), b = t.querySelector('.t2'); if (a && b) a.replaceWith(b); t.querySelectorAll('td[data-n]').forEach(function(x){ var y = rp.querySelector('td[data-n="' + x.dataset.n + '"]'); if (y && y.innerHTML !== x.innerHTML) y.innerHTML = x.innerHTML; }); var q = rp.querySelector('.quota'); if (q) q.remove(); }
 function paint(){
   if (!EMBED || moving) return;   // 움직이는 중 = stepGo 끝에서 한 번
   document.body.classList.toggle('narrow', innerWidth < WIDE_MIN);
@@ -780,7 +782,7 @@ var A = {
     box(n + '회기를 다시 만들까요?', '다시 만들면 글이 바뀌어요.\n' + (got.length ? '이 회기를 저장한 기록: ' + got.join(', ') : '이 회기를 저장한 기록은 없어요.'), [['닫기', 0, 'mclose'], ['다시 만들기', 1, 'redook:' + n]]); },
   redook: function(v){ boxClose(); start(S.kid, +v, +v, true); paint(); },
   print: function(v){ var k = S.kid, v2 = saveOf(k, v); if (!v2) return; popOff();
-    $('prn').innerHTML = pagesOf(k, v2).map(function(f){ return paper(k, f); }).join('');
+    $('prn').innerHTML = pagesOf(k, v2).map(function(f){ return paper(k, f); }).join(''); fitPages($('prn'));
     if (prnAfter) removeEventListener('afterprint', prnAfter);   // 지난 인쇄의 afterprint가 안 왔으면 떼고(한 번 인쇄에 printed 하나)
     var once1 = false, after = prnAfter = function(){ prnAfter = null; if (once1) return; once1 = true; removeEventListener('afterprint', after); $('prn').innerHTML = ''; printed(k, v2, 'PDF'); };   // 인쇄 창이 닫힌 뒤(기다려 주는지 WebView2마다 달라도 같게) — 미리보기 전에 종이를 비우지 않게
     addEventListener('afterprint', after);
@@ -790,7 +792,7 @@ var A = {
     S.hwBusy = true;
     fetch('form.hwpx', { cache: 'no-cache' }).then(function(r){ if (!r.ok) throw new Error('form'); return r.arrayBuffer(); }).then(function(buf){
       var pages = pagesOf(k, v2).map(function(f){ var rows = []; for (var n = f; n < f + 4 && n <= 48; n++) if (n >= v2.a && n <= v2.b && k.has[n] && k.t[n] != null) rows.push({ n: n, lines: ['미술치료: ' + (S.N[n - 1] || '')].concat(String(k.t[n]).split(/\r?\n+/)) }); else rows.push(null);
-        return { first: f, rows: rows }; });
+        return { first: f, rows: rows, memo: memoOf(k, f) }; });
       var out = HWPX.build(buf, pages), url = URL.createObjectURL(new Blob([out], { type: 'application/octet-stream' })), a = document.createElement('a');
       a.href = url; a.download = '상담일지초안_' + (k.no ? kidNo(k) + '_' : '') + kidName(k).replace(/\s+/g, '') + '_' + v2.a + (v2.b !== v2.a ? '-' + v2.b : '') + '회기.hwpx'; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function(){ URL.revokeObjectURL(url); }, 60000); S.hwBusy = false; toast('한글 파일을 내려받았어요\n다운로드 폴더를 열어 보세요', true); printed(k, v2, 'HWPX');

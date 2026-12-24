@@ -1,5 +1,5 @@
 /* 상담일지 초안 → 한글(HWPX) 파일 (12-20 밤, 유성 「다운로드 폴더의 상담일지.hwpx 확인. 양식은 그대로」)
-   틀 = case/form.hwpx — 대표님이 주신 서식에서 제목 옆 연월과 표 아래 비고란을 뺀 것(12-22 — 실제 일지와 다르게. 표 1개: 제공회차 / 상세내용, 1~4회차), 작성자 칸만 비우고 압축 없이(stored) 다시 묶은 것.
+   틀 = case/form.hwpx — 유성이 12-24에 고쳐 준 서식(표 1개 일곱 줄: 제공회차 / 상세내용, 1~4회차, 「☐ 비고란」, 비고 빈칸. 소제목 굵게)에서 글, 작성자, 날짜, 미리보기 글을 비우고 압축 없이(stored) 다시 묶은 것.
    그래서 이 파일은 압축을 풀지 않는다: 묶음 목록(central directory)을 읽고, Contents/section0.xml의 회차 칸에 글만 넣어, 다시 압축 없이 묶는다.
    종이 한 장 = 회기 넷(틀의 표 하나). 넷을 넘으면 제목 문단과 표를 복사해 다음 쪽(pageBreak)으로.
    브라우저와 node(시험) 둘 다에서 돈다 — 바깥 라이브러리 0. */
@@ -48,22 +48,26 @@
   // 맨 위 문단들(제목 + 빈 줄 둘 + 표)의 시작, 끝
   function tops(s){ var re = /<(\/?)hp:p\b[^>]*?(\/?)>/g, m, d = 0, L = []; while ((m = re.exec(s))) { if (m[1]) { d--; if (d === 0) L[L.length - 1].end = m.index + m[0].length; } else if (!m[2]) { if (d === 0) L.push({ start: m.index }); d++; } } return L; }
   // 상세내용 칸 = 글 문단들(줄마다 한 문단, 첫 줄 = 「미술치료: 활동」 — 화면 종이와 같게). 줄 배치(linesegarray)는 안 넣는다 = 한글이 열 때 다시 잰다
-  function cellParas(lines, pp, cp){ return lines.map(function(t){ return '<hp:p id="2147483648" paraPrIDRef="' + pp + '" styleIDRef="23" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="' + cp + '">' + (t ? '<hp:t>' + xesc(t) + '</hp:t>' : '') + '</hp:run></hp:p>'; }).join(''); }
+  function cellParas(lines, pp, cp, cp1){ return lines.map(function(t, i){ return '<hp:p id="2147483648" paraPrIDRef="' + pp + '" styleIDRef="23" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="' + (i ? cp : cp1) + '">' + (t ? '<hp:t>' + xesc(t) + '</hp:t>' : '') + '</hp:run></hp:p>'; }).join(''); }
   // 표 하나 채우기: rows = [{n, lines}] 넷까지(모자라면 그 칸은 회차 번호만, 글은 빈칸)
-  function fillTable(tbl, rows, first){
-    var trs = tbl.split(/(?=<hp:tr>)/);   // [0] = 표 머리, [1] = 제공회차/상세내용, [2..5] = 회차
+  function fillTable(tbl, rows, first, memo){
+    var trs = tbl.split(/(?=<hp:tr>)/);   // [0] = 표 머리, [1] = 제공회차/상세내용, [2..5] = 회차, [6] = ☐ 비고란, [7] = 비고 칸
     for (var i = 0; i < 4; i++) {
       var tr = trs[2 + i], r = rows[i], no = r ? r.n : first + i;
       tr = tr.replace(/<hp:t>\d+회차<\/hp:t>/, '<hp:t>' + no + '회차</hp:t>');
       var tcs = tr.split(/(?=<hp:tc )/), c = tcs[2];   // [1] = 회차 칸, [2] = 상세내용 칸
-      var pm = /<hp:p [^>]*paraPrIDRef="(\d+)"[\s\S]*?<hp:run charPrIDRef="(\d+)"/.exec(c);
+      var pm = /<hp:p [^>]*paraPrIDRef="(\d+)"/.exec(c), cs = c.match(/<hp:run charPrIDRef="\d+"/g).map(function(x){ return x.replace(/\D/g, ''); });   // 틀 칸의 첫 문단 = 소제목(굵게), 둘째 = 본문
       var a = c.indexOf('<hp:subList'), b = c.indexOf('>', a) + 1, z = c.indexOf('</hp:subList>');
-      tcs[2] = c.slice(0, b) + cellParas(r && r.lines.length ? r.lines : [''], pm ? pm[1] : '23', pm ? pm[2] : '15') + c.slice(z);
+      tcs[2] = c.slice(0, b) + cellParas(r && r.lines.length ? r.lines : [''], pm[1], cs[1], cs[0]) + c.slice(z);
       trs[2 + i] = tcs.join('');
+    }
+    if (memo) {   // 비고 = 틀 빈칸의 문단 꼴 그대로(가운데), 줄마다 한 문단
+      var m = trs[7], p = m.slice(m.indexOf('<hp:p '), m.indexOf('</hp:subList>')), pp = /paraPrIDRef="(\d+)"/.exec(p)[1], cp = /charPrIDRef="(\d+)"/.exec(p)[1];
+      trs[7] = m.replace(p, function(){ return cellParas(String(memo).split(/\r?\n/), pp, cp, cp); });
     }
     return trs.join('');
   }
-  // pages = [{first, rows:[{n, lines:[…]}]}] → 새 section0.xml
+  // pages = [{first, rows:[{n, lines:[…]}], memo}] → 새 section0.xml
   function fillSection(xml, pages){
     var L = tops(xml); if (L.length < 2) throw new Error('HWPX_FORM');
     var head = xml.slice(0, L[0].start), tail = xml.slice(L[L.length - 1].end), body = xml.slice(L[0].start, L[L.length - 1].end);
@@ -78,7 +82,7 @@
         chunk = chunk.replace(/<hp:tbl id="(\d+)"/, function(m, id){ return '<hp:tbl id="' + (+id + pi) + '"'; });
       }
       var a = chunk.indexOf('<hp:tbl'), z = chunk.indexOf('</hp:tbl>') + 9;
-      chunk = chunk.slice(0, a) + fillTable(chunk.slice(a, z), pg.rows, pg.first) + chunk.slice(z);
+      chunk = chunk.slice(0, a) + fillTable(chunk.slice(a, z), pg.rows, pg.first, pg.memo) + chunk.slice(z);
       out += chunk;
     });
     return head + out + tail;
