@@ -12,7 +12,11 @@
   · 근태 앱(attend/index.html)의 「상담일지 초안」 화면 안 창(iframe)으로만 산다 — 검사 결과 발송(result/)과 같은 틀(따로 열리면 앱으로 돌려보냄).
   · 신원 = 문의 채팅과 같은 서명(att_inq — 19가 등록 PC + 한유성 폰에서만 줌), 요청마다 새로 읽어 `inq`로 보냄. 29가 같은 키(INQ_KEY)로 확인.
     hello 답 `메뉴` = 앱 메뉴 칸 보이기(on/off). 서명이 안 맞으면(key) 행정은 off, 대표(보기 서명)는 칸을 보이고 이 화면에 「서명이 맞지 않아요」 — 실기기 첫 확인에서 메뉴 꺼짐과 가르려고.
-  · 아동 이름 칸은 없다(12-22 유성 「아동 이름을 넣는 칸은 빼도 돼」). 만든 아이 = 오른쪽 목록에서 번호(29 순번 「01」)와 특징으로 다시 찾아 이어 쓴다.
+  · 아동 이름 칸은 없다(12-22 유성 「아동 이름을 넣는 칸은 빼도 돼」). 만든 아이 = 번호(29 순번 「01」)와 특징으로 찾는다.
+  · 두 칸(12-24 유성 확정): 왼쪽 위 「새 아이 / 이어 쓰기」. 새 아이 = 넣는 칸 + 빈 오른쪽. 이어 쓰기 = 왼쪽 아이 목록(시간순, 성별순, 나이순 + 문장 단추, 기준을 바꾸면 첫 값으로), 오른쪽 종이 그대로(네 회기 한 장, 저장하기 한 단추).
+    오른쪽 위에 번호, 나이, 성별, 특징을 다시 쓰지 않는다(왼쪽에 다 있음 — 유성 12-20, 12-24 두 번). 그림 정본 = prototype/아청_상담사례_이어쓰기_오른쪽_4방향_프리뷰.html 2번(왼쪽 = 정한 모양).
+    화면 종이 = 한글 서식과 같은 꼴을 읽기 좋은 크기로 다시 그린 것(sheet), 인쇄 종이 = paper(A4) — 단추, 상태 글은 sheet에만 있어 저장 파일에 안 들어간다.
+    회기는 띄엄띄엄 있을 수 있다(9~12만, 가운데 빈 곳) — 「1회기부터 쭉」으로 셈하지 않는다.
   · 세부 정보(12-22 유성 「둘다 권장대로.」): 「다음」 → 왼쪽 칸이 바뀜(적은 값이 날아가 한 줄로 모임) → 미리 켜진 키워드 → 「초안 작성」. 키워드 이름과 부딪히는 짝 = 29 hello 「특성」(정본 = 29 특성.js, 이 파일엔 목록이 없다). 이어 쓰는 아이는 건너뜀.
     그림 정본 = prototype/아청_상담사례_세부정보_전환모션4방향_프리뷰.html(2번 + 가).
   · 만들기 = 작업 번호 j(att_cs_job). go 둘까지 같이, 답이 깨지면 state 먼저(saenggak case/case.js와 같은 규칙 — 그 판에서 옮김).
@@ -61,7 +65,7 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .rp{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0;position:relative}
 .body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:8px var(--side) 24px;scrollbar-width:none}
 .body::-webkit-scrollbar{display:none}
-.top64{padding-top:40px}
+.top64{padding-top:28px}
 .cta{flex:none;padding:10px var(--side) 16px;display:flex;flex-direction:column;gap:6px;background:#fff}
 h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;margin:0}
 
@@ -95,8 +99,6 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .ff input::placeholder{color:var(--g500);font-weight:500}
 .ff i{font-style:normal;font-size:var(--fs-body);color:var(--g600)}
 .ff:not(.up) i{visibility:hidden}
-.ff.lock input{color:var(--g700)}
-.ff.lock .tw2{border-bottom-color:var(--g100)}
 /* 첫 화면 왼쪽 = 판(pane) 하나, 「다음」 때만 옛 판과 새 판이 겹쳐 움직임 */
 .stage{flex:1;min-height:0;position:relative;overflow:hidden}
 .pane{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff}
@@ -114,26 +116,11 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .kw{border:0;border-radius:99px;background:var(--g100);color:var(--g700);font-size:var(--fs-sm);font-weight:500;min-height:36px;padding:0 10px;cursor:pointer;transition:background .15s,transform .08s}
 .kw:active{transform:scale(.96)}
 .kw.on{background:var(--green200);color:var(--green700);font-weight:600}
-.cands .resume{max-width:none;margin-bottom:28px}
-.cands .csub{font-size:var(--fs-body);color:var(--g600);margin:-14px 0 18px}
 .cands{padding:40px 32px 24px;max-width:560px;width:100%;margin:0 auto}
-.cands h2{font-size:var(--fs-h2);font-weight:700;line-height:1.4;margin:0 0 20px}
-.cand{border:1px solid var(--g200);border-radius:var(--r-md);padding:16px 18px;margin-bottom:10px;cursor:pointer;transition:border-color .15s,background .15s}
-.cand:active{transform:scale(.99)}
-.cand.on{border-color:var(--green600);background:var(--g50)}
-.cand.new{border-style:dashed}
-.cand .ct{display:flex;align-items:center;gap:8px}
-.cand .ct b{font-size:var(--fs-title);font-weight:700}
-.cand .st2{flex:none;font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;background:var(--green200);color:var(--green700)}
-.cand .cs{font-size:var(--fs-sm);color:var(--g600);margin-top:4px;line-height:1.5}
-.cand .lk{margin-top:6px;padding:4px 0;font-size:var(--fs-sm)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .chip{border:0;border-radius:99px;background:var(--g100);color:var(--g700);font-size:15px;font-weight:500;min-height:44px;padding:0 15px;cursor:pointer;transition:transform .08s,background .18s}
 .chip:active{transform:scale(.96)}
 .chip.on{background:var(--green500);color:#fff;font-weight:600}
-.chips.lock .chip{cursor:default}
-.chips.lock .chip:not(.on){color:var(--g400)}
-.chips.lock .chip:active{transform:none}
 .lab2{font-size:12.5px;font-weight:600;color:var(--g600);line-height:20px;margin-top:16px}
 /* 성별 = 세그(§4.9 — 흰 알약이 미끄러짐) */
 .seg{display:flex;position:relative;background:var(--g100);border-radius:var(--r-md);padding:4px;margin-top:6px}
@@ -141,36 +128,43 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .seg button{flex:1;position:relative;z-index:1;border:0;background:none;font-size:var(--fs-body);font-weight:500;color:var(--g700);border-radius:var(--r-sm);min-height:40px;cursor:pointer;transition:color .2s,transform .1s}
 .seg button.on{color:var(--green700);font-weight:600}
 .seg button:active{transform:scale(.96)}
-.seg.lock button{cursor:default}
-.seg.lock button:not(.on){color:var(--g400)}
-.seg.lock button:active{transform:none}
 .two{display:flex;align-items:flex-end;gap:10px;margin-top:14px}
 .two .ff{flex:1;margin-top:0}
 .two .tilde{padding-bottom:10px;color:var(--g500);font-size:18px}
 .err{font-size:var(--fs-sm);color:var(--red);line-height:1.5;margin-top:4px}
 
-/* 왼쪽 목록 */
-.kidfix{padding:4px 24px 14px;flex:none}
-.kidfix b{display:block;font-size:var(--fs-h2);font-weight:700;letter-spacing:-.5px;line-height:1.35}
-.kidfix span{display:block;font-size:var(--fs-body);color:var(--g600);margin-top:2px}
-.mlist{display:flex;flex-direction:column}
-.mrow{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:13px 10px;cursor:pointer;border-radius:12px;color:var(--g900)}
-.mrow + .mrow{box-shadow:0 -1px 0 var(--g100)}
-.mrow .no{flex:none;width:28px;font-size:var(--fs-body);font-weight:600;color:var(--g600);font-variant-numeric:tabular-nums}
-.mrow .n{flex:1;min-width:0;font-size:var(--fs-body);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mrow.cur{background:var(--green100)}
-.mrow.cur .n,.mrow.cur .no{color:var(--green800);font-weight:600}
-.mrow.none2 .n,.mrow.none2 .no{color:var(--g400)}
-.mrow.ing{background:var(--green100);border-radius:0}
-.mrow.ing.g1{border-radius:12px 12px 0 0}
-.mrow.ing.g4{border-radius:0 0 12px 12px}
-.mrow.ing.g1.g4{border-radius:12px}
-.mrow.ing .n,.mrow.ing .no{color:var(--green800);font-weight:600}
-.mrow.ing + .mrow.ing{box-shadow:none}
-.mrow .st2{flex:none;font-size:12px;font-weight:500;border-radius:6px;padding:1px 7px}
-.mrow .st2.ing{background:var(--green100);color:var(--green700)}
-.mrow .st2.wait{color:var(--g500)}
-.mrow .st2.stop{background:var(--warn-weak-bg);color:var(--warn-weak-fg)}
+/* 새 아이 / 이어 쓰기 */
+.tbs{flex:none;padding:4px var(--side) 0}
+.mseg,.kseg{display:flex;position:relative;background:var(--g100);border-radius:var(--r-md);padding:4px}
+.mseg .mp,.kseg .mp{position:absolute;top:4px;bottom:4px;left:4px;background:#fff;border-radius:var(--r-sm);box-shadow:0 1px 4px rgba(0,0,0,.1);transition:transform .32s cubic-bezier(.22,.85,.25,1)}
+.mseg .mp{width:calc((100% - 8px)/2)}
+.mseg button,.kseg button{flex:1;position:relative;z-index:1;border:0;background:none;font-size:var(--fs-body);font-weight:500;color:var(--g700);min-height:40px;padding:0;cursor:pointer;transition:color .2s}
+.mseg button.on{color:var(--green700);font-weight:600}
+.kseg{border-radius:99px;padding:3px;margin-top:6px}
+.kseg .mp{top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:99px}
+.kseg button{font-size:var(--fs-sm);min-height:30px}
+.kseg button.on{color:var(--g900);font-weight:600}
+.say{display:flex;align-items:center;gap:6px;width:calc(100% + 48px);margin:4px -24px 4px;height:36px;border:0;background:none;padding:0;font-size:14.5px;font-weight:600;color:var(--green700);cursor:pointer;white-space:nowrap}
+.say:before,.say:after{content:"";flex:1;height:1px;background:var(--g200)}
+.say:before{margin-right:8px}.say:after{margin-left:8px}
+.say svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
+.say:active svg{transform:scale(.8)}
+
+/* 왼쪽 목록 = 만든 아이 */
+.body.klist{padding:0 12px 20px}
+.day{font-size:13px;font-weight:600;color:var(--g600);padding:16px 12px 4px}
+.day:first-child{padding-top:8px}
+.krow{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:11px 12px;border-radius:12px;box-shadow:inset 0 -1px 0 var(--g100);cursor:pointer;color:var(--g900)}
+.krow:hover{background:var(--g50)}
+.krow.on{background:var(--green100);box-shadow:none}
+.krow .no{flex:none;width:28px;font-weight:600;color:var(--g600);font-variant-numeric:tabular-nums}
+.krow .m{flex:1;min-width:0}
+.krow b{display:block;font-weight:600}
+.krow small{display:block;font-size:13px;color:var(--g600);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.krow .c{flex:none;font-size:var(--fs-sm);color:var(--g700)}
+.krow .st2{flex:none;font-size:12px;font-weight:500;border-radius:6px;padding:1px 7px;background:var(--green100);color:var(--green700)}
+.krow.on .st2.ing{background:var(--green200)}
+.krow .st2.stop{background:var(--warn-weak-bg);color:var(--warn-weak-fg)}
 .dots{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}
 .dots i{width:4px;height:4px;border-radius:50%;background:currentColor;animation:dt 1s infinite ease-in-out}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
@@ -181,18 +175,48 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .sft{background:linear-gradient(to top,rgba(25,31,40,0) 0%,rgba(25,31,40,.028) 100%),linear-gradient(to top,rgba(25,31,40,0) 58%,rgba(25,31,40,.058) 100%)}
 
 /* 오른쪽 */
-.rhd{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:12px;min-height:64px;padding:10px 24px 0}
-.rhd .tl{margin-right:auto;font-size:var(--fs-sm);color:var(--g600)}
-.rhd .tl.warn{color:var(--warn-weak-fg)}
-.read{max-width:640px;margin:0 auto;width:100%}
-.art h2{font-size:var(--fs-h2);font-weight:700;letter-spacing:-.5px;line-height:1.35;margin:0}
-.art h2 em{display:block;font-style:normal;color:var(--green700);font-size:var(--fs-body);font-weight:600;letter-spacing:-.2px;margin-bottom:2px}
-.art p{font-size:var(--fs-title);line-height:1.75;color:var(--g800);margin:14px 0 0;white-space:pre-line;-webkit-user-select:text;user-select:text}
+.t2{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;height:72px;padding:8px 24px 0 20px}
+.pgr{position:relative;display:flex;align-items:center;flex:none}
+.ar{width:36px;height:44px;border:0;background:none;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--g800);cursor:pointer;padding:0}
+.ar:hover,.pk:hover{background:var(--g50)}
+.ar svg,.pk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ar[aria-disabled=true]{opacity:.25;cursor:default;background:none}
+.pk{width:132px;height:44px;border:0;background:none;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:var(--fs-title);font-weight:700;letter-spacing:-.3px;color:var(--g900);cursor:pointer;padding:0;font-variant-numeric:tabular-nums}
+.pk svg{width:17px;height:17px}
+.acts{position:relative;display:flex;gap:8px;flex:none}
+.acts .wbtn{padding:0 13px}.acts .btn.sm{padding:0 14px}
+.pp{position:absolute;top:50px;z-index:12;background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(25,31,40,.18);padding:10px}
+.p12{left:0;display:grid;grid-template-columns:repeat(3,104px);gap:2px}
+.p12 button{height:38px;border:0;background:none;border-radius:10px;font-size:14px;color:var(--g800);cursor:pointer;padding:0;font-variant-numeric:tabular-nums}
+.p12 button:hover{background:var(--g50)}
+.p12 .no0{color:var(--g500)}
+.p12 .on{background:var(--green200);color:var(--green700);font-weight:600}
+.psv{right:0;width:304px;padding:6px 16px}
+.sv{padding:12px 0}.sv + .sv{border-top:1px solid var(--g100)}
+.sv .l{display:flex;align-items:center;gap:6px}
+.sv b{flex:1;min-width:0;font-weight:600}
+.sv small{display:block;font-size:13px;color:var(--g600);line-height:1.5;font-weight:400}
+.sv .wbtn{min-height:38px;padding:0 12px;font-size:14px;border-radius:12px;box-shadow:none}
+/* 화면 종이(읽는 크기) — 저장, 인쇄는 .a4 */
+.body.shb{padding:0 24px 20px}
+.pa{max-width:660px;margin:0 auto;border:1px solid var(--g200);background:#fff;padding:26px 26px 30px}
+.pt{display:block;font-size:19px;font-weight:700;letter-spacing:-.4px;margin-bottom:10px}
+.pa table{width:100%;border-collapse:collapse;table-layout:fixed}
+.pa th,.pa td{border:1px solid var(--g800);padding:9px 11px;font-size:var(--fs-sm);line-height:1.6;vertical-align:top;text-align:left;font-weight:400}
+.pa thead th{background:var(--g100);text-align:center;font-weight:600;padding:5px 4px}
+.pa tbody th{text-align:center;vertical-align:middle;font-weight:600;padding:9px 4px}
+.pa td{height:132px}
+.pa .sub2{font-size:14.5px;font-weight:600;margin-bottom:2px}
+.pa .tx{white-space:pre-line;-webkit-user-select:text;user-select:text}
+.pa .lk{font-size:13px;padding:6px 0 0;margin:0}
+.cst b{display:block;font-size:14.5px;font-weight:600}
+.cst p{margin:2px 0 0;color:var(--g600)}
+.cst.dim b{color:var(--g600);font-weight:500}
+.cst .wbtn{min-height:38px;padding:0 12px;font-size:14px;border-radius:12px;margin-top:10px}
 .lk{border:0;background:none;font-size:var(--fs-body);font-weight:500;color:var(--g600);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--g400);padding:10px 0;cursor:pointer;margin-top:18px}
-.foot{flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 16px 14px}
-.nav{display:flex;align-items:center;gap:6px;border:0;background:none;color:var(--g800);font-size:16px;font-weight:500;min-height:48px;padding:0 8px;cursor:pointer}
-.nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.nav[aria-disabled=true]{visibility:hidden}
+/* 이어 쓰기 창 */
+.ctw{display:flex;align-items:flex-end;gap:10px;margin:14px 0 2px}
+.ctw .ff{flex:1;margin:0}.ctw .tilde{padding-bottom:10px;color:var(--g500);font-size:18px}
 .mid{display:flex;align-items:center;justify-content:center}
 .state{text-align:center;padding:0 8px 40px}
 .state b{display:block;font-size:var(--fs-title);font-weight:700;margin-top:14px}
@@ -214,11 +238,7 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .rp.hasq{padding-bottom:58px}   /* 남은 양 막대 자리(바닥 20 + 줄) — 글, 종이, 아래 넘김 단추가 그 밑으로 안 들어감 */
 .state .quota>b{display:inline;margin:0;font-size:var(--fs-sm)}
 
-/* 종이 = 4회기 한 쪽(A4 794×1123) */
-.pagesW{flex:1;min-height:0;overflow:auto;padding:4px 24px 30px;background:#fff;scrollbar-width:none}
-.pagesW::-webkit-scrollbar{display:none}
-.zm{transform-origin:top center}
-.pgtag{font-size:var(--fs-caption);color:var(--g600);text-align:center;margin:-10px 0 8px}
+/* 인쇄 종이 = 4회기 한 쪽(A4 794×1123) */
 .a4{width:210mm;height:297mm;padding:53px;margin:0 auto 18px;background:#fff;border:1px solid var(--g200);overflow:hidden;color:#000;font-family:'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif;line-height:1.5}
 .a4 .r-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
 .a4 .r-title{font-size:24px;font-weight:700;letter-spacing:-.8px;white-space:nowrap}
@@ -278,7 +298,7 @@ body.narrow #narrow{display:flex}
     <div class="body mid"><div class="state"><div class="ill"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 21h8"/></svg></div><b>행정앱 업데이트가 필요해요</b></div></div>
   </div>
   <div class="mdim" id="mdim" data-a="mclose"></div>
-  <div class="cmodal" id="cmodal" role="dialog"><div class="mt2" id="cmT"></div><div class="ms2" id="cmS"></div><div class="mbtns" id="cmR"></div></div>
+  <div class="cmodal" id="cmodal" role="dialog" inert><div class="mt2" id="cmT"></div><div class="ms2" id="cmS"></div><div class="mbtns" id="cmR"></div></div>
   <div class="atoast" id="atoast" role="status"><i><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></i><span></span></div>
 </div>
 <div id="prn"></div>
@@ -295,6 +315,7 @@ var ICON = {
   back: '<svg class="li" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
   min: '<svg class="li" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>',
   menu: '<svg class="li" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+  sw: '<svg viewBox="0 0 24 24"><path d="M8 4v15"/><polyline points="4 15 8 19 12 15"/><path d="M16 20V5"/><polyline points="12 9 16 5 20 9"/></svg>', dn: '<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>',
   lt: '<svg viewBox="0 0 24 24"><polyline points="15 6 9 12 15 18"/></svg>', rt: '<svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg>',
   doc: '<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
   mk: '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>',
@@ -370,13 +391,13 @@ function read(b){ return new Promise(function(res, rej){ var started = 0, inflig
 var S = {
   on: null, vis: false, keyBad: false, boot: 'wait',   // boot = wait | ok | fail | key
   N: [], left: null, viewer: false,
-  scr: 'home', f: { age: '', sex: '모름', n: '', to: '' }, known: null, err: {},   // known = 이어 쓸 아이(KIDS의 그것)
+  tab: 'new', f: { age: '', sex: '모름', n: '', to: '' }, err: {},   // tab = new(새 아이) | cont(이어 쓰기)
   step: 'base', TR: null, tr: null, trAuto: true, segPrev: 0,
-  kid: null, read: 1, view: null, modal: null, keepL: false, listTo: false, scrollTo: 0
+  kid: null, band: 1, sk: 't', sv: 0, pop: '', dated: false, topL: false, topR: false, showN: 0, tabPrev: 0, skPrev: 0   // kid = 이어 쓰기에서 고른 아이, band = 보이는 종이 첫 회기, sk/sv = 정렬 기준/값, pop = 펼친 것(pg | save)
 };
-var KIDS = {};   // 아이 번호 → { id, age, sex, has:{n:1}, t:{n:글}, loaded, prints:[], last:{a,b}, no:순번, tr:특징 글 }
-function kidOf(id, row){ var k = KIDS[id]; if (!k) k = KIDS[id] = { id: id, age: 0, sex: '', has: {}, t: {}, loaded: false, prints: [], last: null, no: 0, tr: '' };
-  if (row) { if (row.나이) k.age = +row.나이; if (row.성별) k.sex = row.성별; (row.있는회기 || []).forEach(function(n){ k.has[n] = 1; }); if (row.출력) k.prints = row.출력; if (row.순번) k.no = +row.순번; if (row.의뢰사유) k.tr = String(row.의뢰사유); }
+var KIDS = {};   // 아이 번호 → { id, age, sex, has:{n:1}, t:{n:글}, loaded, prints:[], last:{a,b}, no:순번, tr:특징 글, at:만든 날 }
+function kidOf(id, row){ var k = KIDS[id]; if (!k) k = KIDS[id] = { id: id, age: 0, sex: '', has: {}, t: {}, loaded: false, prints: [], no: 0, tr: '', at: '' };
+  if (row) { if (row.나이) k.age = +row.나이; if (row.성별) k.sex = row.성별; (row.있는회기 || []).forEach(function(n){ k.has[n] = 1; }); if (row.출력) k.prints = row.출력; if (row.순번) k.no = +row.순번; if (row.의뢰사유) k.tr = String(row.의뢰사유); if (row.만든때) { k.at = String(row.만든때); S.dated = true; } }
   return k; }
 function mergeKids(rows){ (rows || []).forEach(function(r){ kidOf(r.번호, r); }); }
 
@@ -430,18 +451,19 @@ function quota(plan){ var q = S.left; if (!q || !q.전체) return '';
   return '<div class="quota"><span class="ql">이번 달 남은 양</span><div class="qbar"><i style="width:' + w(q.회기) + '"></i>' + (pc ? '<s style="left:' + w(q.회기 - pc) + ';width:' + w(pc) + '"></s>' : '') + '</div><b>' + q.회기 + ' / ' + q.전체 + '회기</b></div>'; }
 
 // ── 첫 화면 ──
-function ff(key, lab, up, ph, unit, val, lock){ var on = !!val;
-  return '<div class="ff' + (on ? ' up' : '') + (lock ? ' lock' : '') + '" data-ph0="' + lab + '" data-ph1="' + ph + '"><label>' + up + '</label><div class="tw2"><input data-in="' + key + '" ' + 'inputmode="numeric" maxlength="2" autocomplete="off"' + (lock ? ' readonly' : '') + ' placeholder="' + (on ? ph : lab) + '" value="' + esc(val || '') + '">' + (unit ? '<i>' + unit + '</i>' : '') + '</div></div>'; }
+function ff(key, lab, up, ph, unit, val){ var on = !!val;
+  return '<div class="ff' + (on ? ' up' : '') + '" data-ph0="' + lab + '" data-ph1="' + ph + '"><label>' + up + '</label><div class="tw2"><input data-in="' + key + '" ' + 'inputmode="numeric" maxlength="2" autocomplete="off" placeholder="' + (on ? ph : lab) + '" value="' + esc(val || '') + '">' + (unit ? '<i>' + unit + '</i>' : '') + '</div></div>'; }
+function tabs(){ var c = S.tab === 'cont' ? 1 : 0; return '<div class="tbs"><div class="mseg"><span class="mp" style="transform:translateX(' + (c * 100) + '%)"></span>' + [['new', '새 아이'], ['cont', '이어 쓰기']].map(function(x, i){ return '<button class="' + (c === i ? 'on' : '') + '" aria-pressed="' + (c === i) + '" data-a="tab:' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>'; }
 function lastDone(k){ var m = 0; Object.keys(k.has).forEach(function(n){ if (+n > m) m = +n; }); return m; }
 function canGo(){ return !!(S.f.age && S.f.n); }
 function homeL(){ return '<div class="stage"><div class="pane">' + (S.step === 'dt' ? dtL() : baseL()) + '</div></div>'; }
-function baseL(){ var f = S.f, lock = !!S.known, gi = gOf(f.age), si = ['모름', '남', '여'].indexOf(f.sex);
-  return '<div class="body homeB top64"><h1>어떤 상담일지 초안이<br>필요해요?</h1><div class="bot">'
-    + ff('age', '나이', '나이', '', '세', f.age, lock) + (S.err.age ? '<div class="err">' + S.err.age + '</div>' : '')
-    + '<div class="chips band' + (lock ? ' lock' : '') + '">' + GR.map(function(x, i){ return '<button class="chip' + (gi === i ? ' on' : '') + '" data-a="' + (lock ? 'nop' : 'band:' + i) + '">' + x[0] + '</button>'; }).join('') + '</div>'
-    + '<div class="lab2">성별</div><div class="seg' + (lock ? ' lock' : '') + '"><span class="pl" style="transform:translateX(' + (si * 100) + '%)"></span>' + [['모름', '모름'], ['남', '남자'], ['여', '여자']].map(function(x){ return '<button class="' + (f.sex === x[0] ? 'on' : '') + '" data-a="' + (lock ? 'nop' : 'sx:' + x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>'
+function baseL(){ var f = S.f, gi = gOf(f.age), si = ['모름', '남', '여'].indexOf(f.sex);
+  return tabs() + '<div class="body homeB top64"><h1>어떤 상담일지 초안이<br>필요해요?</h1><div class="bot">'
+    + ff('age', '나이', '나이', '', '세', f.age) + (S.err.age ? '<div class="err">' + S.err.age + '</div>' : '')
+    + '<div class="chips band">' + GR.map(function(x, i){ return '<button class="chip' + (gi === i ? ' on' : '') + '" data-a="band:' + i + '">' + x[0] + '</button>'; }).join('') + '</div>'
+    + '<div class="lab2">성별</div><div class="seg"><span class="pl" style="transform:translateX(' + (si * 100) + '%)"></span>' + [['모름', '모름'], ['남', '남자'], ['여', '여자']].map(function(x){ return '<button class="' + (f.sex === x[0] ? 'on' : '') + '" data-a="sx:' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>'
     + '<div class="two">' + ff('n', '시작 회기', '시작 회기', '', '회기', f.n) + '<span class="tilde">~</span>' + ff('to', '끝 회기', '끝 회기 (선택)', '', '회기', f.to) + '</div>' + (S.err.n ? '<div class="err">' + S.err.n + '</div>' : '')
-    + '</div></div><div class="cta"><button class="btn' + (canGo() ? '' : ' off') + '" data-a="find" id="goFind">' + (lock ? '초안 작성' : '다음') + '</button></div>'; }
+    + '</div></div><div class="cta"><button class="btn' + (canGo() ? '' : ' off') + '" data-a="find" id="goFind">' + '다음</button></div>'; }
 // ── 세부 정보 ── 고른 것 = S.tr {h, g}(29 특성 이름 그대로 보냄). 둘 다 비워도 만들 수 있음(29가 알아서 고름)
 function trName(x){ var m = S.TR && S.TR.어린이름; return +S.f.age <= 6 && m && m[x] ? m[x] : x; }
 function trText(){ return S.tr ? S.tr.h.concat(S.tr.g).map(trName).join(', ') : ''; }
@@ -458,11 +480,11 @@ function dtL(){ var T = S.TR, kws = function(s){ return '<div class="kws">' + T[
 var moving = false;
 function stepGo(v){ if (moving || S.step === v) return; var stage = document.querySelector('#lp .stage'), old = stage && stage.querySelector('.pane'), f = v === 'dt';
   S.step = v; var calm = false; try { calm = matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) { }
-  if (!old || calm || !old.animate) { S.keepL = true; return paint(); }
+  if (!old || calm || !old.animate) { S.topL = true; return paint(); }
   if (document.activeElement && stage.contains(document.activeElement)) document.activeElement.blur();
   moving = true; var nw = document.createElement('div'), W = [], over = false; nw.className = 'pane clear'; nw.innerHTML = f ? dtL() : baseL(); stage.appendChild(nw); document.querySelectorAll('#lp .sfb,#lp .sft').forEach(function(x){ x.remove(); });
   var an = function(e, k, ms, ea, dl){ W.push(e.animate(k, { duration: ms, easing: ea || 'cubic-bezier(.22,.7,.25,1)', delay: dl || 0, fill: 'both' }).finished.then(function(){ if (e.className === 'fly') e.remove(); })); };   // 날아온 글자는 닿으면 지움(요약 줄이 이어받음)
-  var BASE = 'h1,.ff,.band,.lab2,.seg,.tilde,.cta', DT = '.hrow,.gt,.kw,.cta';
+  var BASE = '.tbs,h1,.ff,.band,.lab2,.seg,.tilde,.cta', DT = '.hrow,.gt,.kw,.cta';
   old.querySelectorAll(f ? BASE : '.sum,' + DT).forEach(function(e){ an(e, [{ opacity: 1 }, { opacity: 0 }], 160, 'ease-out'); });
   nw.querySelectorAll(f ? DT : BASE).forEach(function(e, i){ an(e, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], f ? 340 : 300, null, f ? 350 + i * 12 : 260); });
   var from = f ? old : nw, to = f ? nw : old, L = stage.getBoundingClientRect(); if (f) an(nw.querySelector('.sum'), [{ opacity: 0 }, { opacity: 1 }], 60, 'linear', 430);
@@ -470,89 +492,120 @@ function stepGo(v){ if (moving || S.step === v) return; var stage = document.que
     var c = document.createElement('div'); c.className = 'fly'; c.textContent = g.textContent.trim(); stage.appendChild(c); var lead = p[0] === 'sx' ? t.width - c.offsetWidth * .8333 : 0;   // 성별 앞 한 칸
     var p0 = 'translate(' + (a.left - L.left + (p[0] === 'sx' ? a.width / 2 - c.offsetWidth / 2 : 0)) + 'px,' + (a.top - L.top + (a.height - 24) / 2) + 'px)', p1 = 'translate(' + (t.left - L.left + lead) + 'px,' + (t.top - L.top + (t.height - 20) / 2) + 'px) scale(.8333)', k = [{ transform: p0, color: '#191f28' }, { transform: p1, color: '#6b7684' }];
     an(c, f ? k : k.reverse(), 430, 'cubic-bezier(.4,0,.15,1)'); });
-  var end = function(){ if (over) return; over = true; moving = false; S.keepL = true; paint(); };
+  var end = function(){ if (over) return; over = true; moving = false; S.topL = true; paint(); };
   Promise.all(W).then(end, end); setTimeout(end, 1600); }   // 창이 가려져 움직임이 멈춰도 끝은 난다
-function planCount(){ var a = +S.f.n, b = S.f.to === '' ? a : +S.f.to; if (!a || !b || b < a) return 0; var k = S.known, c = 0;
-  for (var n = a; n <= Math.min(48, b); n++) if (!(k && k.has[n])) c++; return c; }
-function homeR(){
+function planCount(){ var a = +S.f.n, b = S.f.to === '' ? a : +S.f.to; return !a || !b || b < a ? 0 : Math.max(0, Math.min(48, b) - a + 1); }
+function bootR(){
   if (S.boot === 'key') return stateBox(ICON.lock, '서명이 맞지 않아요', '29 스크립트 속성 INQ_KEY가 근태(19)와 같은 값인지 확인해 주세요.');
   if (S.boot === 'fail') return stateBox(ICON.retry, '불러오지 못했어요', '잠시 뒤 다시 시도해 주세요', '<button class="wbtn" data-a="reboot">다시 시도</button>');
-  var p = pendKid(), L = kidRows(); if (!p && !L.length) return stateBox(ICON.doc, '나이와 회기를 넣어 주세요', '');
-  return '<div class="body cands">' + (p ? '<div class="resume"><b>' + esc(kidTitle(p.k)) + ' ' + rng(p.a, p.b) + '를 만들다 멈췄어요</b><p>창을 닫으면 만들기가 멈춰요. 여기서 이어서 만들 수 있어요.</p><button class="wbtn" data-a="resume">' + ICON.mk + '이어서 만들기</button></div>' : '') + candR(L) + '</div>'; }
-function kidRows(){ return Object.keys(KIDS).map(function(i){ return KIDS[i]; }).sort(function(a, b){ return b.no - a.no; }); }   // 새로 만든 아이가 맨 위
-function rngHas(k){ var L = Object.keys(k.has).map(Number).sort(function(a, b){ return a - b; }); if (!L.length) return '아직 회기 없음'; return (L.length === L[L.length - 1] - L[0] + 1 ? rng(L[0], L[L.length - 1]) : L.length + '개 회기') ; }
-function candR(L){ if (!L.length) return '';
-  return '<h2>만든 아이</h2><p class="csub">고르면 그 아이로 이어서 써요</p>'
-    + (S.known ? '<div class="cand new" data-a="picknew"><div class="ct"><b>새 아이로 만들어요</b></div></div>' : '')
-    + L.map(function(k){ var on = S.known === k, pr = (k.prints || []).slice(-1)[0];
-      return '<div class="cand' + (on ? ' on' : '') + '" data-a="pick:' + esc(k.id) + '"><div class="ct"><b>' + esc(kidTitle(k)) + '</b>' + (on ? '<span class="st2 ing">고름</span>' : '') + '</div>'
-        + (k.tr ? '<div class="cs">' + esc(k.tr) + '</div>' : '') + '<div class="cs">' + esc(rngHas(k)) + (pr ? ', ' + esc(dayTxt(pr.때)) + ' ' + esc(rng(+pr.부터, +pr.까지)) + ' 출력' : '') + '</div>'
-        + (lastDone(k) ? '<button class="lk" data-a="see:' + esc(k.id) + '">지난 글 보기</button>' : '') + '</div>'; }).join(''); }
+  return ''; }
+function homeR(){ var x = bootR(); if (x) return x; var p = pendKid();
+  if (!p) return stateBox(ICON.doc, '나이와 회기를 넣어 주세요', '');
+  return '<div class="body cands"><div class="resume"><b>' + esc(kidTitle(p.k)) + ' ' + rng(p.a, p.b) + '를 만들다 멈췄어요</b><p>창을 닫으면 만들기가 멈춰요. 여기서 이어서 만들 수 있어요.</p><button class="wbtn" data-a="resume">' + ICON.mk + '이어서 만들기</button></div></div>'; }
 
-// ── 읽기, 출력 ──
+// ── 이어 쓰기 왼쪽 = 만든 아이 목록 ── 기준 셋 + 문장(누르면 다음 값). 성별순, 나이순 = 고른 묶음이 위로, 나머지는 그 아래(유성 12-24 「여자를 고르면 여자아이를 위로」)
+var KEYS = ['t', 's', 'a'];
+var SRT = { t: ['시간순', ['최근에 만든 아이부터', '먼저 만든 아이부터']], s: ['성별순', ['성별을 안 정한 아이부터', '남자아이부터', '여자아이부터']], a: ['나이순', ['유치원 아이부터', '저학년 아이부터', '고학년 아이부터']] };
+var GNM = { s: ['성별 모름', '남자아이', '여자아이'], a: ['유치원', '저학년', '고학년'] };
+function today(back){ var d = new Date(Date.now() - (back || 0) * 864e5), z = function(x){ return ('0' + x).slice(-2); }; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
+function dayLab(t){ t = String(t || '').slice(0, 10); return t === today(0) ? '오늘' : t === today(1) ? '어제' : esc(dayTxt(t)); }
+function kidRows(){ var L = Object.keys(KIDS).map(function(i){ return KIDS[i]; }), o = function(k){ return k.no || 1e9; }; if (job && !job.k.id) L.push(job.k); return L.sort(function(a, b){ return o(b) - o(a); }); }   // 새로 만든 아이가 맨 위. 번호를 받기 전(시작을 보낸 직후) 아이도 맨 위
+function groups(){ var L = kidRows(), o = [];
+  if (S.sk === 't') { if (S.sv) L.reverse(); L.forEach(function(k){ var d = S.dated ? dayLab(k.at) : '', g = o[o.length - 1]; if (g && g[0] === d) g[1].push(k); else o.push([d, [k]]); }); return o; }   // 만든 날이 안 온 판의 29 = 날짜 줄 없이
+  var of = S.sk === 's' ? function(k){ return Math.max(0, ['모름', '남', '여'].indexOf(k.sex)); } : function(k){ return Math.max(0, gOf(k.age)); };
+  for (var j = 0; j < 3; j++) { var x = (S.sv + j) % 3, M = L.filter(function(k){ return of(k) === x; });
+    if (M.length) o.push([GNM[S.sk][x] + ' ' + M.length + '명', M]); else if (!j) o.push([SRT[S.sk][1][x].replace(/부터$/, '') + '가 아직 없어요', []]); }
+  return o; }
+function kidTag(k){ var J = job && job.k === k ? job : null, cap = function(w){ return '<span class="st2 stop">' + w + '</span>'; };
+  if (J && J.run) return '<span class="st2 ing">만드는 중' + DOTS + '</span>';
+  if (J) return cap(J.why === 'cap' || J.why === 'day' ? '한도' : '멈춤');
+  return !job && pend && pend.kid === k.id ? cap('멈춤') : k.stop ? cap('한도') : ''; }
+function madeOf(k){ return Object.keys(k.has).map(Number).sort(function(a, b){ return a - b; }); }
+function howFar(k){ var L = madeOf(k), z = L[L.length - 1]; if (!L.length) return '아직 없음'; return L.length !== z - L[0] + 1 ? L.length + '개 회기' : L[0] === 1 ? z + '회기까지' : rng(L[0], z); }
+function contL(){ var i = KEYS.indexOf(S.sk), g = groups();
+  return tabs() + '<div class="tbs"><div class="kseg"><span class="mp" style="transform:translateX(' + (i * 100) + '%)"></span>' + KEYS.map(function(x){ return '<button class="' + (S.sk === x ? 'on' : '') + '" aria-pressed="' + (S.sk === x) + '" data-a="sk:' + x + '">' + SRT[x][0] + '</button>'; }).join('') + '</div>'
+    + '<button class="say" data-a="sv">' + SRT[S.sk][1][S.sv] + ICON.sw + '</button></div><div class="body klist">'
+    + g.map(function(x){ return (x[0] ? '<div class="day">' + x[0] + '</div>' : '') + x[1].map(function(k){ return '<button class="krow' + (S.kid === k ? ' on' : '') + '" data-a="kid:' + esc(k.id || '') + '"><span class="no">' + kidNo(k) + '</span><span class="m"><b>' + esc(kidName(k)) + '</b>' + (k.tr ? '<small>' + esc(k.tr) + '</small>' : '') + '</span>' + (kidTag(k) || '<span class="c">' + howFar(k) + '</span>') + '</button>'; }).join(''); }).join('') + '</div>'; }
+
+// ── 이어 쓰기 오른쪽 = 종이 그대로(네 회기 한 장) ──
 function stOf(k, n){
   var J = job; if (J && J.k === k && J.redo && J.run && n === J.from) return 'ing';   // 다시 만들기 = 옛 글이 있어도 「만드는 중」
+  if (!J && pend && pend.kid === k.id && !pend.redo && n >= pend.from && n <= pend.to && !k.has[n]) return 'stop';   // 창을 닫아 멈춘 작업
   if (k.has[n]) return 'done';
   if (!J || J.k !== k) return k.stop && k.stop[n] ? k.stop[n] : '';
-  if (n < J.from || n > J.to || (J.redo && n !== J.from)) return '';
+  if (n < J.from || n > J.to || J.redo) return '';
   if (!J.run) return J.why === 'cap' || J.why === 'day' ? 'cap' : 'stop';
   return n === curN(J) ? 'ing' : 'wait'; }
-function stTag(s){ return s === 'ing' ? '<span class="st2 ing">만드는 중' + DOTS + '</span>' : s === 'wait' ? '<span class="st2 wait">차례 기다림</span>' : s === 'stop' ? '<span class="st2 stop">멈춤</span>' : s === 'cap' ? '<span class="st2 stop">한도</span>' : ''; }
-function kidL(){ var k = S.kid, out = S.scr === 'out', pg = out ? outPages() : [];
-  var inOut = function(n){ return out && n >= pg[0] && n <= Math.min(48, pg[pg.length - 1] + 3); };
-  var h = '<div class="kidfix"><b>' + esc(kidTitle(k)) + '</b>' + (k.tr ? '<span>' + esc(k.tr) + '</span>' : '') + '</div><div class="body" style="padding:4px 12px 16px"><div class="mlist">';
-  for (var n = 1; n <= 48; n++) { var s = stOf(k, n), ing = inOut(n);
-    h += '<button class="mrow' + (!out && n === S.read ? ' cur' : '') + (ing ? ' ing' + ((n - 1) % 4 === 0 || n === pg[0] ? ' g1' : '') + (n % 4 === 0 || n === 48 ? ' g4' : '') : '') + (s === '' ? ' none2' : '') + '" data-a="rd:' + n + '"><span class="no">' + n + '</span><span class="n">' + esc(S.N[n - 1] || '') + '</span>' + stTag(s) + '</button>'; }
-  return h + '</div></div>'; }
-function footNav(n){ var k = S.kid, ok = function(m){ return m >= 1 && m <= 48 && !!k.has[m]; };
-  return '<div class="foot"><button class="nav" data-a="rd:' + (n - 1) + '" aria-disabled="' + !ok(n - 1) + '">' + ICON.lt + (n - 1) + '회기</button><button class="nav" data-a="rd:' + (n + 1) + '" aria-disabled="' + !ok(n + 1) + '">' + (n + 1) + '회기' + ICON.rt + '</button></div>'; }
-function readR(){ var k = S.kid, n = S.read, s = stOf(k, n);
-  var head = '<div class="rhd"><button class="wbtn" data-a="out">' + ICON.mk + '만들기</button></div>';
-  if (s === 'done') {
-    if (!k.loaded || k.t[n] == null) return head + '<div class="body mid"><div class="state">' + DOTS + '</div></div>';
-    return head + '<div class="body"><div class="read"><div class="art"><h2><em>' + n + '회기</em>' + esc(S.N[n - 1] || '') + '</h2><p>' + esc(k.t[n]) + '</p></div><button class="lk" data-a="redo:' + n + '">이 회기 다시 만들기 ↺</button></div></div>' + footNav(n); }
-  if (s === 'ing') return head + stateBox('<span class="dots" style="color:var(--green600);margin:0">' + '<i></i><i></i><i></i></span>', n + '회기가 만들어지는 중이에요', job && job.long ? '평소보다 오래 걸려요.' : '한 회기에 1분 반쯤 걸려요.');
-  if (s === 'wait') return head + stateBox(ICON.doc, n + '회기는 차례를 기다리고 있어요', '앞 회기가 만들어지면 바로 시작해요.');
-  if (s === 'cap') { var day = (job && job.k === k ? job.why : (k.stopWhy || '')) === 'day';
-    return head + stateBox(ICON.pause, day ? '오늘 만들 수 있는 만큼 다 만들었어요' : '이번 달 한도를 다 썼어요', day ? '내일 다시 만들 수 있어요.' : '다음 달 1일에 다시 만들 수 있어요.'); }
-  if (s === 'stop') return head + stateBox(ICON.pause, n + '회기를 만들다 멈췄어요', job && job.k === k && job.note ? job.note : '창을 닫아서 멈췄어요.', '<button class="wbtn" data-a="again">' + ICON.mk + '이어서 만들기</button>');
-  return head + stateBox(ICON.doc, n + '회기를 아직 만들지 않았어요', '이 아이로 이어서 만들까요?', '<button class="wbtn" data-a="mk1:' + n + '">' + ICON.mk + '만들기</button>'); }
-function outPages(){ var v = S.view, L = []; for (var f = bandOf(v.a); f <= v.b; f += 4) L.push(f); return L; }
-function outBad(){ var v = S.view, k = S.kid, bad = []; for (var n = v.a; n <= v.b; n++) { var s = stOf(k, n); if ((s && s !== 'done') || (s === 'done' && k.loaded && k.t[n] == null)) bad.push(n); } return bad; }
-function paper(k, f, forPrint){ var h = '', got = [];
+function redoStop(k){ var J = job && job.k === k ? job : null; return J ? (J.redo && !J.run && J.why !== 'cap' && J.why !== 'day' ? J.from : 0) : !job && pend && pend.kid === k.id && pend.redo ? pend.from : 0; }   // 다시 만들다 멈춘 회기 = 있던 글을 가리지 않는다
+function firstStop(k){ return list(1, 48).find(function(n){ return stOf(k, n) === 'stop'; }) || 0; }
+function cell(k, n){ var one = '<button class="wbtn" data-a="mk1:' + n + '">' + ICON.mk + '이 회기 만들기</button>', s = stOf(k, n), J = job && job.k === k ? job : null, st = function(t, p, x, dim){ return '<div class="cst' + (dim ? ' dim' : '') + '"><b>' + t + '</b>' + (p ? '<p>' + p + '</p>' : '') + (x || '') + '</div>'; };
+  if (s === 'done') { if (k.t[n] == null) return k.loaded || k.bad ? st('글을 불러오지 못했어요', '', n === madeOf(k).find(function(x){ return x >= S.band && k.t[x] == null; }) ? '<button class="wbtn" data-a="reload">' + ICON.retry + '다시 불러오기</button>' : '', 1) : DOTS;
+    return '<div class="sub2">미술치료: ' + esc(S.N[n - 1] || '') + '</div><div class="tx">' + esc(k.t[n]) + '</div>' + (redoStop(k) === n ? '<div class="cst" style="margin-top:10px"><p>다시 만들다 멈췄어요. 지금 글은 그대로예요</p><button class="wbtn" data-a="' + (J ? 'again' : 'resume') + '">' + ICON.mk + '이어서 만들기</button></div>' : '<button class="lk" data-a="redo:' + n + '">다시 만들기 ↺</button>'); }
+  if (s === 'ing') return st(n + '회기를 만드는 중이에요' + DOTS, J && J.long ? '평소보다 오래 걸려요' : '한 회기에 1분 반쯤 걸려요');
+  if (s === 'wait') return st('차례를 기다리고 있어요', '앞 회기가 만들어지면 바로 시작해요', '', 1);
+  if (s === 'cap') { var day = (J ? J.why : k.stopWhy) === 'day'; return st(day ? '오늘 만들 수 있는 만큼 다 만들었어요' : '이번 달 한도를 다 썼어요', day ? '내일 다시 만들 수 있어요' : '다음 달 1일에 다시 만들 수 있어요', n < lastDone(k) ? one : ''); }
+  if (s === 'stop') return n === firstStop(k) ? st(n + '회기를 만들다 멈췄어요', J && J.note ? J.note : '창을 닫아서 멈췄어요', '<button class="wbtn" data-a="' + (J ? 'again' : 'resume') + '">' + ICON.mk + '이어서 만들기</button>') : st('아직 안 만들었어요', '', '', 1);
+  var z = lastDone(k); return st('아직 안 만들었어요', n === z + 1 && canMore(k) ? n + '회기부터 차례로 이어 쓸 수 있어요' : '', n < z ? one : '', 1); }   // 가운데 빈 회기 = 그 회기만
+function sheet(k, f){ return '<div class="pa" data-pg="' + f + '"><b class="pt">상담일지</b><table><colgroup><col style="width:68px"><col></colgroup><thead><tr><th>제공회차</th><th>상세내용</th></tr></thead><tbody>'
+  + [0, 1, 2, 3].map(function(j){ return '<tr><th>' + (f + j) + '회차</th><td data-n="' + (f + j) + '">' + cell(k, f + j) + '</td></tr>'; }).join('') + '</tbody></table></div>'; }
+function canMore(k){ return madeOf(k).length < 48 && !!k.id && !(job && job.k === k && job.run) && !firstStop(k); }   // 도는 중, 멈춤 = 그 회기 칸에서 이어서. 한도 뒤엔 보임(다음 달, 내일 바로 이어 쓰게)
+// 저장 = 보이는 종이(b) 또는 만든 회기 전부(a). 범위 = 만든 첫 회기 ~ 끝 회기(가운데 안 만든 회기는 빈칸), 만드는 중인 회기가 끼면 못 저장
+function madeIn(k, a, b){ var L = madeOf(k).filter(function(n){ return n >= a && n <= b; }); return L.length ? { a: L[0], b: L[L.length - 1] } : null; }
+function busyIn(k, a, b){ return list(a, b).filter(function(n){ var s = stOf(k, n); return s === 'ing' || s === 'wait' || (s === 'done' && k.t[n] == null); }); }
+function saveWait(k, a, b){ var L = busyIn(k, a, b); return !k.loaded || !L.length ? '글을 불러오는 중이에요\n잠시 뒤 다시 눌러 주세요' : rng(L[0], L[L.length - 1]) + '가 다 만들어지면 저장할 수 있어요'; }
+function saveOf(k, v){ var a = v === 'a' ? 1 : S.band, b = v === 'a' ? 48 : S.band + 3; return k.loaded && !busyIn(k, a, b).length ? madeIn(k, a, b) : null; }
+function pagesOf(k, v){ var L = []; for (var f = bandOf(v.a); f <= v.b; f += 4) if (madeIn(k, f, f + 3)) L.push(f); return L; }
+function saveRow(k, v, tag){ var d = (k.prints || []).filter(function(x){ return +x.부터 === v.a && +x.까지 === v.b; }).pop(), n = pagesOf(k, v).length;
+  return '<div class="sv"><div class="l"><b>' + rng(v.a, v.b) + (tag === 'a' ? ' 전부<small>종이 ' + n + '장, 한 파일로 저장돼요</small>' : '') + '</b><button class="wbtn" data-a="hwpx:' + tag + '">한글</button><button class="wbtn" data-a="print:' + tag + '">PDF</button></div>'
+    + (d ? '<small>' + esc(dayTxt(d.때)) + '에 ' + (d.종류 === 'HWPX' ? '한글' : esc(d.종류)) + '로 저장했어요</small>' : '') + '</div>'; }
+function contR(){ var k = S.kid, x = !k && bootR(); if (x) return x;
+  if (!k) return S.boot === 'ok' ? stateBox(ICON.doc, '아직 만든 아이가 없어요', '「새 아이」에서 첫 초안을 만들어 주세요') : '<div class="body mid"><div class="state">' + DOTS + '</div></div>';
+  var f = S.band, m = madeIn(k, f, f + 3), one = saveOf(k, 'b'), all = saveOf(k, 'a'), ar = function(t, to, ic){ var off = to < 1 || to > 45; return '<button class="ar" data-a="pg:' + to + '" aria-label="' + t + '" aria-disabled="' + off + '">' + ic + '</button>'; };
+  return '<div class="t2"><div class="pgr">' + ar('앞 종이', f - 4, ICON.lt) + '<button class="pk" data-a="pop:pg" aria-expanded="' + (S.pop === 'pg') + '">' + rng(f, f + 3) + ICON.dn + '</button>' + ar('다음 종이', f + 4, ICON.rt)
+      + (S.pop === 'pg' ? '<div class="pp p12">' + list(0, 11).map(function(i){ var a = i * 4 + 1; return '<button class="' + (a === f ? 'on' : madeIn(k, a, a + 3) ? '' : 'no0') + '" data-a="pg:' + a + '">' + rng(a, a + 3) + '</button>'; }).join('') + '</div>' : '') + '</div>'
+    + '<div class="acts">' + (m ? '<button class="wbtn' + (one ? '' : ' off') + '" data-a="pop:save" aria-expanded="' + (S.pop === 'save') + '">' + ICON.dl + '저장하기</button>' : '') + (canMore(k) ? '<button class="btn sm" data-a="cont">' + (lastDone(k) < 48 ? (lastDone(k) + 1) + '회기부터 이어 쓰기' : '빈 회기 만들기') + '</button>' : '')
+      + (S.pop === 'save' && one ? '<div class="pp psv">' + saveRow(k, one, 'b') + (all && (all.a !== one.a || all.b !== one.b) ? saveRow(k, all, 'a') : '') + '</div>' : '') + '</div></div>'
+    + '<div class="body shb">' + sheet(k, f) + '</div>'; }
+function popOff(){ S.pop = ''; var p = document.querySelector('#rp .pp'); if (p) p.remove(); }
+function kidSet(k){ var L = madeOf(k); S.kid = k; S.pop = ''; S.topR = true; S.showN = job && job.k === k ? curN(job) : firstStop(k) || redoStop(k); S.band = bandOf(S.showN || L[0] || 1);   // 도는 회기 → 멈춘 회기 → 만든 첫 회기가 든 종이
+  if (!k.loaded && k.id) reload(k); }
+function reload(k){ k.bad = false; loadKid(k).then(function(){ if (S.kid === k) paint(); }, function(){ k.bad = true; if (S.kid === k) paint(); }); }
+function openCont(k){ S.tab = 'cont'; S.step = 'base'; S.sk = 't'; S.sv = 0; S.topL = true; k = k || kidRows()[0]; S.kid = null; if (k) kidSet(k); }   // 들어올 때마다 시간순 최근(유성 12-24 「기본으로 돌아왔으면」)
+function canStart(){ if (S.boot !== 'ok') { toast(S.boot === 'key' ? '서명이 맞지 않아 만들 수 없어요' : '아직 불러오는 중이에요\n잠시 뒤 다시 눌러 주세요'); return false; }
+  if (job && job.run) { toast('지금 쓰는 글이 끝나면 만들 수 있어요'); return false; } return true; }
+function freshForm(){ S.step = 'base'; S.f.age = ''; S.f.sex = '모름'; S.f.n = ''; S.f.to = ''; S.err = {}; S.tr = null; }
+function contMsg(){ var a = +S.f.cn, z = +S.f.cto, c = a && z ? list(a, Math.min(48, z)).filter(function(n){ return !S.kid.has[n]; }).length : 0,
+    e = !a || !z ? '시작 회기와 끝 회기를 적어 주세요' : a > 48 || z > 48 ? '회기는 48까지예요' : z < a ? '끝 회기가 시작보다 작아요' : !c ? '이미 만든 회기예요' : '', m = $('ctm');
+  if (m) { m.className = e ? 'err' : ''; m.textContent = e || c + '회기를 만들어요' + (c < z - a + 1 ? ' (만든 회기는 건너뛰어요)' : ''); } return e; }   // 돈이 드는 수 = 새로 만드는 회기만
+
+// ── 인쇄 종이 ──
+function paper(k, f){ var h = '', got = [];
   for (var n = f; n < f + 4 && n <= 48; n++) { var t = k.has[n] ? k.t[n] : null; if (t) got.push(n);
     h += '<tr><td class="rc">' + n + '회차</td><td class="rd' + (t ? '' : ' empty') + '">' + (t ? '<div class="sub2">미술치료: ' + esc(S.N[n - 1] || '') + '</div><div>' + esc(t).replace(/\n/g, '<br>') + '</div>' : '') + '</td></tr>'; }
   var title = got.length ? rng(got[0], got[got.length - 1]) : rng(f, Math.min(48, f + 3));
   return '<div class="a4" data-pg="' + f + '"><div class="r-h"><div class="r-title">' + title + '</div><div class="r-sub">' + esc(markOf(k)) + '</div></div><table class="r-tbl"><colgroup><col style="width:13%"><col></colgroup><thead><tr><th>제공회차</th><th>상세내용</th></tr></thead><tbody>' + h + '</tbody></table></div>'; }
 function markOf(k){ return String(k.id || ''); }   // 종이 머리 아이 표시 = 서버 아이 번호(이름은 종이에 안 찍음 — 건네는 분이 손으로)
-function dupRec(){ var v = S.view; return (S.kid.prints || []).filter(function(x){ return +x.부터 === v.a && +x.까지 === v.b; }).pop() || null; }
 function dayTxt(t){ var m = /(\d{4})-(\d{2})-(\d{2})/.exec(String(t || '')); return m ? (+m[2]) + '/' + (+m[3]) : String(t || ''); }
-function outR(){ var k = S.kid, bad = outBad(), ready = !bad.length && k.loaded, d = dupRec(), pg = outPages();
-  var z = zoomNow();
-  return '<div class="rhd"><span class="tl' + (bad.length ? ' warn' : '') + '">' + (bad.length ? rng(bad[0], bad[bad.length - 1]) + '가 다 만들어지면 저장할 수 있어요' : '') + '</span>'
-    + '<button class="wbtn' + (ready ? '' : ' off') + '" data-a="hwpx">' + ICON.hw + 'HWPX 저장</button><button class="btn sm' + (ready ? '' : ' off') + '" data-a="print">' + ICON.dl + 'PDF 저장</button></div>'
-    + (d && ready ? '<div style="padding:0 24px 8px"><div class="note">' + esc(dayTxt(d.때)) + '에 같은 범위를 ' + esc(d.종류) + '로 저장했어요. 그래도 다시 저장할 수 있어요.</div></div>' : '')
-    + '<div class="pagesW">' + (k.loaded ? pg.map(function(f){ return '<div class="zm" style="zoom:' + z + '">' + paper(k, f) + '</div>'; }).join('') + (pg.length > 1 ? '<div class="pgtag">종이 ' + pg.length + '장, 한 파일로 저장돼요</div>' : '') : '<div class="mid" style="padding-top:80px">' + DOTS + '</div>') + '</div>'; }
-function zoomNow(){ var rp = $('rp'), w = rp && rp.clientWidth ? rp.clientWidth : (innerWidth - 340); return Math.max(.3, Math.min(.82, (w - 48 - 4) / 794)).toFixed(3); }
 
 function paint(){
   if (!EMBED || moving) return;   // 움직이는 중 = stepGo 끝에서 한 번
   document.body.classList.toggle('narrow', innerWidth < WIDE_MIN);
-  var lp = $('lp'), rp = $('rp'), keepL = S.keepL ? [].map.call(lp.querySelectorAll('.body'), function(e){ return e.scrollTop; }) : null,
-    keepR = S.keepL ? [].map.call(rp.querySelectorAll('.body,.pagesW'), function(e){ return e.scrollTop; }) : null, act = document.activeElement, actKey = act && act.dataset && act.dataset.in, sel = actKey ? [act.selectionStart, act.selectionEnd] : null;
-  if (S.scr === 'home' || !S.kid) { lp.innerHTML = hd() + homeL(); rp.innerHTML = homeR(); }
-  else { lp.innerHTML = hd() + kidL(); rp.innerHTML = S.scr === 'out' ? outR() : readR(); }
+  var lp = $('lp'), rp = $('rp'), pos = function(e, top){ return top ? [] : [].map.call(e.querySelectorAll('.body'), function(x){ return x.scrollTop; }); }, act = document.activeElement, actKey = act && lp.contains(act) && act.dataset && act.dataset.in, sel = actKey ? [act.selectionStart, act.selectionEnd] : null;
+  if (S.tab === 'cont' && !(S.kid && (KIDS[S.kid.id] === S.kid || job && job.k === S.kid))) { S.kid = null; var first = kidRows()[0]; if (first) kidSet(first); }   // 고른 아이가 없으면 맨 위 아이
+  var keepL = pos(lp, S.topL), keepR = pos(rp, S.topR); S.topL = S.topR = false;   // 도는 동안 자꾸 다시 그려도 보던 자리 그대로. 맨 위로 = 정렬, 아이, 종이를 바꿀 때만
+  if (S.tab === 'cont') { lp.innerHTML = hd() + contL(); rp.innerHTML = contR(); }
+  else { lp.innerHTML = hd() + homeL(); rp.innerHTML = homeR(); }
   // 이번 달 남은 양 = 오른쪽 칸 바닥 한 자리, 모든 상태(유성 12-20 「만드는 중일 때 … 이전 위치를 계속 유지해. 다른 상황일 때도 마찬가지」 — 옛 판은 상태 박스 안으로 올라가거나 사라짐)
-  var qh = quota((S.scr === 'home' || !S.kid) && !pendKid() ? planCount() : 0); rp.classList.toggle('hasq', !!qh); if (qh) rp.insertAdjacentHTML('beforeend', qh);
-  if (keepL) [].forEach.call(lp.querySelectorAll('.body'), function(e, i){ if (keepL[i]) e.scrollTop = keepL[i]; });
-  if (keepR) [].forEach.call(rp.querySelectorAll('.body,.pagesW'), function(e, i){ if (keepR[i]) e.scrollTop = keepR[i]; });
-  S.keepL = false;
-  if (actKey) { var ni = lp.querySelector('[data-in="' + actKey + '"]'); if (ni) { ni.focus(); try { ni.setSelectionRange(sel[0], sel[1]); } catch (e) { } var g = ni.closest('.ff'); if (g) { g.classList.add('up', 'focus'); if (!g.classList.contains('lock')) ni.placeholder = actKey === 'to' ? (S.f.n || '') : g.dataset.ph1; } } }
-  var pl = lp.querySelector('.seg .pl'); if (pl) { var si = ['모름', '남', '여'].indexOf(S.f.sex); if (S.segPrev !== si) { pl.style.transition = 'none'; pl.style.transform = 'translateX(' + (S.segPrev * 100) + '%)'; void pl.offsetWidth; pl.style.transition = ''; pl.style.transform = 'translateX(' + (si * 100) + '%)'; } S.segPrev = si; }
-  if (S.listTo) { S.listTo = false; var lb = lp.querySelector('.body'), c = lp.querySelector('.mrow.cur,.mrow.ing.g1'); if (lb && c) lb.scrollTop = Math.max(0, c.offsetTop - lb.clientHeight / 2 + 60); }
-  if (S.scrollTo) { var pw = rp.querySelector('.pagesW'), tg = pw && pw.querySelector('[data-pg="' + S.scrollTo + '"]'); if (tg) pw.scrollTop = tg.parentElement.offsetTop - pw.offsetTop - 4; S.scrollTo = 0; }
+  var qh = quota(S.tab === 'new' && !pendKid() ? planCount() : 0); rp.classList.toggle('hasq', !!qh); if (qh) rp.insertAdjacentHTML('beforeend', qh);
+  [[lp, keepL], [rp, keepR]].forEach(function(p){ [].forEach.call(p[0].querySelectorAll('.body'), function(e, i){ if (p[1][i]) e.scrollTop = p[1][i]; }); });
+  if (actKey) { var ni = lp.querySelector('[data-in="' + actKey + '"]'); if (ni) { ni.focus(); try { ni.setSelectionRange(sel[0], sel[1]); } catch (e) { } var g = ni.closest('.ff'); if (g) { g.classList.add('up', 'focus'); ni.placeholder = actKey === 'to' ? (S.f.n || '') : g.dataset.ph1; } } }
+  glide(lp.querySelector('.seg .pl'), 'segPrev', ['모름', '남', '여'].indexOf(S.f.sex)); glide(lp.querySelector('.mseg .mp'), 'tabPrev', S.tab === 'cont' ? 1 : 0); glide(lp.querySelector('.kseg .mp'), 'skPrev', KEYS.indexOf(S.sk));
+  if (S.showN) { var td = rp.querySelector('td[data-n="' + S.showN + '"]'), bx = rp.querySelector('.shb'); S.showN = 0;   // 만드는(멈춘) 회기 줄이 창 아래에 숨으면 그 줄까지 내림
+    if (td && bx) { var a = td.getBoundingClientRect(), z = bx.getBoundingClientRect(); if (a.bottom > z.bottom) bx.scrollTop += a.bottom - z.bottom + 12; } }
   fades();
 }
+// 흰 필 = 옛 자리에서 새 자리로 미끄러짐(다시 그려도 이어짐)
+function glide(e, prev, to){ if (!e) return; if (S[prev] !== to) { e.style.transition = 'none'; e.style.transform = 'translateX(' + (S[prev] * 100) + '%)'; void e.offsetWidth; e.style.transition = ''; e.style.transform = 'translateX(' + (to * 100) + '%)'; } S[prev] = to; }
 // 스크롤 막대 대신 띠 — 왼쪽 목록만(맨 위 = 아래만, 중간 = 위아래, 맨 끝 = 위만)
 function fades(){ var lp = $('lp'); lp.querySelectorAll('.sfb,.sft').forEach(function(x){ x.remove(); });
   lp.querySelectorAll('.body').forEach(function(e){
@@ -564,14 +617,10 @@ function fades(){ var lp = $('lp'); lp.querySelectorAll('.sfb,.sft').forEach(fun
 
 var tT = 0;
 function toast(m, ok){ var a = $('atoast'); a.querySelector('span').textContent = m; a.classList.toggle('ok', !!ok); a.classList.add('on'); clearTimeout(tT); tT = setTimeout(function(){ a.classList.remove('on'); }, 2600); }
-function box(t, s, btns){ $('cmT').textContent = t; $('cmS').textContent = s; $('cmR').innerHTML = btns.map(function(b){ return '<button class="btn' + (b[1] ? '' : ' gray') + '" data-a="' + (b[2] || 'mclose') + '">' + b[0] + '</button>'; }).join(''); $('mdim').classList.add('on'); $('cmodal').classList.add('on'); }
-function boxClose(){ $('mdim').classList.remove('on'); $('cmodal').classList.remove('on'); }
+function box(t, s, btns){ $('cmT').textContent = t; $('cmS').textContent = s; $('cmR').innerHTML = btns.map(function(b){ return '<button class="btn' + (b[1] ? '' : ' gray') + '" data-a="' + (b[2] || 'mclose') + '">' + b[0] + '</button>'; }).join(''); $('mdim').classList.add('on'); $('cmodal').classList.add('on'); $('cmodal').inert = false; }
+function boxClose(){ $('mdim').classList.remove('on'); $('cmodal').classList.remove('on'); $('cmodal').inert = true; if ($('cmodal').contains(document.activeElement)) document.activeElement.blur(); }   // 닫힌 창 안 칸에 남은 커서로 Enter를 치면 만들기(유료)가 나가던 것 막음(12-24 리뷰)
 function boxOn(){ return $('cmodal').classList.contains('on'); }
 function shake(e){ if (!e) return; e.classList.remove('shk'); void e.offsetWidth; e.classList.add('shk'); }
-
-/* ══════════ 이어 쓸 아이 고르기 ══════════ */
-function freshForm(){ S.known = null; S.step = 'base'; S.f.age = ''; S.f.sex = '모름'; S.f.n = ''; S.f.to = ''; S.err = {}; }
-function pickKid(k){ S.known = k; S.step = 'base'; S.f.age = String(k.age || ''); S.f.sex = k.sex || '모름'; S.f.n = String(Math.min(48, lastDone(k) + 1)); S.f.to = ''; S.err = {}; }
 
 /* ══════════ 만들기(작업) — saenggak case/case.js 규칙 그대로 ══════════
    job = { k, from, to, redo, j, run, why(멈춘 까닭 stop|cap|day|other), note, long, inflight, sent:[시각], started } */
@@ -589,8 +638,7 @@ function pendKid(){ if (!pend || job) return null; var k = KIDS[pend.kid]; if (!
   var a = pend.redo ? pend.from : list(pend.from, pend.to).find(function(n){ return !k.has[n]; }); if (!a) return null; return { k: k, a: a, b: pend.redo ? pend.from : pend.to }; }
 function start(k, from, to, redo, newBody){
   if (job && job.run) return toast('지금 쓰는 글이 끝나면 만들 수 있어요');
-  pend = null; job = { k: k, from: from, to: to, redo: !!redo, j: '', run: true, why: '', note: '', long: false, inflight: 0, sent: [], started: false };
-  if (!redo) k.last = { a: from, b: to };
+  pend = null; k.stop = null; job = { k: k, from: from, to: to, redo: !!redo, j: '', run: true, why: '', note: '', long: false, inflight: 0, sent: [], started: false };
   if (newBody) body0 = Object.assign({ a: 'start', j: mkJ() }, newBody);
   begin(job, newBody ? body0 : null); }
 function begin(J, b){ J.run = true; J.why = ''; J.note = ''; J.started = false; J.waitSince = 0;
@@ -600,7 +648,7 @@ function begin(J, b){ J.run = true; J.why = ''; J.note = ''; J.started = false; 
   var tries = 0;
   var send = function(){ if (job !== J) return; tries++;
     once(b, 60000).then(function(d){ if (job !== J) return; J.started = true; var id = d.작업 && d.작업.아이;
-      if (id && !J.k.id) { var nk = kidOf(id); nk.age = J.k.age; nk.sex = J.k.sex; nk.tr = J.k.tr; nk.last = J.k.last; J.k = nk; if (S.kid && !S.kid.id) S.kid = nk; }
+      if (id && !J.k.id) { var nk = kidOf(id); nk.age = J.k.age; nk.sex = J.k.sex; nk.tr = J.k.tr; nk.at = nk.at || J.k.at; J.k = nk; if (S.kid && !S.kid.id) S.kid = nk; }
       if (id && J.k.id !== id) { J.k = kidOf(id); if (S.kid !== J.k) S.kid = J.k; }   // 아는 이름 = 서버가 그 아이 「이어」로 바꿈
       if (d.순번) J.k.no = +d.순번;
       if (d.남은) S.left = d.남은;
@@ -645,83 +693,78 @@ function look(J){ if (J.looking) return J.looking;
   J.looking = read({ a: 'state', j: J.j }).then(function(d){ J.looking = null; if (d.진행) prog(J, d.진행); if (d.남은) S.left = d.남은; if (d.오래 !== undefined && J.long !== !!d.오래) { J.long = !!d.오래; paint(); } var s = d.작업 && d.작업.상태, w = d.작업 && d.작업.까닭; return s === '끝' ? 'end' : s === '넘김' ? 'moved' : s === '멈춤' && w === '한도' ? 'day' : s === '멈춤' && w === '돈 상한' ? 'cap' : s && s !== '도는중' ? 'stop' : 'go'; },
     function(){ J.looking = null; return 'stop'; }); return J.looking; }
 function prog(J, p){ var ch = false; if (!J.redo) (p.된 || []).forEach(function(n){ if (!J.k.has[n]) { J.k.has[n] = 1; ch = true; } });   // 다시 만들기는 끝(done)에서 글을 다시 읽음
-  if (ch) { J.long = false; J.k.loaded = false; if (S.kid === J.k) { S.keepL = true; loadKid(J.k).then(function(){ S.keepL = true; paint(); }, function(){ }); } paint(); } }
+  if (ch) { J.long = false; J.k.loaded = false; if (S.kid === J.k) { reload(J.k); } paint(); } }
 setInterval(function(){ var J = job; if (!J || !J.run || !J.started) return; if (J.sent.some(function(t){ return Date.now() - t > 180000; })) look(J); }, 20000);
 setInterval(function(){ var J = job; if (!J || !J.run || !J.started || !J.inflight) return; if (J.sent.some(function(t){ return Date.now() - t > 6000; })) look(J); }, 5000);   // 이어서 도는 go(최대 1분 반) 동안 끝난 회기를 바로 보이게 = 진행만 묻기(돈, 한도, 부르기 0)   // 3분 넘게 안 돌아온 go = state로 묻고 「평소보다 오래 걸려요」만
-function halt(J, why, note){ if (job !== J) return; J.run = false; J.why = why; J.note = note || '';
+function halt(J, why, note){ if (job !== J) return; if (!J.redo && J.k.id && !list(J.from, J.to).some(function(n){ return !J.k.has[n]; })) return done(J);   // 다 만든 뒤 「끝」 답만 못 받음 = 끝
+  J.run = false; J.why = why; J.note = note || '';
   if (why === 'cap' || why === 'day') { J.k.stop = J.k.stop || {}; J.k.stopWhy = why; list(J.from, J.to).forEach(function(n){ if (!J.k.has[n]) J.k.stop[n] = 'cap'; }); }
-  S.keepL = true; paint(); }
-function moved(J){ if (job !== J) return; J.run = false; job = null; pend = null; S.keepL = true; paint(); }   // 같은 분이 다른 창에서 이 아이를 새로 시작함 = 이 창은 조용히 멈춤
-function otherBox(J){ if (job !== J) return; J.run = false; job = null; box('다른 분이 이 아이를 만들고 있어요', '끝나면 이 아이 회기 목록에서 읽을 수 있어요.', [['확인', 1, 'mclose']]); S.keepL = true; paint(); }
+  paint(); }
+function moved(J){ if (job !== J) return; J.run = false; job = null; pend = null; paint(); }   // 같은 분이 다른 창에서 이 아이를 새로 시작함 = 이 창은 조용히 멈춤
+function otherBox(J){ if (job !== J) return; J.run = false; job = null; box('다른 분이 이 아이를 만들고 있어요', '끝나면 「이어 쓰기」 목록에서 읽을 수 있어요.', [['확인', 1, 'mclose']]); paint(); }
 function done(J){ if (job !== J) return; J.run = false; job = null; pend = null; jobDrop(J.j); J.k.stop = null; J.k.loaded = false;
   var k = J.k, msg = function(){ var ns = J.redo ? [J.from] : list(J.from, J.to).filter(function(n){ return k.has[n]; }); return J.redo ? J.from + '회기를 다시 만들었어요' : ns.length ? rng(ns[0], ns[ns.length - 1]) + ' 초안을 다 만들었어요' : ''; };   // 다 읽은 뒤에 셈(끝 답에 마지막 회기 진행이 없을 수 있음)
-  loadKid(k).then(function(){ S.keepL = true; paint(); var m = msg(); if (m) toast(m, true); }, function(){ S.keepL = true; paint(); toast('초안을 불러오지 못했어요\n잠시 뒤 다시 시도해 주세요'); }); }
+  loadKid(k).then(function(){ paint(); var m = msg(); if (m) toast(m, true); }, function(){ k.bad = true; paint(); toast('초안을 불러오지 못했어요\n잠시 뒤 다시 시도해 주세요'); }); }
 function loadKid(k){ var my = k.ls = (k.ls || 0) + 1; return read({ a: 'read', 아이: k.id }).then(function(d){ if (my !== k.ls) return; var g = d.글 || {}; k.t = {}; Object.keys(g).forEach(function(n){ k.t[n] = String(g[n]).replace(/^미술치료:[^\n]*\n+/, ''); k.has[n] = 1; }); if (d.출력) k.prints = d.출력; k.loaded = true; }); }   // 서버 글 첫 줄 「미술치료: 활동」은 화면 제목, 종이가 이미 씀 → 떼고 본문만
 
 /* ══════════ 누름 ══════════ */
 function checkForm(){ var f = S.f, age = +f.age, st = +f.n, en = f.to === '' ? st : +f.to; S.err = {};
-  if (!S.known && (age < 5 || age > 11)) S.err.age = '5~11세만 만들 수 있어요';
+  if (age < 5 || age > 11) S.err.age = '5~11세만 만들 수 있어요';
   if (st < 1 || st > 48) S.err.n = '회기는 1~48이에요'; else if (en < st) S.err.n = '끝 회기가 시작보다 작아요'; else if (en > 48) S.err.n = '회기는 48까지예요';
   return S.err.age || S.err.n ? null : { age: age, st: st, en: en }; }
-function openKid(k, n){ S.kid = k; S.read = n; S.scr = 'read'; S.listTo = true; paint();
-  if (!k.loaded && k.id) loadKid(k).then(function(){ if (S.kid === k) { S.keepL = true; paint(); } }, function(){ if (S.kid === k) toast('초안을 불러오지 못했어요\n잠시 뒤 다시 시도해 주세요'); }); }
 var A = {
-  nop: function(){ },
-  back: function(){ if (boxOn()) return boxClose(); if (S.scr === 'out') { S.scr = 'read'; S.listTo = true; paint(); } else if (S.scr === 'read') { S.scr = 'home'; if (S.known) freshForm(); paint(); } else if (S.step === 'dt') stepGo('base'); else toApp({ type: 'back' }); },
+  back: function(){ if (boxOn()) return boxClose(); if (S.pop) return popOff(); if (S.tab === 'new' && S.step === 'dt') stepGo('base'); else toApp({ type: 'back' }); },
   menu: function(){ toApp({ type: 'menu' }); },
   hmin: function(){ toApp({ type: 'close' }); },
   mclose: boxClose,
   reboot: function(){ boot(); },
-  'band': function(v){ S.f.age = String(GR[+v][1]); S.err.age = ''; S.keepL = true; paint(); },
+  'band': function(v){ S.f.age = String(GR[+v][1]); S.err.age = ''; paint(); },
   sx: function(v){ S.f.sex = v; paint(); },
-  pick: function(v){ var k = KIDS[v]; if (!k) return; if (S.known === k) return A.picknew(); pickKid(k); S.keepL = true; paint(); },
-  picknew: function(){ freshForm(); S.keepL = true; paint(); },
-  see: function(v){ var k = KIDS[v]; if (k) openKid(k, lastDone(k) || 1); },
-  kw: function(v){ var s = v.charAt(0), x = S.TR[s][+v.slice(1)], L = S.tr[s], i = L.indexOf(x); if (i >= 0) L.splice(i, 1); else { if (L.length >= S.TR.최대) L.shift(); L.push(x); } S.trAuto = false; S.keepL = true; paint(); },   // 셋째를 누르면 먼저 고른 것이 빠짐
-  roll: function(){ trRoll(); S.keepL = true; paint(); },
-  find: function(v, b){   // 첫 판 버튼: 새 아이 = 「다음」, 이어 쓰는 아이 = 바로 「초안 작성」
+  tab: function(v){ if (S.tab === v) return; if (v === 'cont') openCont(job ? job.k : null); else { S.tab = v; S.topL = S.topR = true; } paint(); },
+  sk: function(v){ if (S.sk === v) return; S.sk = v; S.sv = 0; S.topL = true; paint(); },   // 다른 기준에 갔다 오면 늘 첫 값(유성 12-24)
+  sv: function(){ S.sv = (S.sv + 1) % SRT[S.sk][1].length; S.topL = true; paint(); },
+  kid: function(v){ var k = v ? KIDS[v] : job && job.k; if (!k || S.kid === k) return; kidSet(k); paint(); },
+  pg: function(v){ var f = +v; if (f < 1 || f > 45) return; S.band = f; S.pop = ''; S.topR = true; paint(); },
+  pop: function(v, b){ if (b.classList.contains('off')) { shake(b); return toast(saveWait(S.kid, S.band, S.band + 3)); } S.pop = S.pop === v ? '' : v; paint(); },
+  cont: function(){ if (!canStart()) return; var a = Math.min(48, lastDone(S.kid) + 1); if (S.kid.has[a]) a = list(1, 48).find(function(n){ return !S.kid.has[n]; }); S.f.cn = String(a); S.f.cto = String(Math.min(48, bandOf(a) + 3));
+    box('몇 회기를 만들까요?', '', [['닫기', 0, 'mclose'], ['초안 작성', 1, 'contgo']]);
+    $('cmS').innerHTML = '<div class="ctw">' + ff('cn', '시작 회기', '시작 회기', '', '회기', S.f.cn) + '<span class="tilde">~</span>' + ff('cto', '끝 회기', '끝 회기', '', '회기', S.f.cto) + '</div><div id="ctm"></div>'; contMsg(); },
+  contgo: function(){ if (!boxOn() || !canStart()) return; if (contMsg()) return shake(document.querySelector('.ctw')); var a = +S.f.cn; boxClose(); S.band = bandOf(a); S.topR = true; start(S.kid, a, +S.f.cto, false); S.showN = a; paint(); },
+  kw: function(v){ var s = v.charAt(0), x = S.TR[s][+v.slice(1)], L = S.tr[s], i = L.indexOf(x); if (i >= 0) L.splice(i, 1); else { if (L.length >= S.TR.최대) L.shift(); L.push(x); } S.trAuto = false; paint(); },   // 셋째를 누르면 먼저 고른 것이 빠짐
+  roll: function(){ trRoll(); paint(); },
+  find: function(v, b){   // 「다음」
     if (!canGo()) return shake(b);
     var c = checkForm(); if (!c) { paint(); return shake($('goFind')); }
-    if (S.known) return A.make('', b);
     if (!S.TR) return toast(S.boot === 'key' ? '서명이 맞지 않아 만들 수 없어요' : '아직 불러오는 중이에요\n잠시 뒤 다시 눌러 주세요');
     if (!S.tr || (S.trAuto && S.tr.h.some(trOld))) trRoll();
     stepGo('dt'); },
   make: function(v, b){
-    if (S.boot !== 'ok') return toast(S.boot === 'key' ? '서명이 맞지 않아 만들 수 없어요' : '아직 불러오는 중이에요\n잠시 뒤 다시 눌러 주세요');
-    if (job && job.run) return toast('지금 쓰는 글이 끝나면 만들 수 있어요');   // 옛 판 = 토스트 뒤 오른쪽이 돌던 아이로 바뀌고 그 아이 n회기 「이어서 만들까요」
+    if (!canStart()) return;
     var c = checkForm(), k; if (!c) { S.step = 'base'; return paint(); }
-    if (S.known) { k = S.known;
-      if (!list(c.st, c.en).some(function(n){ return !k.has[n]; })) { openKid(k, c.st); return toast('이미 만든 회기라 그대로 보여 줘요'); }
-      start(k, c.st, c.en, false, { 종류: '이어', 아이: k.id, 부터: c.st, 까지: c.en }); }
-    else { k = { id: null, age: c.age, sex: S.f.sex, has: {}, t: {}, loaded: true, prints: [], last: null, no: 0, tr: trText() };
+    k = { id: null, age: c.age, sex: S.f.sex, has: {}, t: {}, loaded: true, prints: [], no: 0, tr: trText(), at: today(0) };
       var nb = { 종류: '새', 나이: c.age, 성별: S.f.sex, 부터: c.st, 까지: c.en }; if (S.tr && S.tr.h.length + S.tr.g.length) nb.특성 = { h: S.tr.h.slice(), g: S.tr.g.slice() };
-      start(k, c.st, c.en, false, nb); }
-    if (S.known) freshForm(); S.step = 'base'; S.tr = null;   // 다음 아이는 새로 뽑음. 이어 쓴 아이의 나이가 남아 있다가 새 아이로 만들어지지 않게 비움
-    S.kid = job ? job.k : k; S.read = c.st; S.scr = 'read'; S.listTo = true; paint(); },
-  rd: function(v){ var n = +v; if (n < 1 || n > 48) return; S.read = n; S.keepL = true;
-    if (S.scr === 'out') { var pg = outPages(); if (n >= pg[0] && n <= pg[pg.length - 1] + 3) S.scrollTo = bandOf(n); else { S.view = { a: bandOf(n), b: Math.min(48, bandOf(n) + 3) }; S.scrollTo = 0; } }
-    paint(); },
-  out: function(){ var k = S.kid, L = k.last; S.view = L && S.read >= L.a && S.read <= L.b ? { a: L.a, b: L.b } : { a: bandOf(S.read), b: Math.min(48, bandOf(S.read) + 3) }; S.scrollTo = bandOf(S.read); S.scr = 'out'; S.listTo = true; paint();
-    if (!k.loaded && k.id) loadKid(k).then(function(){ if (S.kid === k) { S.keepL = true; paint(); } }, function(){ }); },
-  mk1: function(v){ var n = +v, k = S.kid; if (!k.id) return toast('이 아이는 첫 회기가 끝나면 이어서 만들 수 있어요'); start(k, n, n, false); },
+      start(k, c.st, c.en, false, nb);
+    freshForm();   // 다음 아이는 빈 칸에서 새로
+    openCont(job.k); S.band = bandOf(c.st); paint(); },
+  reload: function(){ reload(S.kid); paint(); },
+  mk1: function(v){ var n = +v; if (canStart()) start(S.kid, n, n, false); },
   again: function(){ var J = job; if (J && J.k === S.kid && !J.run && J.why !== 'cap' && J.why !== 'day') return begin(J, J.started || J.k.id ? null : body0);
-    var k = S.kid, a = list(1, 48).find(function(n){ return n >= S.read && stOf(k, n) === 'stop'; }) || S.read, b = a; while (b < 48 && stOf(k, b + 1) === 'stop') b++; k.stop = null; start(k, a, b, false); },
-  resume: function(){ var p = pendKid(); if (!p) return; var from = p.a, to = p.b, redo = pend.redo; pend = null; start(p.k, from, to, redo); S.kid = p.k; S.read = from; S.scr = 'read'; S.listTo = true; paint();
-    if (!p.k.loaded) loadKid(p.k).then(function(){ S.keepL = true; paint(); }, function(){ }); },
+    var k = S.kid, a = firstStop(k), b = a; if (!a || !canStart()) return; while (b < 48 && stOf(k, b + 1) === 'stop') b++; k.stop = null; start(k, a, b, false); },
+  resume: function(){ var p = pendKid(); if (!p || !canStart()) return; var redo = pend.redo; pend = null; openCont(p.k); S.band = bandOf(p.a); start(p.k, p.a, p.b, redo); },
   redo: function(v){ var n = +v, got = (S.kid.prints || []).filter(function(x){ return n >= +x.부터 && n <= +x.까지; }).map(function(x){ return dayTxt(x.때) + ' ' + x.종류; });
     box(n + '회기를 다시 만들까요?', '다시 만들면 글이 바뀌어요.\n' + (got.length ? '이 회기를 저장한 기록: ' + got.join(', ') : '이 회기를 저장한 기록은 없어요.'), [['닫기', 0, 'mclose'], ['다시 만들기', 1, 'redook:' + n]]); },
-  redook: function(v){ boxClose(); start(S.kid, +v, +v, true); S.keepL = true; paint(); },
-  print: function(v, b){ if (b.classList.contains('off')) return shake(b); var k = S.kid, v2 = S.view;
-    $('prn').innerHTML = outPages().map(function(f){ return paper(k, f, true); }).join('');
+  redook: function(v){ boxClose(); start(S.kid, +v, +v, true); paint(); },
+  print: function(v){ var k = S.kid, v2 = saveOf(k, v); if (!v2) return; popOff();
+    $('prn').innerHTML = pagesOf(k, v2).map(function(f){ return paper(k, f); }).join('');
     if (prnAfter) removeEventListener('afterprint', prnAfter);   // 지난 인쇄의 afterprint가 안 왔으면 떼고(한 번 인쇄에 printed 하나)
     var once1 = false, after = prnAfter = function(){ prnAfter = null; if (once1) return; once1 = true; removeEventListener('afterprint', after); $('prn').innerHTML = ''; printed(k, v2, 'PDF'); };   // 인쇄 창이 닫힌 뒤(기다려 주는지 WebView2마다 달라도 같게) — 미리보기 전에 종이를 비우지 않게
     addEventListener('afterprint', after);
     try { window.print(); } catch (e) { after(); } },
-  hwpx: function(v, b){ if (b.classList.contains('off')) return shake(b); if (S.hwBusy) return; var k = S.kid, v2 = S.view;   // 12-20 밤 목표 4: 대표님 서식(case/form.hwpx) 그대로 글만 채워 내려받기 — 서버 0
+  hwpx: function(v){ if (S.hwBusy) return; var k = S.kid, v2 = saveOf(k, v); if (!v2) return; popOff();   // 12-20 밤 목표 4: 대표님 서식(case/form.hwpx) 그대로 글만 채워 내려받기 — 서버 0
     if (!window.HWPX) return toast('한글 파일을 만들지 못했어요\n앱을 다시 열어 주세요');
     S.hwBusy = true;
     fetch('form.hwpx', { cache: 'no-cache' }).then(function(r){ if (!r.ok) throw new Error('form'); return r.arrayBuffer(); }).then(function(buf){
-      var pages = outPages().map(function(f){ var rows = []; for (var n = f; n < f + 4 && n <= 48; n++) if (n >= v2.a && n <= v2.b && k.has[n] && k.t[n] != null) rows.push({ n: n, lines: ['미술치료: ' + (S.N[n - 1] || '')].concat(String(k.t[n]).split(/\r?\n+/)) }); else rows.push(null);
+      var pages = pagesOf(k, v2).map(function(f){ var rows = []; for (var n = f; n < f + 4 && n <= 48; n++) if (n >= v2.a && n <= v2.b && k.has[n] && k.t[n] != null) rows.push({ n: n, lines: ['미술치료: ' + (S.N[n - 1] || '')].concat(String(k.t[n]).split(/\r?\n+/)) }); else rows.push(null);
         return { first: f, rows: rows }; });
       var out = HWPX.build(buf, pages), url = URL.createObjectURL(new Blob([out], { type: 'application/octet-stream' })), a = document.createElement('a');
       a.href = url; a.download = '상담일지초안_' + (k.no ? kidNo(k) + '_' : '') + kidName(k).replace(/\s+/g, '') + '_' + v2.a + (v2.b !== v2.a ? '-' + v2.b : '') + '회기.hwpx'; document.body.appendChild(a); a.click(); a.remove();
@@ -730,19 +773,20 @@ var A = {
 };
 var prnAfter = null;
 function printed(k, v, kind){ var b = { a: 'printed', 아이: k.id, 부터: v.a, 까지: v.b, 종류: kind }, tries = 0;
-  var send = function(){ tries++; once(b, 40000).then(function(d){ if (d.출력) k.prints = d.출력; S.keepL = true; if (S.kid === k && S.scr === 'out') paint(); }, function(x){ if (!x.srv && tries < 3) setTimeout(send, 2000); }); };
+  var send = function(){ tries++; once(b, 40000).then(function(d){ if (d.출력) k.prints = d.출력; if (S.kid === k) paint(); }, function(x){ if (!x.srv && tries < 3) setTimeout(send, 2000); }); };
   send(); }
-document.addEventListener('click', function(e){ if (moving) return; var b = e.target.closest('[data-a]'); if (!b || b.getAttribute('aria-disabled') === 'true') return; var s = b.dataset.a, i = s.indexOf(':'), f = A[i < 0 ? s : s.slice(0, i)]; if (f) f(i < 0 ? '' : s.slice(i + 1), b); });
+document.addEventListener('click', function(e){ if (moving) return; var b = e.target.closest('[data-a]'); if (S.pop && !e.target.closest('.pp') && !(b && /^pop:/.test(b.dataset.a))) popOff();   // 바깥을 누르면 접힘
+  if (!b || b.getAttribute('aria-disabled') === 'true') return; var s = b.dataset.a, i = s.indexOf(':'), f = A[i < 0 ? s : s.slice(0, i)]; if (f) f(i < 0 ? '' : s.slice(i + 1), b); });
 document.addEventListener('input', function(e){ var key = e.target.dataset && e.target.dataset.in; if (!key) return;
-  var v = e.target.value.replace(/\D/g, ''); if (v !== e.target.value) e.target.value = v; S.f[key] = v;
+  var v = e.target.value.replace(/\D/g, ''); if (v !== e.target.value) e.target.value = v; S.f[key] = v; if (key === 'cn' || key === 'cto') return contMsg();
   if (S.err.age || S.err.n) { S.err = {}; document.querySelectorAll('#lp .err').forEach(function(x){ x.remove(); }); }
   var g = $('goFind'); if (g) g.classList.toggle('off', !canGo());
   if (key === 'age') { var gi = gOf(v); document.querySelectorAll('#lp .chips.band .chip').forEach(function(c, i){ c.classList.toggle('on', gi === i); }); }
-  var qo = document.querySelector('#rp .quota'); if (qo && S.scr === 'home' && !pendKid()) { var t = document.createElement('div'); t.innerHTML = quota(planCount()); if (t.firstChild) qo.replaceWith(t.firstChild); } });
-document.addEventListener('focusin', function(e){ var g = e.target.closest && e.target.closest('.ff'); if (g) { g.classList.add('up', 'focus'); if (!g.classList.contains('lock')) e.target.placeholder = e.target.dataset.in === 'to' ? (S.f.n || '') : g.dataset.ph1; } });
+  var qo = document.querySelector('#rp .quota'); if (qo && !pendKid()) { var t = document.createElement('div'); t.innerHTML = quota(planCount()); if (t.firstChild) qo.replaceWith(t.firstChild); } });
+document.addEventListener('focusin', function(e){ var g = e.target.closest && e.target.closest('.ff'); if (g) { g.classList.add('up', 'focus'); e.target.placeholder = e.target.dataset.in === 'to' ? (S.f.n || '') : g.dataset.ph1; } });
 document.addEventListener('focusout', function(e){ var g = e.target.closest && e.target.closest('.ff'); if (g) { g.classList.remove('focus'); if (!e.target.value) { g.classList.remove('up'); e.target.placeholder = g.dataset.ph0; } } });
-document.addEventListener('keydown', function(e){ if (e.key === 'Enter' && e.target.dataset && e.target.dataset.in && S.scr === 'home') { var b = $('goFind'); if (b) { e.target.blur(); b.click(); } } if (e.key === 'Escape') { if (boxOn()) boxClose(); } });
-addEventListener('resize', function(){ var was = document.body.classList.contains('narrow'); if (was !== (innerWidth < WIDE_MIN) || S.scr === 'out') { S.keepL = true; paint(); } else fades(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Enter' && e.target.dataset && /^c(n|to)$/.test(e.target.dataset.in)) return A.contgo(); if (e.key === 'Enter' && e.target.dataset && e.target.dataset.in) { var b = $('goFind'); if (b) { e.target.blur(); b.click(); } } if (e.key === 'Escape') { if (boxOn()) boxClose(); else popOff(); } });
+addEventListener('resize', function(){ var was = document.body.classList.contains('narrow'); if (was !== (innerWidth < WIDE_MIN)) paint(); else fades(); });
 
 /* ══════════ 앱과 주고받기 ══════════ */
 if (HOSTED) (function(){   // 창 위 12px = 창 끌기(result/와 같음)
@@ -755,9 +799,9 @@ if (HOSTED) (function(){   // 창 위 12px = 창 끌기(result/와 같음)
 window.addEventListener('message', function(e){
   if (!EMBED || e.source !== parent || e.origin !== location.origin) return;
   var d = e.data || {}; if (d.tf !== 'cs') return;
-  if (d.type === 'vis') { S.vis = !!d.on; toApp({ type: 'wide', on: S.vis }); if (S.vis) { if (S.boot === 'fail' || S.boot === 'key') boot(); else { S.keepL = true; paint(); } if (job && job.run && job.started) worker(job); } }
+  if (d.type === 'vis') { S.vis = !!d.on; toApp({ type: 'wide', on: S.vis }); if (S.vis) { if (S.boot === 'fail' || S.boot === 'key') boot(); else { paint(); } if (job && job.run && job.started) worker(job); } }
   if (d.type === 'dot') { S.dot = !!d.on; var m = $('menuDot'); if (m) m.classList.toggle('on', S.dot); }
-  if (d.type === 'hwback') { if (moving) return; if (boxOn()) boxClose(); else if (S.scr !== 'home' || S.step === 'dt') A.back(); else toApp({ type: 'back' }); }
+  if (d.type === 'hwback') { if (moving) return; A.back(); }
 });
 if (EMBED) { paint(); boot(); }
 })();
