@@ -568,7 +568,7 @@ function cell(k, n){ var one = '<button class="wbtn" data-a="mk1:' + n + '">' + 
   if (s === 'done') { if (k.t[n] == null) return k.loaded || k.bad ? st('글을 불러오지 못했어요', '', n === madeOf(k).find(function(x){ return x >= S.band && k.t[x] == null; }) ? '<button class="wbtn" data-a="reload">' + ICON.retry + '다시 불러오기</button>' : '', 1) : DOTS;
     return '<div class="sub2">미술치료: ' + esc(S.N[n - 1] || '') + '</div><div class="tx">' + esc(k.t[n]) + '</div>' + (redoStop(k) === n ? '<div class="cst rs"><p>다시 만들다 멈췄어요. 지금 글은 그대로예요</p><button class="wbtn" data-a="' + (J ? 'again' : 'resume') + '">' + ICON.mk + '이어서 만들기</button></div>' : '<button class="lk" data-a="redo:' + n + '">다시 만들기' + ICON.retry + '</button>'); }
   if (s === 'ing') return st(n + '회기를 만드는 중이에요' + DOTS, J && J.long ? '평소보다 오래 걸려요' : '한 회기에 1분 반쯤 걸려요');
-  if (s === 'wait') return st('차례를 기다리고 있어요', '앞 회기가 만들어지면 바로 시작해요', '', 1);
+  if (s === 'wait') return st('차례를 기다리고 있어요', n === list(1, 48).find(function(x){ return stOf(k, x) === 'wait'; }) ? '앞 회기가 만들어지면 바로 시작해요' : '', '', 1);   // 설명은 바로 다음 회기 칸에만(유성 12-24)
   if (s === 'cap') { var day = (J ? J.why : k.stopWhy) === 'day'; return st(day ? '오늘 만들 수 있는 만큼 다 만들었어요' : '이번 달 한도를 다 썼어요', day ? '내일 다시 만들 수 있어요' : '다음 달 1일에 다시 만들 수 있어요', n < lastDone(k) ? one : ''); }
   if (s === 'stop') return n === firstStop(k) ? st(n + '회기를 만들다 멈췄어요', J && J.note ? J.note : '창을 닫아서 멈췄어요', '<button class="wbtn" data-a="' + (J ? 'again' : 'resume') + '">' + ICON.mk + '이어서 만들기</button>') : '';
   return canOne(k, n) ? '<div class="cst">' + one + '</div>' : ''; }   // 안 만든 회기 = 그 회기 만들기 단추만(유성 12-24 「'아직 안 만들었어요' 넣지 말것」, 끝 회기 뒤도 「하나씩 만드는 것도 버튼화」). 이 아이를 만드는 중이면 빈칸(눌러도 못 만드니까)
