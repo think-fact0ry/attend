@@ -242,7 +242,6 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .a4{width:210mm;height:297mm;padding:53px;margin:0 auto 18px;background:#fff;border:1px solid var(--g200);overflow:hidden;color:#000;font-family:'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif;line-height:1.5}
 .a4 .r-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
 .a4 .r-title{font-size:24px;font-weight:700;letter-spacing:-.8px;white-space:nowrap}
-.a4 .r-sub{text-align:right;font-size:13px;color:#333}
 .r-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
 .r-tbl th,.r-tbl td{border:1.2px solid #000;padding:8px 10px;font-size:13px;vertical-align:top;text-align:left}
 .r-tbl th{background:#f2f2f2;text-align:center;font-weight:700}
@@ -555,9 +554,8 @@ function busyIn(k, a, b){ return list(a, b).filter(function(n){ var s = stOf(k, 
 function saveWait(k, a, b){ var L = busyIn(k, a, b); return !k.loaded || !L.length ? '글을 불러오는 중이에요\n잠시 뒤 다시 눌러 주세요' : rng(L[0], L[L.length - 1]) + '가 다 만들어지면 저장할 수 있어요'; }
 function saveOf(k, v){ var a = v === 'a' ? 1 : S.band, b = v === 'a' ? 48 : S.band + 3; return k.loaded && !busyIn(k, a, b).length ? madeIn(k, a, b) : null; }
 function pagesOf(k, v){ var L = []; for (var f = bandOf(v.a); f <= v.b; f += 4) if (madeIn(k, f, f + 3)) L.push(f); return L; }
-function saveRow(k, v, tag){ var d = (k.prints || []).filter(function(x){ return +x.부터 === v.a && +x.까지 === v.b; }).pop(), n = pagesOf(k, v).length;
-  return '<div class="sv"><div class="l"><b>' + rng(v.a, v.b) + (tag === 'a' ? ' 전부<small>종이 ' + n + '장, 한 파일로 저장돼요</small>' : '') + '</b><button class="wbtn" data-a="hwpx:' + tag + '">한글</button><button class="wbtn" data-a="print:' + tag + '">PDF</button></div>'
-    + (d ? '<small>' + esc(dayTxt(d.때)) + '에 ' + (d.종류 === 'HWPX' ? '한글' : esc(d.종류)) + '로 저장했어요</small>' : '') + '</div>'; }
+function saveRow(k, v, tag){ var n = pagesOf(k, v).length;   // 지난 저장 날짜는 안 적음(유성 12-24 「굳이 없어도 될듯함」)
+  return '<div class="sv"><div class="l"><b>' + rng(v.a, v.b) + (tag === 'a' ? ' 전부<small>종이 ' + n + '장, 한 파일로 저장돼요</small>' : '') + '</b><button class="wbtn" data-a="hwpx:' + tag + '">한글</button><button class="wbtn" data-a="print:' + tag + '">PDF</button></div></div>'; }
 function contR(){ var k = S.kid, x = !k && bootR(); if (x) return x;
   if (!k) return S.boot === 'ok' ? stateBox(ICON.doc, '아직 만든 아이가 없어요', '「새 아이」에서 첫 초안을 만들어 주세요') : '<div class="body mid"><div class="state">' + DOTS + '</div></div>';
   var f = S.band, m = madeIn(k, f, f + 3), one = saveOf(k, 'b'), all = saveOf(k, 'a'), ar = function(t, to, ic){ var off = to < 1 || to > 45; return '<button class="ar" data-a="pg:' + to + '" aria-label="' + t + '" aria-disabled="' + off + '">' + ic + '</button>'; };
@@ -579,12 +577,10 @@ function contMsg(){ var a = +S.f.cn, z = +S.f.cto, c = a && z ? list(a, Math.min
   if (m) { m.className = e ? 'err' : ''; m.textContent = e || c + '회기를 만들어요' + (c < z - a + 1 ? ' (만든 회기는 건너뛰어요)' : ''); } return e; }   // 돈이 드는 수 = 새로 만드는 회기만
 
 // ── 인쇄 종이 ──
-function paper(k, f){ var h = '', got = [];
-  for (var n = f; n < f + 4 && n <= 48; n++) { var t = k.has[n] ? k.t[n] : null; if (t) got.push(n);
+function paper(k, f){ var h = '';   // 머리 = 「상담일지」만(12-24 유성 「go」 — 화면 종이, 한글 파일과 같게. 옛 판 = 범위 + 아이 번호)
+  for (var n = f; n < f + 4 && n <= 48; n++) { var t = k.has[n] ? k.t[n] : null;
     h += '<tr><td class="rc">' + n + '회차</td><td class="rd' + (t ? '' : ' empty') + '">' + (t ? '<div class="sub2">미술치료: ' + esc(S.N[n - 1] || '') + '</div><div>' + esc(t).replace(/\n/g, '<br>') + '</div>' : '') + '</td></tr>'; }
-  var title = got.length ? rng(got[0], got[got.length - 1]) : rng(f, Math.min(48, f + 3));
-  return '<div class="a4" data-pg="' + f + '"><div class="r-h"><div class="r-title">' + title + '</div><div class="r-sub">' + esc(markOf(k)) + '</div></div><table class="r-tbl"><colgroup><col style="width:13%"><col></colgroup><thead><tr><th>제공회차</th><th>상세내용</th></tr></thead><tbody>' + h + '</tbody></table></div>'; }
-function markOf(k){ return String(k.id || ''); }   // 종이 머리 아이 표시 = 서버 아이 번호(이름은 종이에 안 찍음 — 건네는 분이 손으로)
+  return '<div class="a4" data-pg="' + f + '"><div class="r-h"><div class="r-title">상담일지</div></div><table class="r-tbl"><colgroup><col style="width:13%"><col></colgroup><thead><tr><th>제공회차</th><th>상세내용</th></tr></thead><tbody>' + h + '</tbody></table></div>'; }
 function dayTxt(t){ var m = /(\d{4})-(\d{2})-(\d{2})/.exec(String(t || '')); return m ? (+m[2]) + '/' + (+m[3]) : String(t || ''); }
 
 function paint(){
