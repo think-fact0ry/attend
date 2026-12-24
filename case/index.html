@@ -179,7 +179,7 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .sft{background:linear-gradient(to top,rgba(25,31,40,0) 0%,rgba(25,31,40,.028) 100%),linear-gradient(to top,rgba(25,31,40,0) 58%,rgba(25,31,40,.058) 100%)}
 
 /* 오른쪽 */
-.t2{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;height:72px;padding:8px 24px 0 20px}
+.t2{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;height:66px;padding:15px max(24px,calc((100% - 660px)/2)) 7px max(16px,calc((100% - 660px)/2 - 8px));background:#fff}   /* 유성 12-24: 넘김과 버튼의 가운데 = 왼쪽 「상담일지 초안」 줄(.hd와 같은 위아래 여백), 아래 끝 = 세그 위 선 */
 .pgr{position:relative;display:flex;align-items:center;flex:none}
 .ar{width:36px;height:44px;border:0;background:none;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--g800);cursor:pointer;padding:0}
 .ar:hover,.pk:hover{background:var(--g50)}
@@ -190,10 +190,10 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .acts{position:relative;display:flex;gap:8px;flex:none}
 .acts .wbtn{padding:0 13px}.acts .btn.sm{padding:0 14px}
 .pp{position:absolute;top:50px;z-index:12;background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(25,31,40,.18);padding:10px}
-.p12{left:0;display:grid;grid-template-columns:repeat(3,104px);gap:2px}
-.p12 button{height:38px;border:0;background:none;border-radius:10px;font-size:14px;color:var(--g800);cursor:pointer;padding:0;font-variant-numeric:tabular-nums}
+.p12{left:8px;display:grid;grid-template-columns:repeat(3,104px);gap:2px}
+.p12 button{height:38px;border:0;background:none;border-radius:10px;font-size:14px;font-weight:600;color:var(--g900);cursor:pointer;padding:0;font-variant-numeric:tabular-nums}
 .p12 button:hover{background:var(--g50)}
-.p12 .no0{color:var(--g500)}
+.p12 .no0{font-weight:400;color:var(--g600)}
 .p12 .on{background:var(--green200);color:var(--green700);font-weight:600}
 .psv{right:0;width:304px;padding:6px 16px}
 .sv{padding:12px 0}.sv + .sv{border-top:1px solid var(--g100)}
@@ -203,8 +203,8 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .sv .wbtn{min-height:38px;padding:0 12px;font-size:14px;border-radius:12px;box-shadow:none}
 /* 화면 종이(읽는 크기) — 저장, 인쇄는 .a4 */
 .body.shb{padding:0 24px 20px}
-.pa{max-width:660px;margin:0 auto;border:1px solid var(--g200);background:#fff;padding:26px 26px 30px}
-.pt{display:block;text-align:center;font-size:19px;font-weight:700;letter-spacing:-.4px;margin-bottom:10px}
+.pa{max-width:660px;margin:0 auto;background:#fff}   /* 종이를 감싸던 회색 테두리 없음(유성 12-24). 제목 줄 = 세그와 같은 자리와 높이, 표 위 선 = 정렬 단추 위 선 */
+.pt{display:block;text-align:center;font-size:19px;font-weight:700;letter-spacing:-.4px;line-height:48px;margin-bottom:10px}
 .pa table{width:100%;border-collapse:collapse;table-layout:fixed}
 .pa th,.pa td{border:1px solid var(--g800);padding:9px 11px;font-size:var(--fs-sm);line-height:1.6;vertical-align:top;text-align:left;font-weight:400}
 .pa thead th{background:var(--g100);text-align:center;font-weight:600;padding:5px 4px}
@@ -212,7 +212,11 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .pa td{height:132px}
 .pa .sub2{font-size:14.5px;font-weight:700;margin-bottom:2px}
 .pa .tx{white-space:pre-line;-webkit-user-select:text;user-select:text}
-.pa .lk{font-size:13px;padding:8px 0 0;margin:auto 0 0;align-self:flex-end}
+.pa .lk{display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:8px 0 0;margin:auto 0 0;align-self:flex-end}
+.lk svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* 누름(§5.3) = 글, 아이콘은 .93, 고르는 칸은 .96, 목록 줄은 살짝 */
+.lk,.ar svg,.pk,.p12 button,.krow,.mseg button,.kseg button{transition:transform .12s,color .2s}
+.lk:active{transform:scale(.93)}.ar:not([aria-disabled=true]):active svg{transform:scale(.82)}.pk:active,.p12 button:active,.mseg button:active,.kseg button:active{transform:scale(.96)}.krow:active{transform:scale(.985)}
 .cw{min-height:114px;display:flex;flex-direction:column}
 .cw>.dots,.cst{margin:auto}
 .cst{text-align:center}
@@ -555,14 +559,15 @@ function redoStop(k){ var J = job && job.k === k ? job : null; return J ? (J.red
 function firstStop(k){ return list(1, 48).find(function(n){ return stOf(k, n) === 'stop'; }) || 0; }
 function cell(k, n){ var one = '<button class="wbtn" data-a="mk1:' + n + '">' + ICON.mk + '이 회기 만들기</button>', s = stOf(k, n), J = job && job.k === k ? job : null, st = function(t, p, x, dim){ return '<div class="cst' + (dim ? ' dim' : '') + '"><b>' + t + '</b>' + (p ? '<p>' + p + '</p>' : '') + (x || '') + '</div>'; };
   if (s === 'done') { if (k.t[n] == null) return k.loaded || k.bad ? st('글을 불러오지 못했어요', '', n === madeOf(k).find(function(x){ return x >= S.band && k.t[x] == null; }) ? '<button class="wbtn" data-a="reload">' + ICON.retry + '다시 불러오기</button>' : '', 1) : DOTS;
-    return '<div class="sub2">미술치료: ' + esc(S.N[n - 1] || '') + '</div><div class="tx">' + esc(k.t[n]) + '</div>' + (redoStop(k) === n ? '<div class="cst rs"><p>다시 만들다 멈췄어요. 지금 글은 그대로예요</p><button class="wbtn" data-a="' + (J ? 'again' : 'resume') + '">' + ICON.mk + '이어서 만들기</button></div>' : '<button class="lk" data-a="redo:' + n + '">다시 만들기 ↺</button>'); }
+    return '<div class="sub2">미술치료: ' + esc(S.N[n - 1] || '') + '</div><div class="tx">' + esc(k.t[n]) + '</div>' + (redoStop(k) === n ? '<div class="cst rs"><p>다시 만들다 멈췄어요. 지금 글은 그대로예요</p><button class="wbtn" data-a="' + (J ? 'again' : 'resume') + '">' + ICON.mk + '이어서 만들기</button></div>' : '<button class="lk" data-a="redo:' + n + '">다시 만들기' + ICON.retry + '</button>'); }
   if (s === 'ing') return st(n + '회기를 만드는 중이에요' + DOTS, J && J.long ? '평소보다 오래 걸려요' : '한 회기에 1분 반쯤 걸려요');
   if (s === 'wait') return st('차례를 기다리고 있어요', '앞 회기가 만들어지면 바로 시작해요', '', 1);
   if (s === 'cap') { var day = (J ? J.why : k.stopWhy) === 'day'; return st(day ? '오늘 만들 수 있는 만큼 다 만들었어요' : '이번 달 한도를 다 썼어요', day ? '내일 다시 만들 수 있어요' : '다음 달 1일에 다시 만들 수 있어요', n < lastDone(k) ? one : ''); }
   if (s === 'stop') return n === firstStop(k) ? st(n + '회기를 만들다 멈췄어요', J && J.note ? J.note : '창을 닫아서 멈췄어요', '<button class="wbtn" data-a="' + (J ? 'again' : 'resume') + '">' + ICON.mk + '이어서 만들기</button>') : '';
-  return n < lastDone(k) ? '<div class="cst">' + one + '</div>' : ''; }   // 안 만든 회기 = 빈칸(유성 12-24 「'아직 안 만들었어요' 넣지 말것」). 가운데 빈 회기만 그 회기 만들기 단추
+  return canOne(k, n) ? '<div class="cst">' + one + '</div>' : ''; }   // 안 만든 회기 = 그 회기 만들기 단추만(유성 12-24 「'아직 안 만들었어요' 넣지 말것」, 끝 회기 뒤도 「하나씩 만드는 것도 버튼화」). 이 아이를 만드는 중이면 빈칸(눌러도 못 만드니까)
 function sheet(k, f){ return '<div class="pa" data-pg="' + f + '"><b class="pt">상담일지</b><table><colgroup><col style="width:76px"><col></colgroup><thead><tr><th>제공회차</th><th>상세내용</th></tr></thead><tbody>'
   + [0, 1, 2, 3].map(function(j){ return '<tr><th>' + (f + j) + '회차</th><td data-n="' + (f + j) + '"><div class="cw">' + cell(k, f + j) + '</div></td></tr>'; }).join('') + '<tr><th colspan="2" class="bh">☐ 비고란</th></tr><tr><td colspan="2" class="bt">' + memoBox(k, f) + '</td></tr></tbody></table></div>'; }
+function canOne(k, n){ return !!k.id && !(job && job.k === k && job.run) && (n < lastDone(k) || !firstStop(k)); }   // 멈춘 회기가 있으면 끝 회기 뒤는 그것부터 이어서
 function canMore(k){ return madeOf(k).length < 48 && !!k.id && !(job && job.k === k && job.run) && !firstStop(k); }   // 도는 중, 멈춤 = 그 회기 칸에서 이어서. 한도 뒤엔 보임(다음 달, 내일 바로 이어 쓰게)
 // 저장 = 보이는 종이(b) 또는 만든 회기 전부(a). 범위 = 만든 첫 회기 ~ 끝 회기(가운데 안 만든 회기는 빈칸), 만드는 중인 회기가 끼면 못 저장
 function madeIn(k, a, b){ var L = madeOf(k).filter(function(n){ return n >= a && n <= b; }); return L.length ? { a: L[0], b: L[L.length - 1] } : null; }
