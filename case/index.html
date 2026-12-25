@@ -374,7 +374,7 @@ var sexWord = function(s){ return s === '여' ? '여자아이' : s === '남' ? '
 var kidName = function(k){ return (k.age ? k.age + '세 ' : '') + sexWord(k.sex); };
 var kidNo = function(k){ return k.no ? ('0' + k.no).slice(k.no > 99 ? 1 : -2) : ''; };   // 29 순번 → 「01」
 var kidTitle = function(k){ return (k.no ? kidNo(k) + ', ' : '') + kidName(k); };
-var GR = [['유치원', 5], ['초등 저학년', 7], ['초등 고학년', 10]];
+var GR = [['유치원', 5, 6], ['초등 저학년', 7, 9], ['초등 고학년', 10, 11]];   // 이름, 가장 어린 나이, 가장 많은 나이(29 CS.띠와 같음)
 var gOf = function(a){ a = +a; return !a ? -1 : a <= 6 ? 0 : a <= 9 ? 1 : 2; };
 
 /* ══════════ 앱 안 창으로만 산다(result/와 같은 틀) ══════════ */
@@ -426,7 +426,7 @@ function read(b){ return new Promise(function(res, rej){ var started = 0, inflig
 var S = {
   on: null, vis: false, keyBad: false, boot: 'wait',   // boot = wait | ok | fail | key
   N: [], left: null, viewer: false,
-  tab: 'new', f: { age: '', sex: '모름', n: '', to: '' }, err: {},   // tab = new(새 아이) | cont(이어 쓰기)
+  tab: 'new', f: { note: '', age: '', sex: '모름', n: '', to: '' }, err: {},   // tab = new(새 아이) | cont(이어 쓰기)
   step: 'base', TR: null, tr: null, trAuto: true, segPrev: 0,
   kid: null, band: 1, sk: 't', sv: 0, pop: '', dated: false, topL: false, topR: false, showN: 0, tabPrev: 0, skPrev: 0   // kid = 이어 쓰기에서 고른 아이, band = 보이는 종이 첫 회기, sk/sv = 정렬 기준/값, pop = 펼친 것(pg | save)
 };
@@ -526,13 +526,14 @@ function quota(plan){ var e = $('qt'), q = S.left; e.hidden = !q || !q.전체; i
 
 // ── 첫 화면 ──
 function ff(key, lab, up, ph, unit, val){ var on = !!val;
-  return '<div class="ff' + (on ? ' up' : '') + '" data-ph0="' + lab + '" data-ph1="' + ph + '"><label>' + up + '</label><div class="tw2"><input data-in="' + key + '" ' + 'inputmode="numeric" maxlength="2" autocomplete="off" placeholder="' + (on ? ph : lab) + '" value="' + esc(val || '') + '">' + (unit ? '<i>' + unit + '</i>' : '') + '</div></div>'; }
+  return '<div class="ff' + (on ? ' up' : '') + '" data-ph0="' + lab + '" data-ph1="' + ph + '"><label>' + up + '</label><div class="tw2"><input data-in="' + key + '" ' + (key === 'note' ? 'maxlength="500" spellcheck="false"' : 'inputmode="numeric" maxlength="2"') + ' autocomplete="off" placeholder="' + (on ? ph : lab) + '" value="' + esc(val || '') + '">' + (unit ? '<i>' + unit + '</i>' : '') + '</div></div>'; }
 function tabs(){ var c = S.tab === 'cont' ? 1 : 0; return '<div class="tbs"><div class="mseg"><span class="mp" style="transform:translateX(' + (c * 100) + '%)"></span>' + [['new', '새 아이'], ['cont', '이어 쓰기']].map(function(x, i){ return '<button class="' + (c === i ? 'on' : '') + '" aria-pressed="' + (c === i) + '" data-a="tab:' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>'; }
 function lastDone(k){ var m = 0; Object.keys(k.has).forEach(function(n){ if (+n > m) m = +n; }); return m; }
 function canGo(){ return !!(S.f.age && S.f.n); }
 function homeL(){ return '<div class="stage"><div class="pane">' + (S.step === 'dt' ? dtL() : baseL()) + '</div></div>'; }
 function baseL(){ var f = S.f, gi = gOf(f.age), si = ['모름', '남', '여'].indexOf(f.sex);
   return tabs() + '<div class="body homeB top64"><h1>어떤 상담일지 초안이<br>필요해요?</h1><div class="bot">'
+    + ff('note', '메모', '메모 (선택)', '', '', f.note)   // 첫 화면 메모(유성 12-26) = 만들자마자 그 아이의 「메모하기」 글
     + ff('age', '나이', '나이', '', '세', f.age) + (S.err.age ? '<div class="err">' + S.err.age + '</div>' : '')
     + '<div class="chips band">' + GR.map(function(x, i){ return '<button class="chip' + (gi === i ? ' on' : '') + '" data-a="band:' + i + '">' + x[0] + '</button>'; }).join('') + '</div>'
     + '<div class="lab2">성별</div><div class="seg"><span class="pl" style="transform:translateX(' + (si * 100) + '%)"></span>' + [['모름', '모름'], ['남', '남자'], ['여', '여자']].map(function(x){ return '<button class="' + (f.sex === x[0] ? 'on' : '') + '" data-a="sx:' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>'
@@ -671,7 +672,7 @@ function memoSend(k, tries){ clearTimeout(k.memoT); var f = k.memoD && Object.ke
       if ((tries || 0) < 2) { k.memoT = setTimeout(function(){ memoSend(k, (tries || 0) + 1); }, 2000); return; }
       memoLost(k, f); }); }
 /* 메모하기(유성 12-25 「그 시안 전체 회기에 대한 메모」): 아이마다 하나. 왼쪽 목록의 윗줄이 메모, 「8세 아이」는 아랫줄 앞으로. 비고와 같은 길(29 탭 비고의 부터 0, 못 보낸 글 담기, 다른 PC와 맞대기). AI에 안 가고 한글, PDF에도 안 나옴 */
-function noteOf(k){ if (!k.id) return ''; var t = k.memoD && k.memoD[0]; if (t === undefined) { var u = unsentOf(k.id)[0]; t = u ? u.t : k.note || ''; } return t.trim(); }
+function noteOf(k){ if (!k.id) return k.newNote || ''; var t = k.memoD && k.memoD[0]; if (t === undefined) { var u = unsentOf(k.id)[0]; t = u ? u.t : k.note || ''; } return t.trim(); }
 function noteSet(k, t){ var e = unsentOf(k.id)[0] || { b: k.note || '', s: [] }; e.t = t; k.memoD = k.memoD || {}; k.memoD[0] = t; if (k.memo) k.memo[0] = t; var kept = unsentPut(k.id, 0, e); memoSend(k); return kept; }
 function noteDirty(){ var m = $('note'); return !!(boxOn() && m && m.value.trim() !== m._was); }   // _was = 창을 열 때의 글
 function boxAway(){ if (!noteDirty()) boxClose(); }   // 창 밖 누름, Esc, 뒤로 = 적던 메모가 있으면 안 닫음(닫기, 저장하기로만)
@@ -682,7 +683,7 @@ function reload(k){ k.bad = false; return loadKid(k).then(function(){ if (S.kid 
 function openCont(k){ S.tab = 'cont'; S.sk = 't'; S.sv = 0; S.topL = true; k = k || kidRows()[0]; S.kid = null; if (k) kidSet(k); }   // 들어올 때마다 시간순 최근(유성 12-24 「기본으로 돌아왔으면」)
 function canStart(){ if (S.boot !== 'ok') { toast(S.boot === 'key' ? '서명이 맞지 않아 만들 수 없어요' : '아직 불러오는 중이에요\n잠시 뒤 다시 눌러 주세요'); return false; }
   if (job && job.run) { toast('지금 쓰는 글이 끝나면 만들 수 있어요'); return false; } return true; }
-function freshForm(){ S.step = 'base'; S.f.age = ''; S.f.sex = '모름'; S.f.n = ''; S.f.to = ''; S.err = {}; S.tr = null; }
+function freshForm(){ S.step = 'base'; S.f.note = ''; S.f.age = ''; S.f.sex = '모름'; S.f.n = ''; S.f.to = ''; S.err = {}; S.tr = null; }
 function contMsg(){ var a = +S.f.cn, z = +S.f.cto, c = a && z ? list(a, Math.min(48, z)).filter(function(n){ return !S.kid.has[n]; }).length : 0,
     e = !a || !z ? '시작 회기와 끝 회기를 적어 주세요' : a > 48 || z > 48 ? '회기는 48까지예요' : z < a ? '끝 회기가 시작보다 작아요' : !c ? '이미 만든 회기예요' : '', m = $('ctm');
   if (m) { m.className = e ? 'err' : ''; m.textContent = e || c + '회기를 만들어요' + (c < z - a + 1 ? ' (만든 회기는 건너뛰어요)' : ''); } return e; }   // 돈이 드는 수 = 새로 만드는 회기만
@@ -702,7 +703,7 @@ function rightR(h){ var rp = $('rp'), m = document.activeElement, t; if (!m || m
   if (S.kid.memo && m.value !== memoOf(S.kid, S.band)) { var at = m.selectionStart, was = m.value.length; m.value = memoOf(S.kid, S.band); at = Math.max(0, at + m.value.length - was); m.setSelectionRange(at, at); }   // 29가 다른 비고를 줌(다른 PC에서 고침 — 치던 중이면 그 글이 앞에 붙음, 커서는 치던 자리)
   t = document.createElement('div'); t.innerHTML = h; var a = rp.querySelector('.t2'), b = t.querySelector('.t2'); if (a && b) a.replaceWith(b); t.querySelectorAll('td[data-n]').forEach(function(x){ var y = rp.querySelector('td[data-n="' + x.dataset.n + '"]'); if (y && y.innerHTML !== x.innerHTML) y.innerHTML = x.innerHTML; }); }
 function paint(){
-  if (!EMBED || moving) return;   // 움직이는 중 = stepGo 끝에서 한 번
+  if (!EMBED || moving) return; if (typing) { owed = true; return; }   // 한글을 조합하는 중에 칸을 새로 그리면 글자가 깨짐 = 끝나면 한 번   // 움직이는 중 = stepGo 끝에서 한 번
   document.body.classList.toggle('narrow', innerWidth < WIDE_MIN);
   var lp = $('lp'), rp = $('rp'), pos = function(e, top){ return top ? [] : [].map.call(e.querySelectorAll('.body'), function(x){ return x.scrollTop; }); }, act = document.activeElement, actKey = act && lp.contains(act) && act.dataset && act.dataset.in, sel = actKey ? [act.selectionStart, act.selectionEnd] : null;
   if (S.tab === 'cont' && !(S.kid && (KIDS[S.kid.id] === S.kid || job && job.k === S.kid))) { S.kid = null; var first = kidRows()[0]; if (first) kidSet(first); }   // 고른 아이가 없으면 맨 위 아이
@@ -762,7 +763,7 @@ function begin(J, b){ J.run = true; J.why = ''; J.note = ''; J.started = false; 
   var tries = 0;
   var send = function(){ if (job !== J) return; tries++;
     once(b, 60000).then(function(d){ if (job !== J) return; J.started = true; var id = d.작업 && d.작업.아이;
-      if (id && !J.k.id) { var nk = kidOf(id); nk.loaded = nk.fresh = true; nk.age = J.k.age; nk.sex = J.k.sex; nk.tr = J.k.tr; nk.at = nk.at || J.k.at; J.k = nk; if (S.kid && !S.kid.id) S.kid = nk; }
+      if (id && !J.k.id) { var nk = kidOf(id); nk.loaded = nk.fresh = true; nk.age = J.k.age; nk.sex = J.k.sex; nk.tr = J.k.tr; nk.at = nk.at || J.k.at; var nn = J.k.newNote; J.k = nk; if (S.kid && !S.kid.id) S.kid = nk; if (nn) noteSet(nk, nn); }   // 번호를 받자마자 첫 화면 메모를 저장
       if (id && J.k.id !== id) { J.k = kidOf(id); if (S.kid !== J.k) S.kid = J.k; }   // 아는 이름 = 서버가 그 아이 「이어」로 바꿈
       if (d.순번) J.k.no = +d.순번;
       if (d.남은) S.left = d.남은;
@@ -841,7 +842,7 @@ var A = {
     if (now !== m._was && t.indexOf(now) < 0) { if (!t) return paint(); if (now.length + 1 + t.length <= 500) t = now + '\n' + t; }   // 창을 연 사이 다른 PC의 메모가 옴 = 비고처럼 두 글을 다 남김
     var kept = noteSet(k, t); paint(); if (kept) toast(t ? '메모를 저장했어요' : '메모를 지웠어요', true); },
   reboot: function(){ boot(); },
-  'band': function(v){ S.f.age = String(GR[+v][1]); S.err.age = ''; paint(); },
+  'band': function(v){ var g = GR[+v], L = list(g[1], g[2]).filter(function(a){ return a !== +S.f.age; }); S.f.age = String(L[Math.floor(Math.random() * L.length)]);   /* 그 띠 안에서 무작위(유성 12-26), 또 누르면 다른 나이 */ S.err.age = ''; paint(); },
   sx: function(v){ S.f.sex = v; paint(); },
   tab: function(v){ if (S.tab === v) return; if (v === 'cont') openCont(job ? job.k : null); else { S.tab = v; S.topL = S.topR = true; } paint(); },
   sk: function(v){ if (S.sk === v) return; S.sk = v; S.sv = 0; S.topL = true; paint(); },   // 다른 기준에 갔다 오면 늘 첫 값(유성 12-24)
@@ -864,7 +865,7 @@ var A = {
   make: function(v, b){
     if (!canStart()) return;
     var c = checkForm(), k; if (!c) { S.step = 'base'; return paint(); }
-    k = { id: null, age: c.age, sex: S.f.sex, has: {}, t: {}, loaded: true, prints: [], no: 0, tr: trText(), at: today(0) };
+    k = { id: null, age: c.age, sex: S.f.sex, has: {}, t: {}, loaded: true, prints: [], no: 0, tr: trText(), at: today(0), newNote: S.f.note.trim() };
       var nb = { 종류: '새', 나이: c.age, 성별: S.f.sex, 부터: c.st, 까지: c.en }; if (S.tr && S.tr.h.length + S.tr.g.length) nb.특성 = { h: S.tr.h.slice(), g: S.tr.g.slice() };
       start(k, c.st, c.en, false, nb);
     freshForm();   // 다음 아이는 빈 칸에서 새로
@@ -900,7 +901,11 @@ function printed(k, v, kind){ var b = { a: 'printed', 아이: k.id, 부터: v.a,
   send(); }
 document.addEventListener('click', function(e){ if (moving) return; var b = e.target.closest('[data-a]'); if (S.pop && !e.target.closest('.pp') && !(b && /^pop:/.test(b.dataset.a))) popOff();   // 바깥을 누르면 접힘
   if (!b || b.getAttribute('aria-disabled') === 'true') return; var s = b.dataset.a, i = s.indexOf(':'), f = A[i < 0 ? s : s.slice(0, i)]; if (f) f(i < 0 ? '' : s.slice(i + 1), b); });
+var typing = false, owed = false;
+document.addEventListener('compositionstart', function(e){ if (e.target.dataset && e.target.dataset.in === 'note') typing = true; });
+document.addEventListener('compositionend', function(){ if (!typing) return; typing = false; if (owed) { owed = false; setTimeout(paint, 0); } });
 document.addEventListener('input', function(e){ if (e.target.id === 'memo') return memoIn(e.target); var key = e.target.dataset && e.target.dataset.in; if (!key) return;
+  if (key === 'note') { S.f.note = e.target.value; return; }
   var v = e.target.value.replace(/\D/g, ''); if (v !== e.target.value) e.target.value = v; S.f[key] = v; if (key === 'cn' || key === 'cto') return contMsg();
   if (S.err.age || S.err.n) { S.err = {}; document.querySelectorAll('#lp .err').forEach(function(x){ x.remove(); }); }
   var g = $('goFind'); if (g) g.classList.toggle('off', !canGo());
@@ -908,7 +913,7 @@ document.addEventListener('input', function(e){ if (e.target.id === 'memo') retu
   if (!pendKid()) quota(planCount()); });
 document.addEventListener('focusin', function(e){ var g = e.target.closest && e.target.closest('.ff'); if (g) { g.classList.add('up', 'focus'); e.target.placeholder = e.target.dataset.in === 'to' ? (S.f.n || '') : g.dataset.ph1; } });
 document.addEventListener('focusout', function(e){ if (e.target.id === 'memo') { var mk = KIDS[e.target.dataset.k]; if (mk) memoSend(mk); return; } var g = e.target.closest && e.target.closest('.ff'); if (g) { g.classList.remove('focus'); if (!e.target.value) { g.classList.remove('up'); e.target.placeholder = g.dataset.ph0; } } });
-document.addEventListener('keydown', function(e){ if (e.key === 'Enter' && e.target.dataset && /^c(n|to)$/.test(e.target.dataset.in)) return A.contgo(); if (e.key === 'Enter' && e.target.dataset && e.target.dataset.in) { var b = $('goFind'); if (b) { e.target.blur(); b.click(); } } if (e.key === 'Escape') { if (boxOn()) boxAway(); else popOff(); } });
+document.addEventListener('keydown', function(e){ if (e.isComposing) return; if (e.key === 'Enter' && e.target.dataset && /^c(n|to)$/.test(e.target.dataset.in)) return A.contgo(); if (e.key === 'Enter' && e.target.dataset && e.target.dataset.in) { var b = $('goFind'); if (b) { e.target.blur(); b.click(); } } if (e.key === 'Escape') { if (boxOn()) boxAway(); else popOff(); } });
 addEventListener('resize', function(){ var was = document.body.classList.contains('narrow'); if (was !== (innerWidth < WIDE_MIN)) paint(); else fades(); });
 
 /* ══════════ 앱과 주고받기 ══════════ */
