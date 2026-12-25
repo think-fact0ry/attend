@@ -135,7 +135,7 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .two{display:flex;align-items:flex-end;gap:10px;margin-top:14px}
 .two .ff{flex:1;margin-top:0}
 .two .tilde{padding-bottom:10px;color:var(--g500);font-size:18px}
-@media (max-height:720px){.top64{padding-top:14px}.homeB.top64 .bot{padding-top:10px}.homeB .ff{margin-top:6px}.homeB .two .ff{margin-top:0}.homeB .chips,.homeB .two,.homeB .lab2{margin-top:10px}}   /* 낮은 창 = 메모 칸이 늘어도 한 화면(640까지) */
+@media (max-height:690px){.top64{padding-top:14px}.homeB.top64 .bot{padding-top:10px}.homeB .ff{margin-top:6px}.homeB .two .ff{margin-top:0}.homeB .chips,.homeB .two,.homeB .lab2{margin-top:10px}}   /* 낮은 창 = 메모 칸이 늘어도 한 화면(640까지) */
 .err{font-size:var(--fs-sm);color:var(--red);line-height:1.5;margin-top:4px}
 
 /* 새 아이 / 이어 쓰기 */
@@ -757,7 +757,7 @@ function shake(e){ if (!e) return; e.classList.remove('shk'); void e.offsetWidth
 var job = null, body0 = null, pend = null;
 var mkJ = function(){ return 'cs' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); };
 function curN(J){ if (J.redo) return J.from; return list(J.from, J.to).find(function(n){ return !J.k.has[n]; }) || J.to; }
-function loadPend(){ var s = jobGet(); if (!s || !s.kid) { if (s) jobDrop(s.j); return null; }
+function loadPend(){ var s = jobGet(); if (!s || !KIDS[s.kid]) { if (s) jobDrop(s.j); return null; }   // 목록에서 치운 아이의 멈춘 작업 = 버림(이름 없는 줄이 생기지 않게)
   return read({ a: 'state', j: s.j }).then(function(d){ var w = d.작업 || {}; if (d.남은) S.left = d.남은;
     var k = kidOf(s.kid); ((d.진행 && d.진행.된) || []).forEach(function(n){ k.has[n] = 1; });
     if (w.상태 === '끝' && s.redo) { jobDrop(s.j); return; }
