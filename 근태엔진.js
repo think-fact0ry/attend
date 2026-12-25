@@ -544,7 +544,7 @@ var AttEngine = (function () {
     var corr = corrections(events);
     var swaps = swapOverrides(events, settings);
     var reqIdx = requestIndex(events);
-    var days = monthDates(ym), out = [], planTotal = 0, workedTotal = 0;
+    var days = monthDates(ym), out = [], planTotal = 0, workedTotal = 0, shownTotal = 0;
     var lateCount = 0, absentCount = 0, leaveCount = 0, leaveMinTotal = 0, overtimeTotal = 0, deficitTotal = 0;
     var amendCount = 0, missingOutCount = 0, remoteOutCount = 0, offdayTotal = 0, offdays = [];
     var stayTotal = 0, stays = [], moreTotal = 0, mores = [], backTotal = 0, backs = [], markTotal = 0;   // backs = 반차 날 일해서 돌려받은 날들(월마감 문자 「반차 근무」 줄, 11-05)   // C안(ASK_FROM부터): 머문 시간 날들·「더 일할게요」 연장 날들(월마감 문자 줄의 소스)
@@ -552,6 +552,10 @@ var AttEngine = (function () {
       var st = dayStatus(days[i], events, settings, swaps, corr, todayStr, days[i] === todayStr ? nowHms : null);
       if (st.plan.work) planTotal += st.plan.planMin;
       workedTotal += st.workedMin;
+      // 화면에 보일 「근무」(12-25 유성 「권장대로」 — 달력 상세, 월 합계도 4시간에서 멈춤): ASK_FROM부터 근무일에 「더 일할게요」가 없으면 소정에서 멈춘다.
+      //   넘긴 시간 = 머문 시간(근무 아님)이라는 규칙을 화면에도. workedMin(급여, 마감 문자의 등식)은 그대로 두고 화면용 값만 따로 싣는다.
+      var shown = (st.plan.work && !st.more && days[i] >= ASK_FROM) ? Math.min(st.workedMin, st.plan.planMin) : st.workedMin;
+      shownTotal += shown;
       if (st.late) lateCount++;
       if (st.absent) absentCount++;
       var usedLeave = st.leaveMin - (st.leaveBackMin || 0);   // 쓴 휴가 = 신청 − 반차 날 일해서 돌려받은 분(11-05) — 다 돌려받은 날은 휴가 날로 안 센다
@@ -586,7 +590,7 @@ var AttEngine = (function () {
         holBadge: st.plan.why === '공휴일' && !!schedFor(settings, days[i])[String(weekday(days[i]))], // 원래 근무 요일의 공휴일만 '휴무' 배지
         dots: dots, requests: reqs, external: st.external, externalPlace: st.externalPlace,
         segs: st.segments, open: st.open, leaves: st.leaves, late: st.late, amended: st.amended,
-        missingOut: st.missingOut, absent: st.absent, workedMin: st.workedMin, remoteOut: st.remoteOut,
+        missingOut: st.missingOut, absent: st.absent, workedMin: st.workedMin, shownMin: shown, remoteOut: st.remoteOut,
         planStart: st.plan.start || null, planEnd: st.plan.end || null, offdayMin: st.offdayMin,
         stayMin: st.stayMin, more: st.more, overtimeMin: st.overtimeMin,
         workLeave: st.workLeave, leaveBackMin: st.leaveBackMin, sickMark: st.sickMark, sickMarkMin: st.sickMarkMin, deficitMin: st.deficitMin
@@ -603,7 +607,7 @@ var AttEngine = (function () {
       }
     });
     return {
-      ym: ym, days: out, planMin: planTotal, workedMin: workedTotal,
+      ym: ym, days: out, planMin: planTotal, workedMin: workedTotal, shownMin: shownTotal,   // shownMin = 화면 「근무」(위 12-25)
       lateCount: lateCount, absentCount: absentCount, leaveCount: leaveCount, leaveMin: leaveMinTotal,
       overtimeMin: overtimeTotal, deficitMin: deficitTotal, sickMarkMin: markTotal, offdayMin: offdayTotal, offdays: offdays,
       // overtimeMin = 그 달 연장 합(ASK_FROM 전 날 = 미승인 연장 플래그, 그 뒤 = 「더 일할게요」 연장) · moreMin = 그중 「더 일할게요」분

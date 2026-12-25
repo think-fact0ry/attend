@@ -2755,6 +2755,8 @@ $('calNext').addEventListener('click', function () { state.calYm = shiftYm(state
     if (wheel.classList.contains('on') && !e.target.closest('#mWheel') && !e.target.closest('#calTitle')) close();
   }, true);
 })();
+/* 달력 「근무」(12-25 유성 「권장대로」) = 엔진 shownMin(4시간에서 멈춘 값). 면제 계정은 오늘 화면(ask)처럼 멈추지 않는다 = workedMin(12-25 리뷰) */
+function calWork(x) { return (state.db && state.db.exempt) || x.shownMin == null ? x.workedMin : x.shownMin; }
 function renderCal(r) {
   var g = $('calGrid'); g.innerHTML = '';
   var first = new Date(+r.month.ym.slice(0, 4), +r.month.ym.slice(5, 7) - 1, 1).getDay();
@@ -2802,7 +2804,7 @@ function renderCal(r) {
       // 21차 B안(유성 픽): 회사 PC 밖에서 남긴 퇴근은 **그 시각 옆에** 뱃지로 — 카드 높이가 그대로고 어느 기록인지 위치로 안다
       var rchip = sel.remoteOut ? '<span class="rchip">' + IC.phone + '직접 입력</span>' : '';
       parts.push(calRow(IC.inout, segTxt + rchip, '출퇴근', sel.late ? 'color:var(--warn-weak-fg)' : '')); // 라벨 '출근~퇴근'→'출퇴근'(17차 유성)
-      parts.push(calRow(IC.clock, fmtMin(sel.workedMin), '근무'));
+      parts.push(calRow(IC.clock, fmtMin(calWork(sel)), '근무'));   // 12-25 유성 「권장대로」: 4시간에서 멈춘 값(엔진 shownMin — 넘긴 시간은 머문 시간)
     } else if (!sel.leaves.length && !matKindOn(sel.date)) {
       parts.push(calRow(IC.none, '기록이 없어요', '', 'color:var(--g400);font-weight:600'));
     }
@@ -2856,8 +2858,9 @@ function renderCal(r) {
     sc.style.display = 'block';
   }
   // P1 시간 바 (P3 일차별 세그=07-23 유성 지시로 폐지)
-  var pct = r.month.planMin ? Math.min(100, Math.round(r.month.workedMin / r.month.planMin * 100)) : 0;
-  $('progTxt').innerHTML = fmtMin(r.month.workedMin) + ' <small>/ ' + fmtMin(r.month.planMin) + '</small>';
+  var mWork = calWork(r.month);   // 12-25: 월 합계도 4시간에서 멈춘 날들의 합(엔진 shownMin)
+  var pct = r.month.planMin ? Math.min(100, Math.round(mWork / r.month.planMin * 100)) : 0;
+  $('progTxt').innerHTML = fmtMin(mWork) + ' <small>/ ' + fmtMin(r.month.planMin) + '</small>';
   $('progFill').style.width = pct + '%';
   $('calUsed').textContent = r.monthUnpaidMin ? fmtMin(r.monthDedMin) + ', 급여에서 ' + fmtMin(r.monthUnpaidMin) : fmtMin(r.monthDedMin);   // 12-21: 둘을 더하지 않고 나눠 말함(옛 = 합계 (무급 N 포함))
   $('calLeft').innerHTML = fmtBal(r.balance);
