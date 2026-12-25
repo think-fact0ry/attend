@@ -510,7 +510,8 @@ function boot(){
   paint(); var from = ackN;
   hello().then(function(d){ if (!d.메뉴) throw new Error('menu_off'); if (d.아이들) return d.아이들;   // 29가 hello에 아이 목록을 실으면 왕복 하나 덜(옛 29면 kids를 따로)
       return read({ a: 'kids' }).then(function(k){ return k.아이들; }); })
-    .then(function(rows){ mergeKids(rows, from); memPut((rows || []).map(function(r){ return r.메모 === undefined ? r : Object.assign({}, r, { 메모: KIDS[r.번호].note || '' }); })); resend(); return loadPend(); }).then(function(){ newFind(); })
+    .then(function(rows){ if (m) (m.kids || []).forEach(function(o){ if (!(rows || []).some(function(r){ return r.번호 === o.번호; }) && !(job && job.k.id === o.번호)) { delete KIDS[o.번호]; docDrop(o.번호); } });   // 담아 둔 목록엔 있는데 서버엔 없는 아이 = 바로 뺌(12-26 실제 앱에서 봄: 한 번 더 켤 때까지 남음)
+      mergeKids(rows, from); memPut((rows || []).map(function(r){ return r.메모 === undefined ? r : Object.assign({}, r, { 메모: KIDS[r.번호].note || '' }); })); resend(); return loadPend(); }).then(function(){ newFind(); })
     .then(function(){ S.boot = 'ok'; S.cached = false; paint(); prefetch(); }, function(x){ var nb = S.keyBad ? 'key' : x && x.message === 'menu_off' ? 'off' : 'fail';
       if (nb === 'fail' && S.cached) { paint(); return; }   // 기억으로 그린 화면은 그대로 — 만들기를 누르면 그 요청이 다시 닿아 본다
       if (nb !== 'fail') { lsDel(MEM); docWipe(); S.left = null; }
