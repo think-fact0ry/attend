@@ -144,22 +144,38 @@ body.open #panel{display:block}
 .okmark{width:64px;height:64px;border-radius:50%;background:var(--green600);margin:0 auto 14px;
   display:flex;align-items:center;justify-content:center;animation:pop .42s cubic-bezier(.2,1.3,.4,1) both}
 .okmark svg{width:32px;height:32px}
-.okname{font-size:15px;font-weight:700;color:var(--g900);letter-spacing:-.4px;
+/* 끝 화면 제목 = 21/30, 서브 = 15/22 회색 400(docs/1 §4.6 — 유성 12-25 「완료 화면 글자 21/15」, 옛 15px) */
+.okname{font-size:21px;font-weight:700;color:var(--g900);letter-spacing:-.6px;line-height:30px;
   animation:rise .3s ease .12s both}
+.oksub{display:none;font-size:15px;font-weight:400;color:var(--g600);letter-spacing:-.3px;line-height:22px;margin-top:2px;
+  animation:rise .3s ease .16s both}
+#sOk.sub .oksub{display:block}
 @keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
 
 /* ── 2단계: 출근·퇴근 ── */
 /* 줄 간격 = 토스 글자 크기 값 12/18, 21/30(12-24 유성 「줄간격 ok」, 「작은 위젯에서도」 — 도장 화면과 물음 둘 다) */
-#sAct .ph,#sAsk .ph{font-size:12px;font-weight:700;color:var(--g600);letter-spacing:-.2px;line-height:18px}
-#sAct .pv,#sAsk .pv{font-size:21px;font-weight:700;color:var(--g900);letter-spacing:-.6px;line-height:30px;margin:2px 0 8px;font-variant-numeric:tabular-nums}
+#sAct .ph,#sAsk .ph,#sBye .ph{font-size:12px;font-weight:700;color:var(--g600);letter-spacing:-.2px;line-height:18px}
+#sAct .pv,#sAsk .pv,#sBye .pv{font-size:21px;font-weight:700;color:var(--g900);letter-spacing:-.6px;line-height:30px;margin:2px 0 8px;font-variant-numeric:tabular-nums}
 /* ── 4시간 물음(연장 없음 — 2026-12-24 유성 「연장 없는 게 제일 베스트」, 화면 정본 = 생각공작소 prototype/19_근태_퇴근물음_연장없음_프리뷰.html 8판)
      글 = 「오후 3:03 (4시간)」 / 「수고하셨어요」 / 「- 남은 일은 다음 근무 때 해요!」 / [퇴근하기]. 반차 물음(leave)은 옛 꼴 그대로(퇴근하기 / 더 일할게요).
      「남은 일」 굵기 500 = 원칙 굵기 사다리(설명 400)의 이 화면 예외(유성 「웨이트 500」). 머리 글자는 − 버튼 자리를 비운다. ── */
 #sAsk .ph{padding-right:30px}
-#aSub{display:none;font-size:15px;font-weight:500;color:var(--g600);line-height:22px;letter-spacing:-.3px;margin:0 0 14px}
-#sAsk.over #aSub{display:block}
-#sAsk.over .pv{margin-bottom:2px}
+#aSub,#bSub{display:none;font-size:15px;font-weight:500;color:var(--g600);line-height:22px;letter-spacing:-.3px;margin:0 0 14px}
+#sAsk.over #aSub,#sAsk.leave #aSub,#sBye #bSub{display:block}
+#sAsk.over .pv,#sAsk.leave .pv,#sBye .pv{margin-bottom:2px}
 #sAsk.over #aMore{display:none}
+/* ── 반차 날 물음(12-25 유성 「모두 권장대로」, 화면 정본 = 생각공작소 prototype/19_근태_반차물음_놓침_4방향_프리뷰.html 지금 탭)
+     「오후 1:00에 2시간을 채웠어요」 / 「반차 날이에요」 / 「오후 1~3시 반차를 신청했어요」 / [퇴근할게요] [반차를 취소할게요]. 접기(−) 없음(body.nomini).
+     퇴근할게요 뒤 화면(#sBye) = 4시간 물음 글과 같은 꼴, 버튼 없음 → 아래 여백 = 패널 기본 16(서브 아래 14를 뺌). ── */
+#sBye #bSub{margin-bottom:0}
+body.nomini #mini{display:none}
+#sBye .ph{padding-right:0}
+/* 물음이 떠 있는 동안 새 문의 = 물음 아래 한 줄(접기가 없어 알약의 문의 칸을 못 누르니까). 누르면 받은함, 물음은 그대로 */
+#aInq{display:none;width:100%;margin-top:8px;border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--g700);
+  padding:6px 0;border-radius:8px;cursor:pointer;letter-spacing:-.3px;align-items:center;justify-content:center;gap:6px;line-height:18px}
+#aInq:hover{background:var(--g100)}
+#sAsk.inqrow #aInq{display:flex}
+#aInqN{min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;box-sizing:border-box;font-variant-numeric:tabular-nums}
 /* ── 4시간 체크 + 펑(C 조각 — 원칙 §3.5 파티클 금지의 이 화면 예외, 유성 「c go. 예외」)
      체크(#ck)는 점 자리(8px) 위에 겹쳐 그린다 = 알약 폭이 안 변한다. 조각은 #fx 층(알약 안 — exe 창 = 알약 크기라 밖으로는 못 그림).
      순서 = 점 부풂 0.24초 → 펑(조각 14개) + 체크가 튀어나옴 → 0.72초 뒤 물음 창이 커짐. 움직임 줄인 PC = 바로 체크, 창은 움직임 없이. ── */
@@ -219,6 +235,7 @@ body.grown .step.on,body.grown .step.on > *{animation:none}
           <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.2 5.2L20 7"/></svg>
         </div>
         <div class="okname" id="okName">안녕하세요</div>
+        <div class="oksub" id="okSub"></div>
       </div>
     </div>
 
@@ -237,8 +254,16 @@ body.grown .step.on,body.grown .step.on > *{animation:none}
       <div class="pv" id="aVal">4시간</div>
       <div id="aSub">- 남은 일은 다음 근무 때 해요!</div>
       <button class="pb" id="aOut">퇴근하기</button>
-      <button class="pb ghost" id="aMore">더 일할게요</button>
+      <button class="pb ghost" id="aMore">반차를 취소할게요</button>
+      <button id="aInq">새 문의<span id="aInqN">1</span></button>
       <div class="perr" id="aErr"></div>
+    </div>
+
+    <!-- 반차 날 「퇴근할게요」 뒤(12-25) — 퇴근이 찍힌 걸 보여 주고 3초 뒤 접힘. 버튼 없음 -->
+    <div class="step" id="sBye">
+      <div class="ph" id="bLabel">오후 1:00 (2시간)</div>
+      <div class="pv">수고하셨어요</div>
+      <div id="bSub">- 남은 일은 다음 근무 때 해요!</div>
     </div>
   </div>
 
@@ -256,16 +281,24 @@ var SHOW_LATE = false;   // 지각 색은 공용 표면이라 기본 꺼짐(§�
 /* 창 높이 = **상수**. 재지 않는다(측정하면 열 때마다 흔들린다 — 유성 2회 신고) */
 //   H_ERR=두 줄까지 넉넉히(12px·line-height 1.5·margin 8 → 한 줄 26·두 줄 44). 실패 문구는 길 수 있다.
 var H_PILL = 34, H_PIN = 306, H_OK = 168, H_ACT = 182, H_ERR = 44;   // H_ACT 178 → 182 = 12-24 줄 간격(12/18, 21/30). 위젯연장 시험이 같은지 본다
-var H_ASK = 160;   // 4시간 물음(머리, 수고하셨어요, 남은 일, 퇴근하기 하나) — 실측(Pretendard, 크롬): 버튼 끝 144 + 바닥 16. 반차 물음은 도장 화면과 같은 짜임이라 H_ACT
+var H_LEAVE = 212, H_BYE = 104, H_INQROW = 38, H_OKSUB = 24;   // 12-25 반차 날 물음(머리, 값, 서브, 버튼 둘) / 퇴근할게요 뒤 화면(버튼 없음 — 아래 여백 16) / 물음 아래 새 문의 줄 / 완료 화면 서브 줄 — 실측(Pretendard, 크롬), 위젯연장 시험이 본다
+var H_ASK = 160;   // 4시간 물음(머리, 수고하셨어요, 남은 일, 퇴근하기 하나) — 실측(Pretendard, 크롬): 버튼 끝 144 + 바닥 16. 반차 물음은 H_LEAVE(12-25)
 /* ══════════ 4시간 물음(2026-12-24 연장 없음 — 유성 「연장 없는 게 제일 베스트네」, 옛 C안 11-04는 「더 일할게요」 + 3칸) ══════════
    화면 정본 = 생각공작소 prototype/19_근태_퇴근물음_연장없음_프리뷰.html 8판(근거·인사 결정은 비공개 레포 19 Code.js `_more_` 주석, 인사_진행사안 §1 12-24).
    · 소정(4시간)을 채운 순간(출근 + 4시간, 늦게 온 날은 그만큼 늦게) = 알약 점이 부풀었다 펑 → 초록 체크 → 물음 창이 커진다(exe 6판 grow, 옛 판이면 바로 펼침).
      물음 = 「오후 3:03 (4시간)」 / 「수고하셨어요」 / 「- 남은 일은 다음 근무 때 해요!」 / [퇴근하기] 하나. 「더 일할게요」 없음 → 남으면 머문 시간(근무 아님).
    · 저절로 커지는 건 출근 구간마다 한 번. 접은 뒤 알약 = 체크 + 「4시간」(근무는 4시간에서 멈춤), 누르면 평소 도장 화면(물음이 안 풀리니 물음으로 보내지 않는다).
    · 알약 폭 = 4시간 순간만 예외로 「3시간 59분」 폭을 붙잡는다(유성 「작아지는 것도 없애자. 예외」 — 1시간 58분 → 2시간처럼 평소엔 글 폭을 따라간다).
-   · 반차 날 반차 물음(남은 소정을 채운 때, 「더 일할게요」 = 반차 돌려받기)은 11-05 그대로 — 그 날도 4시간이 차면 이 물음.
+   · 반차 날 반차 물음(12-25 유성 「모두 권장대로」 — 옛 11-05 「더 일할게요」를 바꿈): 남은 소정을 채우면 「퇴근할게요 / 반차를 취소할게요」를 꼭 고른다.
+     접기 없음, 4시간이 넘어도 이 물음 그대로(4시간 물음으로 안 바뀜), 닫혀도(키패드 −, 앱 잠금, 다시 켬) 안 골랐으면 다시 뜸, 고를 때까지 1분마다 창 안 글과 버튼만 흔들림(소리 없음).
+     퇴근할게요 = 바로 퇴근 + 「오후 1:00 (2시간) / 수고하셨어요 / - 남은 일은…」(#sBye, 3초) / 반차를 취소할게요 = 서버 more(leave) → 그날은 반차 없는 보통 날(엔진) → 4시간에 이 물음.
    · 버튼을 누를 때 도장 세션이 없으면 키패드부터(공용 PC — 누가 눌렀는지). 비밀번호가 맞으면 누른 그 일을 바로 이어서 한다.
-   ⚠️코드 불변 「실시간 경고 0」의 **예외 1개**가 이 물음이다(19 CLAUDE.md) — 소리 없음·이것 말고 새 신호 금지. 옛 두 번 흔들림(exe notify ask)은 뺐다(점 움직임이 같은 일). */
+   ⚠️코드 불변 「실시간 경고 0」의 **예외**가 이 물음이다(19 CLAUDE.md) — 소리 없음·이것 말고 새 신호 금지. 옛 두 번 흔들림(exe notify ask)은 뺐다(점 움직임이 같은 일).
+     예외 둘째 = 반차 날 물음은 고를 때까지 1분마다 창 안 흔들림, 소리 없음(유성 12-25). exe는 펼친 창을 안 흔드니(Decide) 웹이 패널 안 글만 흔든다. */
+var LEAVE_SHAKE_MS = 60 * 1000, leaveShakeAt = 0;   // 반차 물음이 보이기 시작한(또는 마지막으로 흔든) 때
+var askBye = null;          // 물음에서 「퇴근할게요」를 누른 순간 붙잡은 퇴근 뒤 글(「오후 1:00 (2시간)」) — 키패드를 거쳐도, 퇴근 뒤 snap이 바뀌어도 그대로
+var outCheckEmp = '';   // 끊긴 퇴근의 주인 — 그사이 다른 사람이 로그인했으면 안내하지 않는다(2차 검토)
+var outCheck = 0;           // 퇴근 요청이 응답 없이 끊겼다(1) → 조회가 아직 출근 중이면 4초 뒤 한 번 더(2) → 그때도 출근 중이면 이유를 보여 준다(GAS가 아직 처리 중일 수 있어 한 번으로 단정 안 함)
 var POP_SWELL_MS = 240, POP_WIN_MS = 720;   // 점 부풂 → 펑까지, 펑 → 물음 창까지(프리뷰 C 값)
 var askAct = null;         // 물음에서 누른 일('out'|'leave') — 세션이 없어 키패드로 갔을 때 비밀번호 뒤에 이어서 한다
 var askPopT = null, growNext = false;
@@ -292,7 +325,7 @@ var act = null, actAt = 0;
      그래서 08-15에 배포한 알약 수정이 **그 PC에서 한 번도 실행되지 않은 채** "아직도 안 고쳐졌다"가 됐다.
      ⇒ 날짜가 바뀌면 알약이 스스로 다시 읽는다. 자정=세션 종료 규칙과 이미 같은 결이라 잃는 것도 없다
        (act가 없을 때만 = 아무도 쓰는 중이 아닐 때만). 호스트는 `ready`에 auth·앱상태를 다시 밀어준다. */
-var PILL_VER = 'v225';                    // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
+var PILL_VER = 'v226';                    // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
 function ymdLocal(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 var BOOT_DAY = ymdLocal();
 var ACT_IDLE_MS = 60 * 60 * 1000;
@@ -482,8 +515,9 @@ $('pill').addEventListener('click', function(e){
 /* ══════════ 펼치기·접기 ══════════ */
 function panelH(){
   if (step === 'pin') return H_PIN;
-  if (step === 'ok') return H_OK;
-  if (step === 'ask') return (askStage() === 'over' ? H_ASK : H_ACT) + ($('aErr').textContent ? H_ERR : 0);   // 반차 물음 = 도장 화면과 같은 짜임(머리·값·버튼 둘)
+  if (step === 'ok') return H_OK + ($('okSub').textContent ? H_OKSUB : 0);
+  if (step === 'bye') return H_BYE;
+  if (step === 'ask') return (askStage() === 'over' ? H_ASK : H_LEAVE + askSubExtra() + (askInqRow() ? H_INQROW : 0)) + ($('aErr').textContent ? H_ERR : 0);   // 반차 물음 = 머리·값·서브·버튼 둘(+ 새 문의 줄)
   return H_ACT + ($('pErr').textContent ? H_ERR : 0);
 }
 function setStep(s){
@@ -493,6 +527,9 @@ function setStep(s){
   $('sOk').classList.toggle('on', s === 'ok');
   $('sAct').classList.toggle('on', s === 'act');
   $('sAsk').classList.toggle('on', s === 'ask');
+  $('sBye').classList.toggle('on', s === 'bye');
+  if (s !== 'ok') { $('okSub').textContent = ''; $('sOk').classList.remove('sub'); }   // 서브 줄은 반차 취소 완료 화면만(showOk가 붙임)
+  document.body.classList.toggle('nomini', askNoMini());
   sendState();
 }
 function setOpen(v){
@@ -508,11 +545,11 @@ function setOpen(v){
     if (!wantInbox && !outPending && (ps === 'leave' || (ps === 'over' && viaPop))) setStep('ask');   // 4시간 물음은 저절로 커질 때만 — 알약을 눌러 열면 아래 도장 화면
     // 살아 있는 세션이면 바로 도장 화면(도장마다 PIN 없음). 단 **퇴근이 나가 있는 동안은 아니다**(outPending).
     else if (actAlive() && !outPending) { actAt = Date.now(); seenNow(); setStep('act'); }
-    else { pin = ''; drawDots(); setStep('pin'); }
+    else { pin = ''; drawDots(); $('gH1').textContent = '비밀번호를 눌러주세요'; $('gH1').classList.remove('err'); setStep('pin'); }   // 지난 안내(「퇴근이 안 남았어요」 등)를 새 키패드에 남기지 않는다
   } else {
     pin = ''; drawDots();          // 접는 건 세션 종료가 아니다(확정 결정)
     wantInbox = false;             // 문의로 연 키패드를 그냥 접었으면 다음 키패드는 평소대로
-    askAct = null;                 // 물음에서 키패드로 갔다가 접었으면 누른 일도 잊는다(다음에 열면 다시 물음)
+    askAct = null; askBye = null;  // 물음에서 키패드로 갔다가 접었으면 누른 일도 잊는다(다음에 열면 다시 물음)
   }
   render();
 }
@@ -636,10 +673,11 @@ function verify(){
       pin = ''; $('gH1').textContent = '비밀번호를 눌러주세요';
       $('gH1').classList.remove('err'); $('gForgot').classList.remove('as-btn'); drawDots();
       // 물음에서 누른 일이 있으면(세션이 없어 키패드로 왔다) 그 일을 바로 이어서 한다.
-      //   퇴근하기 = 바로 퇴근(완료 화면 「퇴근했어요」 하나만 — 인사 화면을 끼우면 체크가 두 번 뜬다) / 반차 물음 더 일할게요 = 바로 반차 돌려받기.
-      var ak = askAct; askAct = null;
+      //   퇴근하기 = 바로 퇴근(완료 화면 「퇴근했어요」 하나만 — 인사 화면을 끼우면 체크가 두 번 뜬다) / 반차 물음 퇴근할게요 = 바로 퇴근 + 퇴근 뒤 화면(누른 때 붙잡은 글) /
+      //   반차를 취소할게요 = 바로 취소. 비밀번호를 치는 사이 4시간이 넘어도 반차 물음은 그대로라 고른 답이 유지된다(12-25).
+      var ak = askAct, ab = askBye; askAct = null; askBye = null;
       if (ak && askPending()) {
-        if (ak === 'out') { punch('out'); return; }
+        if (ak === 'out') { punch('out', ab); return; }
         if (ak === 'leave' && askStage() === 'leave') { sendLeave(); return; }
       }
       $('okName').textContent = (act.name ? act.name + '님 안녕하세요' : '안녕하세요');
@@ -756,6 +794,7 @@ function fetchTick(){
       inqSave(r.inq); inqSpeedUp();   // 면제 표시·출근이 방금 왔으면 걸어 둔 60초를 버린다(10-29)
       if (bootRep) sendBoot();   // 네트워크가 살아난 걸 방금 확인했다 — 못 보낸 시작 보고를 지금 보낸다
       render();
+      outCheckSeen(r);
       if (pendingTick) { pendingTick = false; fetchTick(); return; }   // 겹쳐서 미뤄둔 조회를 지금 돌린다
       schedule(true);
     })
@@ -855,8 +894,12 @@ function view(){
 }
 
 /* ══════════ 도장 — 키패드를 통과한 세션으로만 ══════════ */
-$('pDo').addEventListener('click', function(){ punch(snap && snap.open ? 'out' : 'in'); });
-function punch(kind){
+$('pDo').addEventListener('click', function(){
+  // 반차 날 남은 소정을 채웠는데 안 골랐으면 [퇴근]도 물음으로(1시 전에 열어 둔 도장 화면 — 12-25 검토). 퇴근은 물음의 「퇴근할게요」로만
+  if (snap && snap.open && askStage() === 'leave') { $('pErr').textContent = ''; setStep('ask'); render(); return; }
+  punch(snap && snap.open ? 'out' : 'in');
+});
+function punch(kind, bye){
   if (punching || !act || !snap) return;
   punching = true; punchAt = performance.now();
   $('pErr').textContent = '';
@@ -877,7 +920,8 @@ function punch(kind){
     snap.open = null; snap.lastOut = nowH;
     outPending = true;        // 이 순간부터 패널을 열면 PIN부터 — 서버 확답 전 도장 화면이 열리던 구멍(08-03)
   }
-  showDone(kind);             // 접기 전에 **찍혔다는 것을 보여준다**(유성 지시 — 구판은 말없이 접혔다)
+  outCheck = 0;
+  showDone(kind, bye);        // 접기 전에 **찍혔다는 것을 보여준다**(유성 지시 — 구판은 말없이 접혔다)
 
   // ⏱️시한 필수 — 없으면 응답이 안 올 때 `punching`이 굳어 **그 뒤 도장이 전부 막힌다**.
   ask(body)
@@ -901,7 +945,23 @@ function punch(kind){
     // 무응답=서버에 남았을 수 있다 → 되돌리지 말고 다시 묻는다.
     //   ⚠️퇴근이 남았을 수도 있으므로 **세션은 닫는 쪽**으로 기운다(다음 사람이 PIN 없이 찍는 것보다 한 번 더 묻는 게 낫다).
     //   실제로 안 남았으면 다음 조회가 `open`을 들고 오고, 그때 PIN을 한 번 넣으면 그만이다.
-    .catch(function(){ punching = false; if (outPending) { outPending = false; endActSession(); } fetchTick(); });
+    //   🔴12-25 검토: 반차 날 「수고하셨어요」를 보고 자리를 떴는데 퇴근이 안 남았으면 출근 중으로 남는다 → 다음 조회가 아직 출근 중이면 다시 펼쳐 이유를 보인다(outCheck)
+    .catch(function(){ punching = false; if (outPending) { outPending = false; endActSession(); } if (kind === 'out') { outCheck = 1; outCheckEmp = who; } fetchTick(); });
+}
+// 퇴근 요청이 끊긴 뒤 처음 받은 조회 — 아직 출근 중이면 퇴근이 안 남은 것(fetchTick이 부름)
+function outCheckSeen(r){
+  if (!outCheck) return;
+  if (!r.open || !auth || auth.emp !== outCheckEmp) { outCheck = 0; return; }   // 서버엔 남았다(응답만 끊김)
+  if (outCheck === 1) { outCheck = 2; recheckSoon(4000); return; }   // 아직 처리 중일 수 있다 — 한 번 더 본다
+  if (verifying || punching) { recheckSoon(4000); return; }   // 다시 고른 일을 보내는 중 = 곧 끝남
+  if (open && step === 'pin') return;   // 키패드를 쓰는 중이면 가로채지 않는다(2차 검토) — outCheck는 남겨 두고 평소 조회 주기가 이어받는다(여기서 4초마다 다시 부르면 열어 둔 키패드가 GAS를 계속 부름)   // 다시 고른 일을 비밀번호로 잇는 중이면 가로채지 않는다(12-25 리뷰) — 그 일이 끝나면 다음 조회가 정리
+  outCheck = 0;
+  diag('퇴근 요청 끊김 → 아직 출근 중 — 다시 펼쳐 알림');
+  askAct = null; setOpen(true);
+  if (step === 'pin') { var h = $('gH1'); h.textContent = '퇴근이 안 남았어요'; h.classList.add('err'); }   // 세션은 닫는 쪽으로 기울었다(위 catch) → 비밀번호 화면 제목 자리에
+  else $(step === 'ask' ? 'aErr' : 'pErr').textContent = '연결이 안 돼 퇴근이 안 남았어요. 다시 눌러 주세요';
+  lastSent = ''; render();
+  toHost({ type:'alert', msg: '연결이 안 돼 퇴근이 안 남았어요' });
 }
 /* 도장이 실패하면 **다시 펼쳐서 그 자리에 이유를 보여준다**(07-31).
      구판은 트레이 풍선 하나뿐이었는데, 패널은 이미 접혔고 알약은 조용히 '근무 전'으로 되돌아갔다
@@ -915,11 +975,22 @@ function punch(kind){
      ⚠️**연출 길이가 곧 대기 시간**이다(위젯은 "빨리 접힌다"가 원래 장점) → 900ms만.
        도장은 낙관적이라 서버를 안 기다린다 = 이 900ms가 전부다.
      ⚠️실패가 오면 `punchFailed`가 화면을 도장 화면으로 되돌리므로, 그때는 **접지 않는다**(step 가드). */
-function showDone(kind){
-  $('okName').textContent = (kind === 'in' ? '출근했어요' : '퇴근했어요');
+function showDone(kind, bye){
+  if (bye) {   // 반차 날 「퇴근할게요」(12-25) = 4시간 물음 글 꼴로 「오후 1:00 (2시간) / 수고하셨어요 / - 남은 일은…」, 버튼 없음, 3초
+    $('bLabel').textContent = bye;
+    setStep('bye'); render();
+    setTimeout(function(){ if (step === 'bye') setOpen(false); }, 3000);
+    return;
+  }
+  showOk(kind === 'in' ? '출근했어요' : '퇴근했어요', '', 900);
+}
+// 완료 화면(큰 체크) — 서브 줄은 반차 취소만(「평소처럼 근무해요」). ms 뒤 그 화면이면 접는다
+function showOk(name, sub, ms){
+  $('okName').textContent = name;
   setStep('ok');
+  $('okSub').textContent = sub || ''; $('sOk').classList.toggle('sub', !!sub);
   render();
-  setTimeout(function(){ if (step === 'ok') setOpen(false); }, 900);
+  setTimeout(function(){ if (step === 'ok') setOpen(false); }, ms);
 }
 function punchFailed(prev, msg){
   snap = prev;                    // snapAt은 그대로 — 기준점을 옮기면 시계가 역행한다
@@ -933,19 +1004,54 @@ function punchFailed(prev, msg){
 // 지금 물을 때인가 = 물을 날(서버 ask) + 출근 중 + 아직 안 고름 + 소정을 채움(알약 자기 시계 — 서버 workedMin과 같은 셈)
 // 11-05 반차 날(유성 「권장대로」): 남은 소정(소정 − 반차)을 채우면 먼저 'leave' 물음(누르면 더 일한 만큼 반차를 돌려받음 — 일 고르기 없음),
 //   소정(4시간)을 채우면 늘 쓰던 'over' 물음(연장, 3칸). 앱 outAskStage와 같은 판정.
+//   12-25 반차 물음(유성 「모두 권장대로」): 서버 half(반차 시각, 병가, 대기)가 있고 안 골랐고 남은 소정을 채움 → 'leave'. **4시간이 넘어도 'leave' 그대로**
+//   (옛 판은 4시간에 'over'로 바뀌어 버튼이 사라졌다 — 안 고른 채 남으면 반차가 쓰인 셈). 대기 중 병가 반차(half.pending) = 묻지 않음. 취소한 날 = 서버가 반차 0·half null.
+function askHalf(){ var h = snap && snap.half; return (h && h.from && h.to && !h.pending) ? h : null; }
 function askStage(){
   if (!snap || !snap.ask || !snap.open || snap.more || snap.external || snap.exempt) return '';
   if (!(snap.planMin > 0) || serverSecNow() >= 24 * 3600) return '';
   var w = workedMinNow(), lv = snap.leaveMin || 0;
   if (lv >= snap.planMin) return '';   // 하루 연차 날 = 묻지 않는다(출근한 분은 월마감 머문 시간으로 — 11-05 리뷰)
-  if (lv > 0 && lv < snap.planMin && !snap.workLeave && w >= snap.planMin - lv && w < snap.planMin) return 'leave';
+  if (lv > 0 && !snap.workLeave && askHalf() && w >= snap.planMin - lv) return 'leave';
   return w >= snap.planMin ? 'over' : '';
 }
 function askPending(){ return !!askStage(); }
 function askGoal(){ return askStage() === 'leave' ? snap.planMin - (snap.leaveMin || 0) : snap.planMin; }   // 물음 글자의 「N시간을 채웠어요」
 function p2(n){ return (n < 10 ? '0' : '') + n; }
-// 소정을 채운 시각 = 지금 − 넘긴 분(재출근으로 구간이 여럿이어도 맞다). 화면 꼴 = ampm(앱과 같은 「오후 3:03」)
-function askFillHm(){ var m = serverMinNow() - Math.max(0, workedMinNow() - askGoal()); return ampm(p2(Math.floor(m / 60) % 24) + ':' + p2(m % 60)); }
+// 소정을 채운 시각(화면 꼴 = ampm, 앱과 같은 「오후 3:03」). 구간대로 센다(12-25 검토 — 옛 「지금 − 넘긴 분」은 닫힌 구간에서 채우고 다시 출근한 날 틀림):
+//   닫힌 구간에서 이미 채웠으면 마지막 퇴근 − 그 뒤로 넘긴 분, 아니면 이번 출근 + 남은 분. closedSec 없는 옛 서버만 옛 셈.
+function askFillHm(){
+  var g = askGoal(), m;
+  if (typeof snap.closedSec !== 'number') m = serverMinNow() - Math.max(0, workedMinNow() - g);
+  else {
+    var cm = Math.floor(snap.closedSec / 60);
+    if (cm >= g && snap.lastOut) m = minOf(snap.lastOut) - (cm - g);
+    else m = minOf(snap.open) + Math.max(0, g - cm);
+  }
+  return ampm(p2(Math.floor(m / 60) % 24) + ':' + p2(m % 60));
+}
+// 반차 시각 글 — 「오후 1~3시」, 분이 있으면 「오후 1:30~3:30」, 낮 12시를 넘으면 「오전 11시~오후 1시」
+function halfRange(h){
+  var hm = function(t, ap){ var H = +t.slice(0, 2), M = t.slice(3, 5); return (ap ? (H < 12 ? '오전 ' : '오후 ') : '') + (H % 12 || 12) + (M === '00' ? '' : ':' + M); };
+  var same = (+h.from.slice(0, 2) < 12) === (+h.to.slice(0, 2) < 12), zero = h.from.slice(3, 5) === '00' && h.to.slice(3, 5) === '00';
+  if (!same) return hm(h.from, true) + (zero ? '시' : '') + '~' + hm(h.to, true) + (zero ? '시' : '');
+  return hm(h.from, true) + '~' + hm(h.to, false) + (zero ? '시' : '');
+}
+// 서브 글(「오전 11시~오후 1시 반차를 신청했어요」)이 두 줄이면 창을 한 줄(22) 키운다 — 배치를 재지 않고 글꼴로 글 폭만 잰다(inqTextW와 같은 캔버스, 글꼴이 오면 fonts 훅이 다시 보냄).
+//   글 칸 폭 = 창 236 − 좌우 여백 32. 앞반차(시업 11시)는 낮 12시를 넘어 늘 길다(12-25 사진 QA에서 잘림 발견)
+var ASK_SUB_W = 204, H_SUBLINE = 22;
+function askSubExtra(){
+  var hf = askHalf(); if (!hf) return 0;
+  var t = halfRange(hf) + ' 반차를 신청했어요', w;
+  try { inqCanvas = inqCanvas || document.createElement('canvas').getContext('2d'); inqCanvas.font = "500 15px 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif"; w = inqCanvas.measureText(t).width - 0.3 * Array.from(t).length; }
+  catch (e) { w = Array.from(t).length * 13; }
+  return w > ASK_SUB_W ? H_SUBLINE : 0;
+}
+// 반차 물음이 보이는 중(창 안 흔들림, 접기 숨김, 새 문의 줄의 기준)
+function askLeaveShown(){ return open && step === 'ask' && askStage() === 'leave'; }
+function askNoMini(){ return step === 'bye' || (step === 'ask' && askStage() === 'leave'); }
+// 물음 아래 새 문의 줄 = 반차 물음이 떠 있고, 알약이었다면 문의 칸에 숫자가 보였을 때(render의 showInq와 같은 판정)
+function askInqRow(){ return askStage() === 'leave' && inq.n > 0 && inqShown(); }
 // 저절로 커지는 건 출근 구간마다 한 번(접어 두면 다시 안 커진다 — 알약을 누르면 그때 물음). 다시 읽기·날짜 넘김에도 이 표시로 안 겹친다
 function askKey(){ return (snap && snap.today || BOOT_DAY) + '|' + (snap && snap.open || '') + (askStage() === 'leave' ? '|leave' : ''); }   // 물음마다 한 번 — 반차 물음만 꼬리를 붙인다(4시간 물음 표시는 옛 꼴 그대로 = 이미 저장된 표시와 맞음, 11-05)
 function askPopped(){ try { return localStorage.getItem('att_askpop') === askKey(); } catch (e) { return false; } }
@@ -991,17 +1097,21 @@ function askPop(){
 }
 function askGo(kind){
   $('aErr').textContent = '';
+  var bye = (kind === 'out' && askStage() === 'leave') ? askByeText() : null;   // 퇴근 뒤 글은 누른 순간 붙잡는다(퇴근 뒤엔 snap.open이 비어 셈이 바뀜)
   if (actAlive() && !outPending) {
     actAt = Date.now(); seenNow();
-    if (kind === 'out') punch('out'); else if (askStage() === 'leave') sendLeave();   // 더 일할게요 = 반차 물음에만 있다
+    if (kind === 'out') punch('out', bye); else if (askStage() === 'leave') sendLeave();   // 반차를 취소할게요 = 반차 물음에만 있다
     return;
   }
-  if (kind === 'more') { if (askStage() !== 'leave') return; kind = 'leave'; }   // 키패드를 거쳐도 반차 물음이면 일 고르기 없이(위 verify)
-  askAct = kind; pin = ''; drawDots(); setStep('pin');   // 누가 눌렀는지부터 — 비밀번호가 맞으면 verify가 이 일을 잇는다
+  if (kind === 'more') { if (askStage() !== 'leave') return; kind = 'leave'; }   // 키패드를 거쳐도 반차 물음이면 바로 취소(위 verify)
+  askAct = kind; askBye = bye; pin = ''; drawDots(); setStep('pin');   // 누가 눌렀는지부터 — 비밀번호가 맞으면 verify가 이 일을 잇는다
 }
+// 퇴근 뒤 화면 머리 = 「오후 1:00 (2시간)」(채운 시각 + 남은 소정)
+function askByeText(){ return askFillHm() + ' (' + fmt(askGoal()) + ')'; }
 $('aOut').addEventListener('click', function(){ askGo('out'); });
 $('aMore').addEventListener('click', function(){ askGo('more'); });
-/* 반차 날 「더 일할게요」(11-05) — 도장과 같은 규칙(낙관 갱신·완료 화면·시한·같은 요청 번호로 한 번 더). 일 고르기 없이 서버 more에 leave:true. */
+/* 반차 날 「반차를 취소할게요」(12-25 — 옛 11-05 「더 일할게요」와 같은 서버 more(leave:true), 엔진이 그날을 반차 없는 보통 날로 셈).
+   도장과 같은 규칙(낙관 갱신·완료 화면·시한·같은 요청 번호로 한 번 더). 낙관 = 반차 0(게이지가 바로 4시간 기준), 실패면 되돌림. */
 function sendLeave(){
   if (punching || !snap) return;
   if (!act) { askAct = 'leave'; pin = ''; drawDots(); setStep('pin'); return; }
@@ -1009,17 +1119,16 @@ function sendLeave(){
   var dev = null; try { dev = JSON.parse(localStorage.getItem('att_dev') || 'null'); } catch (e) { }
   var body = { action:'more', leave: true, token: act.token, emp: act.emp, cid: 'w' + Date.now() + Math.random().toString(36).slice(2) };
   if (dev && dev.id) { body.device = dev.id; body.deviceToken = dev.token; }
-  var prev = snap.workLeave;
-  snap.workLeave = true;
-  $('okName').textContent = '근무로 남겼어요';
-  setStep('ok'); render();
-  setTimeout(function(){ if (step === 'ok') setOpen(false); }, 900);
+  var prev = { workLeave: snap.workLeave, leaveMin: snap.leaveMin, half: snap.half };
+  var undo = function(){ snap.workLeave = prev.workLeave; snap.leaveMin = prev.leaveMin; snap.half = prev.half; };
+  snap.workLeave = true; snap.leaveMin = 0; snap.half = null;
+  showOk('반차를 취소했어요', '평소처럼 근무해요', 1500);
   (function send(n){
     ask(body)
       .then(function(r){
         punching = false;
-        diag('반차 날 더 일할게요 → ' + (r && r.ok ? 'ok' + (r.dup ? '(이미 있음)' : '') : ('실패: ' + ((r && (r.error || r.code)) || '빈 응답'))));
-        if (!r || !r.ok) { snap.workLeave = prev; askFailed((r && r.error) || '기록이 안 됐어요'); return; }
+        diag('반차 취소 → ' + (r && r.ok ? 'ok' + (r.dup ? '(이미 있음)' : '') : ('실패: ' + ((r && (r.error || r.code)) || '빈 응답'))));
+        if (!r || !r.ok) { undo(); askFailed((r && r.error) || '기록이 안 됐어요'); return; }
         if (r.tick && r.tick.ok) {
           snap = r.tick; snapAt = performance.now(); lastOkAt = performance.now(); dayRolled = false;
           inqSave(r.tick.inq); render(); schedule(true);
@@ -1027,7 +1136,7 @@ function sendLeave(){
       })
       .catch(function(){
         if (n < 1) { setTimeout(function(){ send(n + 1); }, 2500); return; }
-        punching = false; snap.workLeave = prev; askFailed('연결이 안 돼요');
+        punching = false; undo(); askFailed('연결이 안 돼요');
       });
   })(0);
 }
@@ -1284,6 +1393,7 @@ function pillW(offline){
   return w;
 }
 var lastText = null, lastGauge = null, lastInqN = null;
+function inqShown(){ return (inq.role === 'viewer' && !!auth && !inqBye()) || (inq.role === 'staff' && !!(snap && snap.open)) || (inqFree() && !!auth && !inqBye()); }   // 끝 칸 = 면제 행정(홍길동, 10-29) — 출근 없이 한유성과 같은 판정
 function render(){
   var v = view();
   var b = document.body;
@@ -1300,7 +1410,7 @@ function render(){
   if (v.gauge !== lastGauge) { lastGauge = v.gauge; $('fill').style.width = v.gauge + '%'; }
   // 문의 칸 = 행정은 출근 중에만(유성 10-10 「퇴근하면 업무는 끝」 — 퇴근 뒤엔 숫자도 지움. 출근 전도 같게 = Claude 기본값),
   //   한유성 보기는 로그인 중일 때(알림과 같은 판정 — 앱 「로그아웃」 버튼 뒤엔 숫자도 지움, 10-12). 출근 중이면 0이어도 칸이 있다(지난 대화를 다시 볼 길).
-  var showInq = (inq.role === 'viewer' && !!auth && !inqBye()) || (inq.role === 'staff' && !!(snap && snap.open)) || (inqFree() && !!auth && !inqBye());   // 끝 칸 = 면제 행정(홍길동, 10-29) — 출근 없이 한유성과 같은 판정
+  var showInq = inqShown();
   b.classList.toggle('inq', showInq);
   b.classList.toggle('inqn', showInq && inq.n > 0);
   if (inq.n !== lastInqN) { lastInqN = inq.n; $('inqN').textContent = inq.n > 99 ? '99+' : String(inq.n); }
@@ -1325,14 +1435,38 @@ function render(){
     $('pOpen').textContent = openLabel(lateOut);   // 열려 있으면 lateOut보다 「행정앱 열기」 — show-app은 보던 화면을 안 옮겨 시각 입력으로 못 데려간다
   }
   if (open && step === 'ask' && snap && snap.planMin && st) {   // 물음 글자(채운 시각은 지금 기준으로 다시 셈)
-    var fillAt = askFillHm(), over = st === 'over';
+    var fillAt = askFillHm(), over = st === 'over', hf = askHalf();
     $('sAsk').classList.toggle('over', over);
-    $('aLabel').textContent = over ? fillAt + ' (' + fmt(askGoal()) + ')' : fillAt + '에 ' + fmt(askGoal()) + '을 채웠어요';   // 4시간 물음 = 「오후 3:03 (4시간)」 / 반차 물음 = 옛 글
-    try { localStorage.setItem('att_askpop', askKey()); } catch (e) { }   // 보여 준 물음은 열린 것으로(반차 물음을 연 채 4시간을 넘기고 접으면 곧바로 다시 커지던 것 — 11-05 리뷰)
-    $('aVal').textContent = over ? '수고하셨어요' : v.text;
+    $('sAsk').classList.toggle('leave', !over);
+    $('aLabel').textContent = over ? fillAt + ' (' + fmt(askGoal()) + ')' : fillAt + '에 ' + fmt(askGoal()) + '을 채웠어요';   // 4시간 물음 = 「오후 3:03 (4시간)」 / 반차 물음 = 「오후 1:00에 2시간을 채웠어요」
+    try { localStorage.setItem('att_askpop', askKey()); } catch (e) { }   // 보여 준 물음은 열린 것으로(4시간 물음의 한 번 표시 — 반차 물음은 이 표시와 상관없이 안 골랐으면 다시 뜬다)
+    $('aVal').textContent = over ? '수고하셨어요' : (hf && hf.kind === '병가' ? '병가 반차 날이에요' : '반차 날이에요');
+    $('aSub').textContent = over ? '- 남은 일은 다음 근무 때 해요!' : (hf ? halfRange(hf) + ' 반차를 신청했어요' : '');
+    $('aOut').textContent = over ? '퇴근하기' : '퇴근할게요';
+    var ir = askInqRow();
+    $('sAsk').classList.toggle('inqrow', ir);
+    if (ir) $('aInqN').textContent = inq.n > 99 ? '99+' : String(inq.n);
   }
+  b.classList.toggle('nomini', open && askNoMini());
+  // 반차 물음은 고를 때까지 1분마다 창 안 글과 버튼만 흔든다(12-25, 소리 없음). 키패드, 보내는 중, 완료 화면에선 안 셈(보이기 시작한 때부터 다시 1분)
+  if (askLeaveShown() && !punching) {
+    var nowP = performance.now();
+    if (!leaveShakeAt) leaveShakeAt = nowP;
+    else if (nowP - leaveShakeAt >= LEAVE_SHAKE_MS) { leaveShakeAt = nowP; leaveShake(); }
+  } else leaveShakeAt = 0;
   sendState();
 }
+/* 창 안 흔들림 — 물음 화면(#sAsk)만 좌우로 0.5초(프리뷰 wsh 값). WAAPI라 끝나면 원래대로(CSS 애니메이션을 바꾸면 글이 다시 올라오는 rise가 재생된다).
+   움직임 줄인 PC = 흔들지 않는다(창이 늘 펼쳐져 있어 물음은 그대로 보임). exe notify는 안 쓴다(소리, 창 흔들림 없음) */
+var leaveShakes = 0;   // 시험이 센다
+function leaveShake(){
+  if (reduceMotion()) return;
+  var el = $('sAsk'); if (!el || !el.animate) return;
+  leaveShakes++; diag('반차 물음 — 창 안 흔들림');
+  el.animate([{ transform:'translateX(0)' }, { transform:'translateX(-5px)', offset:.2 }, { transform:'translateX(5px)', offset:.4 },
+    { transform:'translateX(-5px)', offset:.6 }, { transform:'translateX(5px)', offset:.8 }, { transform:'translateX(0)' }], { duration: 500 });
+}
+$('aInq').addEventListener('click', function(){ openInbox(); });   // 물음 아래 새 문의 = 받은함(물음은 그대로 — 닫으면 물음으로)
 function loop(){
   // 날짜가 넘어갔고 아무도 쓰는 중이 아니면 **새 코드를 읽는다**(위 PILL_VER 주석의 실사고).
   //   조건을 다 건다: 세션 없음·접혀 있음·비행 중 아님 — 사람이 도장을 찍는 중에 페이지가 사라지면 안 된다.
@@ -1369,8 +1503,11 @@ function loop(){
   }
   if (verifying && performance.now() - verifyAt > REQ_TIMEOUT_MS * 2) { verifying = false; pinFail('연결이 안 돼요'); }
   // 4시간·반차 물음 — 채운 순간 한 번 저절로(4시간 = 펑 뒤 커짐). 열린 물음은 상황이 바뀌면 접는다(앱·폰에서 퇴근, 다른 데서 고름, 자정)
-  if (!open && !punching && !verifying && !askPopT && !holdT && askPending() && !askPopped()) askPop();   // holdT = 알약을 꾹 누르는(옮기는) 중
+  //   반차 물음은 「띄운 적 있나」가 아니라 「아직 안 골랐나」로 — 키패드 −, 앱 잠금, 다시 켬으로 닫혀도 다시 뜬다(12-25 검토, 접기가 없는 물음)
+  if (!open && !punching && !verifying && !outPending && !askPopT && !holdT && askPending() && (askStage() === 'leave' || !askPopped())) askPop();   // holdT = 알약을 꾹 누르는(옮기는) 중
   if (open && step === 'ask' && !punching && !askPending()) setOpen(false);
+  //   반차 물음은 꼭 고른다 — 도장 화면을 열어 둔 채 남은 소정을 채우면 그 자리에서 물음으로(12-25 리뷰: 안 바꾸면 흔들림도 없이 [퇴근]만 보임)
+  if (open && step === 'act' && !punching && !outPending && askStage() === 'leave') { $('pErr').textContent = ''; setStep('ask'); render(); }
   var p = performance.now(), w = Date.now();
   if (lastPerf && Math.abs((w-lastWall)-(p-lastPerf)) > 60000) { dayRolled = false; fetchTick(); }
   lastPerf = p; lastWall = w;

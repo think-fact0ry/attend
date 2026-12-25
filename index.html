@@ -439,6 +439,8 @@ body.cswide #app > .scr{border-radius:0}
 .pinpad .ripple{position:absolute;left:50%;top:50%;width:175%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle, rgba(58,138,95,.42) 0%, rgba(58,138,95,.16) 42%, rgba(58,138,95,0) 70%);transform:translate(-50%,-50%) scale(.2);pointer-events:none;z-index:0;animation:grip .58s ease-out forwards}
 @keyframes grip{0%{transform:translate(-50%,-50%) scale(.2);opacity:.95}100%{transform:translate(-50%,-50%) scale(1.75);opacity:0}}
 .shake{animation:shake .28s cubic-bezier(.36,.07,.19,.97)}
+#outHalfRow .opt.on{background:var(--green-bg);color:var(--green);font-weight:700} /* 12-25 반차 고르는 줄 = 원칙 옵션카드 선택 값(그린 틴트 + 초록 굵은 글자). green600 채움은 연차 신청 화면만의 예외(docs/1) — 아래 초록 「퇴근하기」와 채움이 둘이 되지 않게 */
+.csheet.on>.optrow.shake{animation:shake .28s cubic-bezier(.36,.07,.19,.97)} /* 12-25 늦은 퇴근 반차 고르는 줄 — .csheet.on>*가 .shake보다 세서 안 흔들렸다(리뷰) */
 @keyframes shake{20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(1px)}} /* §4.9 표준 */
 
 /* ── 관리자 ── */
@@ -617,6 +619,10 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 #matSheet .tlink.later{display:block;width:100%;font-size:15px;font-weight:600;color:var(--g500);padding:14px;margin:4px 0 0} /* 「나중에」 버튼 = 09 .s-later 실값이 정본(docs/1 §4.16, 디자인 프리뷰 .sheet.ag .lk) */
 #dsFoot .tlink{display:block;margin:6px auto 0}
 .vsheet .cs2{font-size:var(--fs-sm);color:var(--g600);margin:10px 2px 0;text-align:center}
+/* 지난 날 퇴근 적기의 반차 물음(12-25) — 시각 칸 아래 「오후 1~3시 반차를 신청했어요」 + 버튼 둘(반차를 썼어요 / 반차를 취소했어요) */
+.hask{font-size:var(--fs-sm);color:var(--g600);margin:12px 2px 0}
+.hask + .btn{margin-top:10px}
+.btn.hcancel{margin-top:8px}
 
 /* ── 미기록일 옵션카드 (26차-13, 유성 08-15) — 3칸을 좌→우로 고르고 **아래 확정 버튼 하나** ──
    전엔 [사무실]만 초록 fill이라 §4.14 "화면당 1차 액션 1개"가 곧 "이걸 누르세요"로 읽혔다(유성 신고).
@@ -980,14 +986,17 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
     <div class="cs" id="outInfo">—</div>
     <!-- 21차: 종업을 지난 뒤 폰에서 남길 때만 뜨는 시각 칸(빈칸 — 기본값을 종업으로 채우면 가만히 있는 게 유리해진다, 유성 07-28) -->
     <div id="outTw" style="display:none;margin-bottom:14px"></div>
+    <!-- 반차 날 늦은 퇴근 시트(종업 뒤 시각 입력)의 반차 물음 = 고르는 줄(12-25 — 버튼을 넷으로 늘리지 않음). 안 고르면 두 퇴근 버튼이 진행되지 않는다(「무조건 하나 선택」) -->
+    <div class="optrow" id="outHalfRow" style="display:none;margin:0 0 14px"><button class="opt" data-h="use">반차를 썼어요</button><button class="opt" data-h="cancel">반차를 취소했어요</button></div>
     <div class="okv" id="outWarn" style="display:none"></div>
     <!-- 26차-6: 시각 입력 모드에서만 뜨는 1탭 경로. 문구에 **지금 시각을 박아** 무엇이 기록되는지 누르기 전에 보인다
          (구판은 회사 PC에서 시각을 아예 안 물어 늦게 누른 시각이 조용히 박혔다 — 현아쌤 08-06 "5시간이 기록") -->
     <button class="btn fill" id="outNow" style="display:none">지금 나왔어요</button>
     <button class="btn fill" id="outGo">퇴근하기</button>
     <div class="ohint" id="outHint" style="display:none">오늘 안에 다시 출근하면 채울 수 있어요</div>
-    <!-- 반차 날 「더 일할게요」(11-05) = 남은 소정을 채운 뒤 반차를 돌려받는 기록(알약 반차 물음과 같은 판정). 4시간 연장은 없다(12-24 유성 「연장 없는 게 제일 베스트」 — 옛 C안 세 칸은 지움) -->
-    <button class="btn weak" id="outMore" style="display:none">더 일할게요</button>
+    <!-- 반차 날 「반차를 취소할게요」(12-25 유성 「모두 권장대로」 — 옛 11-05 「더 일할게요」) = 남은 소정을 채웠고 안 골랐을 때(알약 반차 물음과 같은 판정, 시각 = 적은 퇴근 시각).
+         누르면 취소만 하고 이 시트가 평소 퇴근 화면으로 이어진다. 4시간 연장은 없다(12-24 유성 「연장 없는 게 제일 베스트」) -->
+    <button class="btn weak" id="outMore" style="display:none">반차를 취소할게요</button>
   </div>
 
   <!-- 12차: 내 정보 '바꾸기' 확인 시트(논모달 — 유성 07-26) — 확인하면 문자 인증이 바로 시작된다 -->
@@ -1637,6 +1646,42 @@ function liveNow() { // sync 시점 서버시각 + 로컬 경과 보정(클라 �
   function p2(n) { return (n < 10 ? '0' : '') + n; }
   return p2(h) + ':' + p2(m) + ':' + p2(s2);
 }
+/* 반차 날 물음 재료(12-25 유성 「모두 권장대로」) — 서버 19 `_halfInfo_`와 같은 셈(하나를 고치면 둘 다). 앞반차 = 시업부터, 뒤반차 = 그 요일 종업까지.
+   취소한 날(엔진 leaveCanceled), 반차 아닌 날 = null. pending = 확인 기다리는 병가 반차(묻지 않음) */
+function halfInfoOf(st) {
+  var p = (st && st.plan) || {};
+  if (!p.work || st.leaveCanceled || !p.start || !p.end) return null;
+  var req = st.leaveReqMin != null ? st.leaveReqMin : st.leaveMin;
+  if (!(req > 0 && req < p.planMin)) return null;
+  var lv = (st.leaves || []).filter(function (l) { return l.hours < 4; })[0];
+  if (!lv) return null;
+  var toM = function (hm) { var a = String(hm).split(':'); return (+a[0]) * 60 + (+a[1]); };
+  var f2 = function (m) { return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); };
+  var min = lv.hours * 60, from, to;
+  if (lv.half === 'front') { from = toM(p.start); to = from + min; } else { to = toM(p.end); from = to - min; }
+  return { from: f2(from), to: f2(to), kind: lv.type === '병가' ? '병가' : '연차', pending: !!lv.pending && lv.type === '병가' };
+}
+// 「오후 1~3시」, 분이 있으면 「오후 1:30~3:30」, 낮 12시를 넘으면 「오전 11시~오후 1시」(알약 halfRange와 같은 글)
+function halfRangeTxt(h) {
+  var hm = function (t, ap) { var H = +t.slice(0, 2), M = t.slice(3, 5); return (ap ? (H < 12 ? '오전 ' : '오후 ') : '') + (H % 12 || 12) + (M === '00' ? '' : ':' + M); };
+  var same = (+h.from.slice(0, 2) < 12) === (+h.to.slice(0, 2) < 12), zero = h.from.slice(3, 5) === '00' && h.to.slice(3, 5) === '00';
+  if (!same) return hm(h.from, true) + (zero ? '시' : '') + '~' + hm(h.to, true) + (zero ? '시' : '');
+  return hm(h.from, true) + '~' + hm(h.to, false) + (zero ? '시' : '');
+}
+// 그 날 hm(HH:mm)에 퇴근하면 근무한 분 = 닫힌 구간 + 열린 구간을 그 시각으로 닫음(분 단위 — 엔진 dayStatus와 같은 셈)
+function workedAtHm(segs, open, hm) {
+  var toM = function (v) { return (+String(v).slice(0, 2)) * 60 + (+String(v).slice(3, 5)); };
+  var c = 0; (segs || []).forEach(function (sg) { c += toM(sg[1]) - toM(sg[0]); });
+  return c + (open ? Math.max(0, toM(hm) - toM(open)) : 0);
+}
+// 지난 날(퇴근 안 남긴 날) 반차 물음 — 그 날 반차를 안 골랐고 적은 퇴근 시각에 남은 소정을 채웠으면 반차 재료, 아니면 null(다음 날 적기, 달력 퇴근 남기기)
+function pastHalfAsk(date, hm) {
+  var db = state.db, E = AttEngine; if (!db || !hm || !(E.askOn && E.askOn(date))) return null;
+  var st = E.dayStatus(date, db.events, db.settings, E.swapOverrides(db.events, db.settings), E.corrections(db.events), db.today, null);
+  var h = halfInfoOf(st);
+  if (!h || h.pending || st.workLeave || st.more || !st.missingOut || !st.open) return null;
+  return workedAtHm(st.segments, st.open, hm) >= st.plan.planMin - st.leaveMin ? h : null;
+}
 function compose() { // 서버 _status_와 같은 모양을 로컬에서
   var db = state.db;
   if (!db) return null;
@@ -1676,7 +1721,9 @@ function compose() { // 서버 _status_와 같은 모양을 로컬에서
     // 늦은 퇴근 C안(11-04): ask = 오늘 「더 일할게요」를 물을 날(엔진 ASK_FROM·근무일·외부근무 아님·면제 아님 — 서버 tick ask와 같은 판정), more = 오늘 고른 일
     ask: !!(E.askOn && E.askOn(today)) && !!st.plan.work && !st.external && !db.exempt, more: st.more || null,
     // 11-05 반차 날: leaveMin = 신청한 휴가 분(물음 기준 = 소정 − 이것), workLeave = 반차 물음에서 이미 「더 일할게요」를 눌렀나
-    leaveMin: st.leaveMin || 0, workLeave: st.workLeave || null
+    leaveMin: st.leaveMin || 0, workLeave: st.workLeave || null,
+    // 12-25 반차 물음 재료(서버 tick half와 같은 셈) / 반차를 취소한 날(엔진 — leaveMin 0, 「반차 취소」 표시)
+    half: halfInfoOf(st), leaveCanceled: !!st.leaveCanceled
   };
 }
 function calView(ym) { // 서버 _month_와 같은 모양
@@ -2083,6 +2130,10 @@ $('btnIn').addEventListener('click', function () {
    그래서 회사 PC에서 한 시간 늦게 누르면 그 시각이 조용히 박혔다. 기기와 무관하게 **종업이 지났으면
    '지금'은 틀릴 수 있는 값**이다. 대신 종업 직후 정시 퇴근이 매번 손입력이 되지 않게 [지금 나왔어요] 1탭을 같이 둔다(유성 픽 A). */
 var outLateMode = false; // 이 시트가 시각 입력 모드인가(outGo가 읽는다)
+var outInfoBase = '';    // 시트 한 줄 설명의 바탕(늦은 퇴근 = 「오전 11:00에 출근했어요」) — 반차 물음 줄은 outMoreReset이 그 뒤에 붙인다(12-25)
+var outAfterLeave = null; // 반차 취소가 서버로 가는 중에 누른 퇴근 — 취소가 끝난 뒤 이어서 보낸다(서버는 출근 중일 때만 그날 취소를 받는다)
+var leaveSending = false; // 반차 취소(doLeave)가 서버로 가는 중 — state.punching(출근 도장도 켬)과 따로 본다(출근 중 누른 퇴근이 대기열에 남지 않게, 12-25 검토)
+var outHalfPick = '';     // 늦은 퇴근 시트 고르는 줄에서 고른 것('use' | 'cancel' | '')
 $('btnOut').addEventListener('click', function () {
   if ($('btnOut').disabled) return;
   var r = state.status;
@@ -2092,32 +2143,35 @@ $('btnOut').addEventListener('click', function () {
   var tw = $('outTw');
   if (outLateMode) {
     $('outTitle').textContent = '몇 시에 나오셨어요?'; // §2.1-4 예외 2ⓑ(상황을 추정해 물을 때) — 시각을 모르니 묻는다
-    $('outInfo').textContent = ampm(r.open) + '에 출근했어요';
+    outInfoBase = ampm(r.open) + '에 출근했어요';
     tw.style.display = 'block'; tw.innerHTML = '';
-    twMount(tw, r.plan.end || '15:00', function () { paintOutWarn(r); outRank(); }); // 오전·오후 세그 초기 선택만 종업 기준, 숫자 칸은 빈칸
+    twMount(tw, r.plan.end || '15:00', function () { var rr = state.status || r; paintOutWarn(rr); outMoreReset(rr); outRank(); }); // 오전·오후 세그 초기 선택만 종업 기준, 숫자 칸은 빈칸. 반차 물음은 적은 시각으로 다시 판정(12-25)
     // 버튼에 **지금 시각을 박는다** — 무엇이 기록되는지 누르기 전에 보여야 한다(구판 사고의 핵심이 그거였다)
     $('outNow').textContent = ampm(r.nowHms) + '에 나왔어요';
     $('outNow').style.display = 'block';
   } else {
     $('outTitle').textContent = '지금 퇴근할까요?';
-    $('outInfo').textContent = '';   // 시각, 근무 시간 = 아래 표(paintOutWarn)
+    outInfoBase = '';   // 시각, 근무 시간 = 아래 표(paintOutWarn)
     tw.style.display = 'none'; tw.innerHTML = '';
     $('outNow').style.display = 'none';
   }
+  outHalfPick = ''; [].forEach.call($('outHalfRow').children, function (x) { x.classList.remove('on'); });
   outRank();
   paintOutWarn(r);
   outMoreReset(r);
   $('outSheet').classList.add('on');
 });
 /* 퇴근 시트 안의 「더 일할게요」 = 반차 날만(11-05). 4시간 연장 세 칸은 12-24에 지움(연장 없음 — 알약 widget/index.html 머리 주석) */
-// 물을 때 = 'leave'(반차 날 남은 소정을 채움, 아직 안 누름 — 11-05) | 'over'(소정을 채움, 연장 물음) | ''. 알약 askStage와 같은 판정
-function outAskStage(r) {
+// 물을 때 = 'leave'(반차 날 남은 소정을 채움, 아직 안 고름) | 'over'(소정을 채움) | ''. 알약 askStage와 같은 판정(12-25: 4시간이 넘어도 'leave' 그대로, 대기 병가 반차는 안 물음).
+//   hm = 판정 시각 — 늦은 퇴근 시트는 적은 퇴근 시각(안 적었으면 지금 = 「지금 나왔어요」), 그 밖엔 지금(r.workedMin). 적은 시각이 채운 시각보다 이르면 안 묻는다
+function outAskStage(r, hm) {
   if (!(r && r.ask && r.open && !r.more && r.plan && r.plan.planMin)) return '';
-  var lv = r.leaveMin || 0, need = r.plan.planMin - lv;
+  var lv = r.leaveMin || 0, w = hm ? workedAtHm(r.segments, r.open, hm) : r.workedMin;
   if (lv >= r.plan.planMin) return '';   // 하루 연차 날 = 묻지 않는다(알약과 같게 — 11-05 리뷰)
-  if (lv > 0 && lv < r.plan.planMin && !r.workLeave && r.workedMin >= need && r.workedMin < r.plan.planMin) return 'leave';
-  return r.workedMin >= r.plan.planMin ? 'over' : '';
+  if (lv > 0 && !r.workLeave && r.half && !r.half.pending && w >= r.plan.planMin - lv) return 'leave';
+  return w >= r.plan.planMin ? 'over' : '';
 }
+function outAskHm() { return outLateMode ? (($('outTw').value24 && $('outTw').value24()) || (state.status && state.status.nowHms)) : null; }
 function outAskPending(r) { return !!outAskStage(r); }
 // 연장 없음(12-24): 물을 날(ask) + 연장 기록 없음이면 화면에 보이는 그날 근무는 소정에서 멈춘다(알약 「4시간」과 같게). 계산(엔진 workedMin·stayMin)은 그대로
 function shownWork(r, min) {   // 12-25: 상한 = 엔진 shownCapOf(달력, 관리자 표, 알약과 같은 값). 옛 엔진(capMin 없음)이면 소정
@@ -2132,40 +2186,53 @@ function shownWorkOut(r, min) {
 }
 function outMoreReset(r) {
   $('outGo').style.display = '';
-  $('outMore').style.display = outAskStage(r) === 'leave' ? 'block' : 'none';   // 반차 물음에만(4시간 물음 = 퇴근하기 하나)
-  if (r && r.open && r.more && r.more.what) $('outInfo').textContent += ($('outInfo').textContent ? ', ' : '') + '연장 중 ' + r.more.what;   // 옛 C안(11-04~12-24) 기록이 남은 날만
-  $('outInfo').style.display = $('outInfo').textContent ? '' : 'none';
+  var lv = outAskStage(r, outAskHm()) === 'leave', info = outInfoBase;
+  $('outMore').style.display = lv && !outLateMode ? 'block' : 'none';   // 반차 물음에만(4시간 물음 = 퇴근하기 하나). 늦은 퇴근 시트는 버튼 대신 고르는 줄
+  $('outHalfRow').style.display = lv && outLateMode ? 'flex' : 'none';
+  if (!outLateMode) $('outGo').textContent = lv ? '퇴근할게요' : '퇴근하기';   // 늦은 퇴근 시트의 두 버튼(지금 나왔어요, 퇴근하기)은 글을 안 바꾼다 = 반차를 쓰고 퇴근
+  var add = lv ? halfRangeTxt(r.half) + (r.half.kind === '병가' ? ' 병가' : '') + ' 반차 날이에요' : (r && r.leaveCanceled ? '반차를 취소했어요' : '');
+  if (add) info += (info ? ', ' : '') + add;
+  if (r && r.open && r.more && r.more.what) info += (info ? ', ' : '') + '연장 중 ' + r.more.what;   // 옛 C안(11-04~12-24) 기록이 남은 날만
+  $('outInfo').textContent = info;
+  $('outInfo').style.display = info ? '' : 'none';
 }
 $('outMore').addEventListener('click', function () {
-  var r = state.status; if (outAskStage(r) !== 'leave') { hideSheet(); return; }
-  doLeave();   // 반차 날 = 일 고르기 없이 바로(연장이 아니라 반차를 돌려받는 기록 — 11-05)
+  var r = state.status; if (outAskStage(r, outAskHm()) !== 'leave') { outMoreReset(r); return; }
+  doLeave();   // 반차를 취소할게요 = 취소만 — 이 시트가 평소 퇴근 화면으로 이어진다(12-25)
 });
-/* 반차 날 「더 일할게요」(11-05 유성 「권장대로」) — doPunch와 같은 낙관 규칙. 퇴근하면 엔진이 더 일한 만큼 반차를 돌려준다(반차 시간까지). */
-function doLeave() {
+/* 반차 날 「반차를 취소할게요」(12-25 유성 「모두 권장대로」 — 옛 11-05 「더 일할게요」와 같은 서버 more(leave:true)) — doPunch와 같은 낙관 규칙.
+   엔진이 그날을 반차 없는 보통 날로 센다(leaveMin 0). 시트는 닫지 않고 평소 퇴근 화면으로 다시 그린다(모자란 시간 안내도 보통 날처럼). */
+function doLeave(quiet) {   // quiet = 늦은 퇴근 시트 고르는 줄의 취소(곧 퇴근이 이어서 나가 완료 화면은 퇴근 것만)
   var db = state.db;
   if (!db || state.punching) return;
   var myCid = cid();
+  outAfterLeave = null; leaveSending = true;
   var optimistic = { at: new Date().toISOString(), emp: store.emp, date: db.today, type: '휴가근무', val: {}, src: db.deviceOk ? 'opt' : 'phone', flag: '', cid: myCid };
   db.events.push(optimistic);
   state.punching = true;
   var c = compose(); state.status = c; renderMain(c); pollKey = pollSnap(c);
-  hideSheet();
-  showDone('근무로 남겼어요', '더 일하신 만큼 반차를 돌려 드려요');
+  if ($('outSheet').classList.contains('on')) { paintOutWarn(c); outMoreReset(c); outRank(); }
+  if (!quiet) showDone('반차를 취소했어요', '평소처럼 근무해요');
   function rollback(msg, resync) {
-    state.punching = false;
+    var hadOut = !!outAfterLeave;
+    state.punching = false; outAfterLeave = null; leaveSending = false;
+    if (hadOut) msg = (msg || '반차 취소가 안 됐어요') + '. 퇴근도 안 남았어요';   // 기다리던 퇴근은 버린다 — 반차를 쓴 퇴근으로 남지 않게
     var i = db.events.indexOf(optimistic);
     if (i >= 0) db.events.splice(i, 1);
     $('doneOv').classList.remove('on');
+    var c2 = state.db === db ? compose() : null; if (c2) { state.status = c2; renderMain(c2); }   // 먼저 낙관 줄을 뺀 판으로 다시 셈(resync여도 — refreshMain은 늦게 끝나 시트가 「취소됨」으로 남았다, 12-25 리뷰)
     if (resync || state.db !== db) refreshMain();
-    else { var c2 = compose(); state.status = c2; renderMain(c2); }
+    if ($('outSheet').classList.contains('on') && state.status) { paintOutWarn(state.status); outMoreReset(state.status); outRank(); }   // 열린 시트를 취소 전 물음으로 되돌림(12-25)
     toast(msg);
   }
   api('more', { leave: true, cid: myCid }, true).then(function (r) {
-    state.punching = false;
     if (!r.ok) { rollback(r.error || '기록이 안 됐어요'); return; }
-    if (state.db !== db) { refreshMain(); return; }
+    state.punching = false; leaveSending = false;
+    var q = outAfterLeave; outAfterLeave = null;
+    if (state.db !== db) { refreshMain(); if (q) q(); return; }
     var c3 = compose(); state.status = c3; pollKey = pollSnap(c3);
     if (c3 && $('s-main').classList.contains('on')) renderMain(c3);
+    if (q) q();
   }).catch(function () { rollback('기록이 안 됐어요. 다시 눌러 주세요', true); });
 }
 /* 두 버튼의 위계는 **적었는지에 따라 뒤바뀐다** — 화면당 fill(1차 액션)은 언제나 하나다(docs/1 §4.14).
@@ -2185,7 +2252,7 @@ function outUnpaid(d, min) {
 }
 // 퇴근 시트 표 + 소정 미달 — 시각 입력 모드에선 적은 시각으로 다시 계산한다(안 그러면 "왜 연차가 줄었지?"가 된다)
 function paintOutWarn(r) {
-  var leaveMin = r.leaves.reduce(function (a, l) { return a + l.hours * 60; }, 0);
+  var leaveMin = r.leaveMin || 0;   // 엔진이 인정한 휴가 분(반차를 취소한 날 0 — 12-25, 옛 판은 신청 합계라 취소해도 모자란 시간이 안 떴다)
   var workedMin = r.workedMin;
   if (outLateMode) {
     var t = $('outTw').value24 && $('outTw').value24();
@@ -2227,8 +2294,8 @@ function initSheetDrag(sh, onClose) {
   sh.addEventListener('pointerdown', function (e) {
     // ⚠️07-23 실사고: setPointerCapture가 시트 안 모든 탭을 삼켜 .day(날짜 셀)·.mchev(월 이동) 클릭이 죽었음 — 인터랙티브 요소는 캡처 제외
     //   26차-14: `.tw-ap`(오전/오후 표시) 추가 — button→span이 되면서 이 목록에 안 들어 있으면 탭이 시트 드래그로 먹힌다
-    //   11-04: `.mopt`(퇴근 시트의 늦은 퇴근 3칸) 추가 — 빠지면 칸 누름이 시트 끌기로 먹힌다(가드 목록 ①)
-    if (e.target.closest('.btn') || e.target.closest('input') || e.target.closest('.day') || e.target.closest('.mchev') || e.target.closest('.tw-ap') || e.target.closest('.mopt') || e.target.closest('.fbox') || e.target.closest('.tlink')) return;
+    //   11-04: `.mopt`(퇴근 시트의 늦은 퇴근 3칸) 추가 — 빠지면 칸 누름이 시트 끌기로 먹힌다(가드 목록 ①) · 12-25: `.opt`(늦은 퇴근 시트 반차 고르는 줄)
+    if (e.target.closest('.btn') || e.target.closest('input') || e.target.closest('.day') || e.target.closest('.mchev') || e.target.closest('.tw-ap') || e.target.closest('.mopt') || e.target.closest('.opt') || e.target.closest('.fbox') || e.target.closest('.tlink')) return;
     startY = e.clientY; dy = 0; sh.classList.add('grab'); try { sh.setPointerCapture(e.pointerId); } catch (err) { }
   });
   sh.addEventListener('pointermove', function (e) {
@@ -2247,20 +2314,51 @@ function initSheetDrag(sh, onClose) {
   sh.addEventListener('pointercancel', end);
 }
 initSheetDrag($('outSheet'), hideSheet);
+// 반차 취소가 서버로 가는 중이면 퇴근은 그 뒤에(12-25 — 퇴근이 먼저 닿으면 서버가 취소를 「출근 기록이 없어요」로 거절)
+function outWhenFree(fn) { if (leaveSending) { outAfterLeave = fn; return; } fn(); }
+[].forEach.call($('outHalfRow').children, function (b) {
+  b.addEventListener('click', function () {
+    outHalfPick = b.dataset.h;
+    [].forEach.call($('outHalfRow').children, function (x) { x.classList.toggle('on', x === b); });
+  });
+});
+// 늦은 퇴근 시트에서 퇴근 버튼을 눌렀을 때 — 고르는 줄이 떠 있으면 먼저 골라야 한다. 고른 게 취소면 취소를 보내고 퇴근은 그 뒤에. 진행해도 되면 true
+function outHalfGate(go, hm) {
+  // 누르는 순간 다시 판정(12-25 리뷰 — 12:58에 연 시트를 13:05에 누름 / 12:30을 적고 「지금 나왔어요」). 지금 물을 때인데 물음이 안 보이면 퇴근하지 않고 시트를 다시 그린다
+  var c = state.db ? compose() : null; if (c) state.status = c;
+  var r = state.status, need = outAskStage(r, hm) === 'leave';
+  if (!need) return true;
+  if (!outLateMode) {
+    if ($('outMore').style.display === 'none') { paintOutWarn(r); outMoreReset(r); outRank(); toast('반차 날이에요. 퇴근할지 반차를 취소할지 골라 주세요'); return false; }
+    return true;   // 보이는 물음의 「퇴근할게요」 = 반차를 쓰고 퇴근
+  }
+  if ($('outHalfRow').style.display === 'none') { $('outHalfRow').style.display = 'flex'; }
+  if (!outHalfPick) {
+    var row = $('outHalfRow'); row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake');
+    setTimeout(function () { row.classList.remove('shake'); }, 420);
+    toast('반차를 썼는지 먼저 골라 주세요');
+    return false;
+  }
+  if (outHalfPick === 'cancel') { hideSheet(); doLeave(true); outWhenFree(go); return false; }
+  return true;
+}
 $('outGo').addEventListener('click', function () {
   if (outLateMode) { // 21차: 적은 시각으로 남긴다(빈칸이면 저장 안 함 — 기본값 폴백 없음)
     var t = $('outTw').value24();
     if (!t) { $('outTw').bad(); return; } // 왜 안 되는지 = 적은 상태마다 다르다(26차-3)
-    confirmEarlyOut(t, function () { hideSheet(); doPunch('out', t); }); // 새벽이면 되묻는다(26차-14)
+    confirmEarlyOut(t, function () { var go = function () { doPunch('out', t); }; if (!outHalfGate(go, t)) return; hideSheet(); outWhenFree(go); }); // 새벽이면 되묻는다(26차-14). 반차 날 = 고르는 줄 먼저(12-25)
     return;
   }
+  if (!outHalfGate(function () { doPunch('out'); }, null)) return;   // 누르는 순간 반차 물음 다시 판정(12-25 리뷰)
   hideSheet();
-  doPunch('out');
+  outWhenFree(function () { doPunch('out'); });
 });
 // 26차-6: 방금 나온 경우의 1탭 — 적어 둔 게 있어도 **누른 대로** 지금 시각으로 간다(버튼 문구가 그 시각을 이미 보여준다).
 $('outNow').addEventListener('click', function () {
+  var go = function () { doPunch('out'); };   // time 없이 = 서버가 받은 시각(구판 회사 PC 흐름과 동일)
+  if (!outHalfGate(go, liveNow())) return;   // 판정 = 지금 시각(적어 둔 시각 말고 — 12-25 리뷰)
   hideSheet();
-  doPunch('out');   // time 없이 = 서버가 받은 시각(구판 회사 PC 흐름과 동일)
+  outWhenFree(go);
 });
 function showDone(txt, sub, wait) { // wait=true → 주황 시계(신청 대기, §10.8)
   $('doneTxt').textContent = txt; $('doneSub').textContent = sub || '';
@@ -2553,7 +2651,7 @@ function showMissSheet(miss, r) {
   function missWrite(btn, ev, action, payload, showDoneFn) {
     if (btn.dataset.busy) return; btn.dataset.busy = '1'; // 따닥 가드(12차 F — cid가 매번 새로 생겨 멱등이 안 걸린다)
     close();                                   // 먼저 접는다 — ovBusy=false여야 renderOverlays가 다음 미기록일을 이어서 띄운다
-    var rollback = optimisticEvents([ev]);     // 로컬 원장 선삽입 → 메인·잔여·다음 시트가 즉시 갱신
+    var rollback = optimisticEvents(Array.isArray(ev) ? ev : [ev]);     // 로컬 원장 선삽입 → 메인·잔여·다음 시트가 즉시 갱신(반차 취소 + 퇴근 = 두 줄, 12-25)
     state.applying = true;                     // 비행 중 폴링이 서버 원장(아직 이 이벤트가 없다)으로 되돌리는 레이스 차단
     showDoneFn();                              // 완료 연출도 즉시(§4.6 — 서버를 기다리지 않는다)
     var undo = function () {                   // 실패 복구: 이어서 뜬 시트를 걷어야 그 날 시트가 다시 뜬다(renderOverlays는 ovBusy면 그냥 돌아간다)
@@ -2561,10 +2659,10 @@ function showMissSheet(miss, r) {
       hideBlockSheet(); ovBusy = false;
       rollback(); $('doneOv').classList.remove('on');
     };
-    api(action, payload, true).then(function (rr) {
+    (typeof action === 'function' ? action() : api(action, payload, true)).then(function (rr) {
       // 부제 = 서버가 준 사유만. 옛 ' - 다시 해 주세요' 꼬리는 뺐다(유성 2026-09-08) — 제목이 이미 "남지 않았어요"라
       // 무엇이 안 됐는지 말하고 있어서 명령형 한 마디가 겹친다(§2.1 문구 중복 금지). 사유가 비면 기본 문구로.
-      if (!rr.ok) { undo(); openAlert(kDateShort(miss.date) + ' 기록이 남지 않았어요', rr.error || '잠시 후 다시 시도해 주세요'); return; }
+      if (!rr.ok) { undo(); if (rr.resync) refreshMain(); openAlert(kDateShort(miss.date) + ' 기록이 남지 않았어요', rr.error || '잠시 후 다시 시도해 주세요'); return; }   // resync = 반차 취소는 서버에 남고 퇴근 시각만 실패(12-25) — 서버본을 다시 받아 그날 물음이 다시 안 뜨게
       state.applying = false; delete btn.dataset.busy;
       rollback.settle();                       // 서버 원장에 들어갔으니 보관소에서 놓는다(26차-15)
       adoptOrSync(rr);                         // 서버 진실 채택(쓰기 응답에 sync 동봉 — 왕복 1회)
@@ -2573,8 +2671,39 @@ function showMissSheet(miss, r) {
     });
   }
   if (miss.kind === 'out') { // 케이스 A — 퇴근만 없음: 시각 직접 입력(21차 — 빈칸, 기본값 폴백 폐기)
-    sh.innerHTML = dateHead + '<div class="ct">몇 시에 나오셨어요?</div><div id="missTw"></div><button class="btn fill" id="missGo">퇴근 시각 남기기</button>';
-    twMount(sh.querySelector('#missTw'), miss.end || '15:00');
+    // 12-25 반차 날(유성 「모두 권장대로」): 안 고른 채 퇴근을 잊은 반차 날이면, 적은 시각에 남은 소정을 채웠을 때 같은 물음을 지난 일 글로
+    //   — [반차를 썼어요] = 평소대로 퇴근만 / [반차를 취소했어요] = 그날 취소(more date) 먼저 → 성공 뒤 퇴근 시각. 끊기면 퇴근이 비어 이 시트가 다시 뜬다
+    sh.innerHTML = dateHead + '<div class="ct">몇 시에 나오셨어요?</div><div id="missTw"></div><div class="hask" id="missHalf" style="display:none"></div><button class="btn fill" id="missGo">퇴근 시각 남기기</button><button class="btn weak hcancel" id="missCancel" style="display:none">반차를 취소했어요</button>';
+    var missHalfNow = null;
+    var missHalfPaint = function () {
+      var h = missHalfNow = pastHalfAsk(miss.date, sh.querySelector('#missTw').value24());
+      sh.querySelector('#missHalf').style.display = h ? '' : 'none';
+      sh.querySelector('#missHalf').textContent = h ? halfRangeTxt(h) + (h.kind === '병가' ? ' 병가' : '') + ' 반차를 신청했어요' : '';
+      sh.querySelector('#missGo').textContent = h ? '반차를 썼어요' : '퇴근 시각 남기기';
+      sh.querySelector('#missCancel').style.display = h ? 'block' : 'none';
+    };
+    twMount(sh.querySelector('#missTw'), miss.end || '15:00', missHalfPaint);
+    sh.querySelector('#missCancel').addEventListener('click', function () {
+      var b = this;
+      var t = sh.querySelector('#missTw').value24();
+      if (!t || !pastHalfAsk(miss.date, t)) { missHalfPaint(); return; }
+      confirmEarlyOut(t, function () {
+        withPin(function (p) {
+          var c1 = cid(), c2 = cid(), src = (state.db.deviceOk && store.dev) ? store.dev.id : 'phone';
+          missWrite(b,
+            [{ at: localStamp(), emp: store.emp, date: miss.date, type: '휴가근무', val: {}, src: src, flag: '', cid: c1 },
+             { at: localStamp(), emp: store.emp, date: miss.date, type: '보정퇴근', val: t, flag: '보정', src: src }],
+            function () {
+              return api('more', { leave: true, date: miss.date, cid: c1 }, true).catch(function () { return { ok: false, error: '연결이 안 돼요', resync: true }; }).then(function (r1) {   // 취소 응답을 놓치면 서버엔 남았을 수 있다 → 서버본 다시(12-25 리뷰)
+                if (!r1 || !r1.ok) return r1 || { ok: false };
+                return api('amend', { date: miss.date, time: t, pin: p, cid: c2 }, true).then(function (rr) { return rr && rr.ok ? rr : Object.assign({ ok: false }, rr || {}, { resync: true }); },
+                  function () { return { ok: false, error: '반차는 취소했고 퇴근 시각이 안 남았어요', resync: true }; });
+              });
+            }, null,
+            function () { showDone('반차를 취소했어요', '퇴근 시각도 남겼어요'); });
+        });
+      });
+    });
     sh.querySelector('#missGo').addEventListener('click', function () {
       var b = this;
       var t = sh.querySelector('#missTw').value24();
@@ -2776,7 +2905,7 @@ function renderCal(r) {
     var confirmedReq = (d.requests || []).filter(function (q) { return !q.mark && (q.status === '승인' || q.status === '자동확정'); })[0];   // 병가 표시(일한 날)는 하루 휴가 글자로 칠하지 않는다(리뷰 12-20)
     var evLeave = (d.leaves || []).filter(function (l) { return !l.rid; })[0]; // 연차·병가 확정 이벤트
     var leaveTxt = null;
-    if (d.date >= r.today && (confirmedReq || evLeave)) {
+    if (d.date >= r.today && (confirmedReq || evLeave) && !d.leaveCanceled) {   // 반차를 취소한 날(12-25)은 휴가 글자 없음
       leaveTxt = confirmedReq ? confirmedReq.kind : (evLeave.hours === 2 ? (evLeave.type === '병가' ? '병가' : '반차') : evLeave.type);
     }
     var el = document.createElement('div');
@@ -2821,6 +2950,7 @@ function renderCal(r) {
     if (matKindOn(sel.date)) parts.push(calRow(IC.leaf, MAT_NAME[matKindOn(sel.date)], '일정', 'color:var(--green-dark)'));
     sel.leaves.forEach(function (l) {
       if (l.pending) return; // 대기 신청은 아래 requests 줄에서
+      if (sel.leaveCanceled && l.hours < 4) { parts.push(calRow(IC.leaf, '반차 취소', l.type, 'color:var(--g500);font-weight:600')); return; }   // 12-25 — 그날은 반차 없는 보통 날(엔진 leaveCanceled)
       parts.push(calRow(IC.leaf, l.hours === 4 ? '하루 4h' : '반차 2h', l.type, 'color:var(--green-dark)'));
     });
     if (sel.external) parts.push(calRow(IC.pin, sel.externalPlace || '행복센터', '근무', 'color:var(--green-dark)')); // 21차: 장소 분기(사무실·행복센터)
@@ -2830,13 +2960,40 @@ function renderCal(r) {
     });
     var amendHtml = '';
     if (sel.missingOut) { // 21차: 기기 조건 제거 — 퇴근은 어디서든 남긴다
-      amendHtml = '<div class="excard" style="margin-top:12px"><div class="xt">몇 시에 나오셨어요?</div><div id="selTw"></div><button class="btn fill" style="margin-top:10px;padding:13px;font-size:var(--fs-body)" id="selAmendGo">퇴근 시각 남기기</button></div>';
+      amendHtml = '<div class="excard" style="margin-top:12px"><div class="xt">몇 시에 나오셨어요?</div><div id="selTw"></div><div class="hask" id="selHalf" style="display:none"></div><button class="btn fill" style="margin-top:10px;padding:13px;font-size:var(--fs-body)" id="selAmendGo">퇴근 시각 남기기</button><button class="btn weak hcancel" style="padding:13px;font-size:var(--fs-body);display:none" id="selCancel">반차를 취소했어요</button></div>';   // 반차 물음 = 다음 날 적기 시트와 같은 길(12-25)
     }
     sc.className = 'selcard'; // 슬롯 상시(07-23 유성 픽) — 빈 상태는 아래 else서 placeholder
     sc.innerHTML = '<div class="sct">' + kDate(sel.date) + '</div>' + parts.join('') + amendHtml;
     sc.style.display = 'block';
     if (sel.missingOut) {
-      twMount($('selTw'), sel.planEnd || '15:00');
+      var selHalfPaint = function () {
+        var h = pastHalfAsk(sel.date, $('selTw').value24());
+        $('selHalf').style.display = h ? '' : 'none';
+        $('selHalf').textContent = h ? halfRangeTxt(h) + (h.kind === '병가' ? ' 병가' : '') + ' 반차를 신청했어요' : '';
+        $('selAmendGo').textContent = h ? '반차를 썼어요' : '퇴근 시각 남기기';
+        $('selCancel').style.display = h ? 'block' : 'none';
+      };
+      twMount($('selTw'), sel.planEnd || '15:00', selHalfPaint);
+      $('selCancel').addEventListener('click', function () {
+        var b = this;
+        var t = $('selTw').value24();
+        if (!t || !pastHalfAsk(sel.date, t)) { selHalfPaint(); return; }
+        if (b.dataset.busy) return;
+        confirmEarlyOut(t, function () {
+          b.dataset.busy = '1';
+          withPin(function (p) {
+            // 취소 먼저 → 성공 뒤 퇴근 시각(서버는 퇴근이 빈 그날만 취소를 받는다). 취소만 되고 시각이 끊기면 퇴근이 비어 다시 적을 수 있다
+            api('more', { leave: true, date: sel.date, cid: cid() }, true).then(function (r1) {
+              if (!r1.ok) { delete b.dataset.busy; toast(r1.error || '반차 취소가 안 됐어요'); return; }
+              return api('amend', { date: sel.date, time: t, pin: p, cid: cid() }, true).then(function (rr) {
+                delete b.dataset.busy;
+                if (!rr.ok) { toast(rr.error); refreshMain(); return; }
+                toast('반차를 취소하고 퇴근 시각을 남겼어요', true); adoptOrSync(rr, function () { loadCal(); });
+              });
+            }).catch(function () { delete b.dataset.busy; toast('저장이 안 됐어요'); refreshMain(); });
+          });
+        });
+      });
       $('selAmendGo').addEventListener('click', function () {
         var b = this;
         var t = $('selTw').value24();
@@ -3435,7 +3592,7 @@ function loadMy() {
       if (!d.segs.length && !d.open && !d.leaves.length && !d.absent) return;
       if (d.date > r.today) return;
       var badges = '';
-      d.leaves.forEach(function (l) { if (!l.pending) badges += '<span class="bdg2 ' + (l.type === '병가' ? 'sick' : 'leave') + '">' + l.type + ' ' + l.hours + 'h</span>'; });
+      d.leaves.forEach(function (l) { if (!l.pending) badges += (d.leaveCanceled && l.hours < 4) ? '<span class="bdg2 fix">반차 취소</span>' : '<span class="bdg2 ' + (l.type === '병가' ? 'sick' : 'leave') + '">' + l.type + ' ' + l.hours + 'h</span>'; });   // 반차를 취소한 날(12-25) = 「반차 취소」
       if (d.external) badges += '<span class="bdg2 leave">행복센터</span>';
       if (d.sickMark && !d.sickMark.pending) badges += '<span class="bdg2 sick">병가 ' + fmtMin(d.sickMarkMin) + '</span>';   // 병가 표시(12-20) — 못 채운 분
       if (d.late) badges += '<span class="wdot"></span>'; // "(보정)" 문구는 표시하지 않음(§10.13 — 내부 플래그로만)

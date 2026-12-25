@@ -49,6 +49,9 @@
  *   - 반차 날(ASK_FROM부터): 남은 소정(소정 − 반차)을 채운 뒤 「더 일할게요」(휴가근무 또는 연장 기록)면 더 일한 만큼 반차를 돌려준다
  *     (leaveBackMin, 반차 시간까지). 소정을 넘긴 분은 그날 연장 기록이 있을 때만 연장(위와 같음). 안 누르면 반차 그대로, 넘긴 분은 머문 시간.
  *     하루 연차(반차 아님)는 돌려주지 않는다 — 그날 출근한 분은 머문 시간으로 월마감에 보인다(2026-11-05).
+ *   - 반차 취소(2026-12-25 유성 「반차를 취소할게요 = 평소근무 하고 반차 되돌아가는 것」): 반차 날 휴가근무 기록 = 그날 반차를 취소한 것.
+ *     그날은 반차 없는 보통 날로 셈한다(leaveMin 0 → 미달, 5분 유예, 머문 시간이 보통 날과 같음, 반차 차감은 누른 순간 전부 돌려줌).
+ *     지각 기준만 신청한 반차를 따른다(앞반차 날 13시 출근은 지각 아님). leaveReqMin = 신청한 분. 옛 연장 기록만 있는 날은 위 돌려받기 그대로.
  *   적법 근거: 취업규칙에 "지각·조퇴·외출 누계를 연차에서 계산"을 두는 것은 노사 특약으로 유효(고용노동부).
  *     위법한 건 "지각 N회=결근 1일" 쪽. ⚠️이 정의는 취업규칙 문언이 있어야 적법 — 문언 트랙은 별도(백로그).
  *
@@ -265,7 +268,7 @@ var AttEngine = (function () {
     if (external) { // 외부 근무(행복센터 셀프체크) = 소정근로 자동 인정·개근 유지·지각 없음(§10.14·16)
       return {
         date: dateStr, plan: plan, segments: [], open: null, firstIn: null, lastOut: null,
-        workedMin: plan.work ? plan.planMin : 0, late: false, lateMin: 0, leaves: [], leaveMin: 0,
+        workedMin: plan.work ? plan.planMin : 0, late: false, lateMin: 0, leaves: [], leaveMin: 0, leaveReqMin: 0, leaveCanceled: false,
         amended: false, missingOut: false, absent: false, deficitMin: 0, overtimeMin: 0, offdayMin: 0, stayMin: 0, more: null,
         workLeave: null, leaveBackMin: 0, sickMark: null, sickMarkMin: 0,
         closed: dateStr < todayStr, external: true, externalPlace: extPlace, remoteOut: false,
@@ -312,6 +315,10 @@ var AttEngine = (function () {
     var leaveMin = 0;
     for (var l = 0; l < leaves.length; l++) leaveMin += leaves[l].hours * 60;
     if (plan.work) leaveMin = Math.min(leaveMin, plan.planMin);
+    // 반차 취소(12-25, 위 머리 주석) — 지각 기준(위 lateBase)은 신청한 반차로 이미 셈했다. 여기부터는 그날을 반차 없는 날로 본다.
+    var leaveReqMin = leaveMin;
+    var leaveCanceled = !!(workLeave && dateStr >= ASK_FROM && plan.work && leaveReqMin > 0 && leaveReqMin < plan.planMin);
+    if (leaveCanceled) leaveMin = 0;
 
     var closed = dateStr < todayStr;
     var missingOut = !!open && closed;                            // 지난 날 열린 구간 = 퇴근 미체크
@@ -334,7 +341,8 @@ var AttEngine = (function () {
     var leaveBackMin = 0;
     var needMin = plan.work ? plan.planMin - leaveMin : 0;
     var isHalf = plan.work && leaveMin > 0 && leaveMin < plan.planMin;
-    if (dateStr >= ASK_FROM && isHalf && settled && !missingOut && !absent && (workLeave || more))
+    if (leaveCanceled) leaveBackMin = leaveReqMin;                   // 취소 = 누른 순간 전부(퇴근 전에도 — 남은 연차가 바로 돌아옴). 미달은 위에서 보통 날로 셈함
+    else if (dateStr >= ASK_FROM && isHalf && settled && !missingOut && !absent && more)   // 옛 연장 기록만 있는 날 = 옛 돌려받기
       leaveBackMin = Math.min(leaveMin, Math.max(0, workedMin - needMin));
     // 미승인 연장만은 마감된 날에만 센다 — 당일 집계에 얹으면 '실시간 초과 신호'가 되어 불변(실시간 경고 0)에 닿는다.
     if (plan.work && closed && !missingOut && !absent) {
@@ -342,7 +350,7 @@ var AttEngine = (function () {
       if (dateStr >= ASK_FROM) {                                     // C안: 「더 일할게요」를 누른 날만 연장, 안 누른 날은 머문 시간(위 ASK_FROM)
         overtimeMin = more ? overMin : 0;                            // 누른 날 = 1분부터 다(11-05) · 소정을 채운 때부터 센다(누른 시각부터가 아니다 — 늦게 눌러도 손해 없음)
         // 머문 시간 = 남은 소정을 넘긴 분 중 반차로 돌려받지도, 연장도 아닌 분(반차 없는 날은 넘긴 분 그대로) — 10분부터(근무 아님)
-        var uncounted = Math.max(0, workedMin - needMin) - leaveBackMin - overtimeMin;
+        var uncounted = Math.max(0, workedMin - needMin) - (leaveCanceled ? 0 : leaveBackMin) - overtimeMin;   // 취소한 날 needMin = 소정(보통 날)
         stayMin = uncounted >= OT_MIN ? uncounted : 0;
       } else overtimeMin = dateStr >= OT_FROM
         ? (overMin >= OT_MIN ? overMin : 0)                          // 11월부터: 10분 이상이면 전부(위 OT_MIN)
@@ -358,7 +366,7 @@ var AttEngine = (function () {
     var dsOut = {
       date: dateStr, plan: plan, segments: segs, open: open, firstIn: firstIn,
       lastOut: outs.length ? outs[outs.length - 1] : null, workedMin: workedMin,
-      late: late, lateMin: lateMin, leaves: leaves, leaveMin: leaveMin, amended: amended,
+      late: late, lateMin: lateMin, leaves: leaves, leaveMin: leaveMin, leaveReqMin: leaveReqMin, leaveCanceled: leaveCanceled, amended: amended,   // leaveMin = 그날 인정되는 휴가 분(반차를 취소한 날 0 — 게이지, 물음, 미달 기준) / leaveReqMin = 신청한 분
       missingOut: missingOut, absent: absent, deficitMin: deficitMin, overtimeMin: overtimeMin, offdayMin: offdayMin,
       stayMin: stayMin, more: more,   // more = 그날 「더 일할게요」 {what, at} 또는 null(마감 전에도 실린다 — 위젯·앱이 물음을 거둘 때 씀)
       sickMark: sickMark, sickMarkMin: sickMark && !sickMark.pending ? deficitMin : 0,   // 병가 표시(12-20) — 그날 미달 중 「병가」 이름이 붙은 분(= 미달 전부, 돈은 미달과 같음)
@@ -491,7 +499,7 @@ var AttEngine = (function () {
         if (!ded[b].leave || ded[b].at !== d) continue;
         var give = Math.min(ded[b].min, back);
         ded[b].min -= give; back -= give;
-        ded[b].label += ' (' + fmtMin(give) + ' 일해서 돌려받음)';
+        ded[b].label += st.leaveCanceled ? ' (반차 취소)' : ' (' + fmtMin(give) + ' 일해서 돌려받음)';
       }
     }
     ded.sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; });
@@ -575,15 +583,15 @@ var AttEngine = (function () {
       shownTotal += shown;
       if (st.late) lateCount++;
       if (st.absent) absentCount++;
-      var usedLeave = st.leaveMin - (st.leaveBackMin || 0);   // 쓴 휴가 = 신청 − 반차 날 일해서 돌려받은 분(11-05) — 다 돌려받은 날은 휴가 날로 안 센다
+      var usedLeave = (st.leaveReqMin != null ? st.leaveReqMin : st.leaveMin) - (st.leaveBackMin || 0);   // 쓴 휴가 = 신청 − 반차 날 일해서 돌려받은 분(11-05) — 다 돌려받은 날은 휴가 날로 안 센다
       if (st.leaves.length && usedLeave > 0) { leaveCount++; leaveMinTotal += usedLeave; }
-      if (st.leaveBackMin) { backTotal += st.leaveBackMin; backs.push({ date: days[i], min: st.leaveBackMin }); }
+      if (st.leaveBackMin) { backTotal += st.leaveBackMin; backs.push({ date: days[i], min: st.leaveBackMin, canceled: !!st.leaveCanceled }); }   // canceled = 반차 취소(12-25) — 월마감 문자 「반차 취소」 줄
       if (st.amended) amendCount++;
       if (st.missingOut) missingOutCount++;
       if (st.remoteOut) remoteOutCount++;
       overtimeTotal += st.overtimeMin; deficitTotal += st.deficitMin; markTotal += st.sickMarkMin || 0;
       if (st.offdayMin) { offdayTotal += st.offdayMin; offdays.push({ date: days[i], min: st.offdayMin, maybeSwap: false }); }
-      if (st.stayMin) { stayTotal += st.stayMin; stays.push({ date: days[i], min: st.stayMin, half: st.leaveMin > 0 && st.leaveMin < st.plan.planMin }); }   // half = 반차 날(머문 시간에 반차 시간이 들어 있음 — 문자에 표시)
+      if (st.stayMin) { stayTotal += st.stayMin; stays.push({ date: days[i], min: st.stayMin, half: st.leaveMin > 0 && st.leaveMin < st.plan.planMin }); }   // half = 반차 날(취소한 날은 leaveMin 0 = 보통 날)(머문 시간에 반차 시간이 들어 있음 — 문자에 표시)
       if (st.more && st.overtimeMin && days[i] >= ASK_FROM) { moreTotal += st.overtimeMin; mores.push({ date: days[i], min: st.overtimeMin, what: st.more.what }); }
       // 그 날짜 신청들(상태 포함 — 캘린더 대기 점·확정 텍스트·처리 내역의 소스)
       var reqs = [];
@@ -599,7 +607,7 @@ var AttEngine = (function () {
       // 캘린더 점: ok(정상)·la(지각)·lv(휴가병가)·mx(미체크 링)·pd(대기) — 근무+휴가면 2개
       var dots = [];
       if (st.segments.length || st.open) dots.push(st.missingOut ? 'mx' : (st.late ? 'la' : 'ok'));
-      if (st.leaves.some(function (l) { return !l.pending; })) dots.push('lv');
+      if (!st.leaveCanceled && st.leaves.some(function (l) { return !l.pending; })) dots.push('lv');   // 반차를 취소한 날(12-25)은 휴가 점 없음
       if (st.leaves.some(function (l) { return l.pending; })) dots.push('pd');
       if (st.sickMark && dots.indexOf(st.sickMark.pending ? 'pd' : 'lv') < 0) dots.push(st.sickMark.pending ? 'pd' : 'lv');   // 병가 표시 날 = 휴가 점(대기면 대기 점)
       out.push({
@@ -610,7 +618,7 @@ var AttEngine = (function () {
         missingOut: st.missingOut, absent: st.absent, workedMin: st.workedMin, shownMin: shown, remoteOut: st.remoteOut,
         planStart: st.plan.start || null, planEnd: st.plan.end || null, offdayMin: st.offdayMin,
         stayMin: st.stayMin, more: st.more, overtimeMin: st.overtimeMin,
-        workLeave: st.workLeave, leaveBackMin: st.leaveBackMin, sickMark: st.sickMark, sickMarkMin: st.sickMarkMin, deficitMin: st.deficitMin
+        workLeave: st.workLeave, leaveCanceled: !!st.leaveCanceled, leaveBackMin: st.leaveBackMin, sickMark: st.sickMark, sickMarkMin: st.sickMarkMin, deficitMin: st.deficitMin
       });
     }
     // 「바꾼 날일 수 있어요」 = 그 주(월~일)에 쉰 근무일(absent)이 있다 → 근무일 바꾸기로 정리할 후보(판단은 유성).
