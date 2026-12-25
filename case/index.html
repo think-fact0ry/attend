@@ -158,15 +158,16 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .body.klist{padding:0 12px 20px}
 .day{font-size:13px;font-weight:600;color:var(--g600);padding:16px 12px 4px}
 .day:first-child{padding-top:8px}
-.krow{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:11px 12px;border-radius:12px;box-shadow:inset 0 -1px 0 var(--g100);cursor:pointer;color:var(--g900)}
+.krow{display:grid;grid-template-columns:28px minmax(0,1fr) auto;column-gap:12px;align-items:baseline;width:100%;border:0;background:none;text-align:left;padding:11px 12px;border-radius:12px;box-shadow:inset 0 -1px 0 var(--g100);cursor:pointer;color:var(--g900)}
 .krow:hover{background:var(--g50)}
 .krow.on{background:var(--green100);box-shadow:none}
-.krow .no{flex:none;width:28px;font-weight:600;color:var(--g600);font-variant-numeric:tabular-nums}
-.krow .m{flex:1;min-width:0}
-.krow b{display:block;font-weight:600}
-.krow small{display:block;font-size:13px;color:var(--g600);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.krow .c{flex:none;font-size:var(--fs-sm);color:var(--g700)}
-.krow .st2{flex:none;font-size:12px;font-weight:500;border-radius:6px;padding:1px 7px;background:var(--green100);color:var(--green700)}
+.krow .no{font-weight:600;color:var(--g600);font-variant-numeric:tabular-nums}
+.krow .m{display:contents}
+.krow .no,.krow b,.krow .c,.krow .st2{grid-row:1}
+.krow b{font-weight:600;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}   /* 메모가 길면 두 줄까지(12-25) */
+.krow small{grid-column:2/4;grid-row:2;line-height:1.5;font-size:13px;color:var(--g600);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.krow .c{font-size:var(--fs-sm);color:var(--g700)}
+.krow .st2{font-size:12px;font-weight:500;border-radius:6px;padding:1px 7px;background:var(--green100);color:var(--green700)}
 .krow.on .st2.ing{background:var(--green200)}
 .krow .st2.stop{background:var(--warn-weak-bg);color:var(--warn-weak-fg)}
 .dots{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}
@@ -189,6 +190,8 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .pk svg{width:17px;height:17px}
 .acts{position:relative;display:flex;gap:8px;flex:none}
 .acts .wbtn{padding:0 13px}.acts .btn.sm{padding:0 14px}
+@media (max-width:1019px){.acts .btn.sm i{display:none}.pk{width:116px}.acts{gap:6px}.acts .wbtn,.acts .btn.sm{padding:0 11px}}   /* 좁은 창 = 버튼 셋이 한 줄에(「13회기부터」만 뺌) */
+.acts .btn.sm i{font-style:normal}
 .pp{position:absolute;top:50px;z-index:12;background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(25,31,40,.18);padding:10px}
 .p12{left:14px;display:grid;grid-template-columns:repeat(3,104px);gap:2px}
 .p12 button{height:38px;border:0;background:none;border-radius:10px;font-size:14px;font-weight:600;color:var(--g900);cursor:pointer;padding:0;font-variant-numeric:tabular-nums}
@@ -285,6 +288,10 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .cmodal .ms2{font-size:var(--fs-sm);line-height:1.5;color:var(--g700);margin-top:8px;white-space:pre-line}
 .cmodal .mbtns{display:flex;gap:8px;margin-top:16px}
 .cmodal .mbtns .btn{flex:1 1 0;width:auto;min-width:max-content;white-space:nowrap;padding:14px 12px;font-size:var(--fs-body);line-height:1.6}
+/* 메모하기 창(12-25) = 채운 칸, 누르면 초록 테두리 */
+.cmodal .nt{display:block;width:100%;height:112px;margin-top:12px;border:1.5px solid transparent;border-radius:var(--r-md);background:var(--g100);padding:12px 14px;font:inherit;font-size:var(--fs-body);line-height:1.5;color:var(--g900);caret-color:var(--green600);resize:none;outline:0;-webkit-user-select:text;user-select:text;scrollbar-width:none;transition:border-color .15s,background .15s}
+.cmodal .nt:focus{background:#fff;border-color:var(--green600)}
+.cmodal .nt::placeholder{color:var(--g500)}
 .atoast{position:absolute;left:50%;bottom:92px;transform:translateX(-50%) translateY(8px);background:var(--toast-bg);color:var(--toast-fg);font-size:14.5px;padding:12px 19px;border-radius:var(--toast-r);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:40;max-width:calc(100% - 32px);width:max-content;font-weight:600;line-height:1.5;display:flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,.15);white-space:pre-line}
 .atoast.on{opacity:1;transform:translateX(-50%)}
 .atoast i{width:var(--toast-ck);height:var(--toast-ck);border-radius:50%;background:var(--green600);display:none;align-items:center;justify-content:center;flex:none}
@@ -345,6 +352,7 @@ var ICON = {
   mk: '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>',
   hw: '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/><path d="M9 13h6M9 17h4"/></svg>',
   dl: '<svg viewBox="0 0 24 24"><path d="M12 4v11"/><polyline points="7 10 12 15 17 10"/><path d="M5 19h14"/></svg>',
+  memo: '<svg viewBox="0 0 24 24"><path d="M4 20l1-4.3L16.1 4.6a2 2 0 0 1 2.8 0l.5.5a2 2 0 0 1 0 2.8L8.3 19z"/><line x1="13.8" y1="6.9" x2="17.1" y2="10.2"/></svg>',
   pause: '<svg viewBox="0 0 24 24"><line x1="9" y1="6" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="18"/></svg>',
   lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   retry: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><polyline points="20 4 20 8 16 8"/></svg>'
@@ -420,10 +428,11 @@ var S = {
   kid: null, band: 1, sk: 't', sv: 0, pop: '', dated: false, topL: false, topR: false, showN: 0, tabPrev: 0, skPrev: 0   // kid = 이어 쓰기에서 고른 아이, band = 보이는 종이 첫 회기, sk/sv = 정렬 기준/값, pop = 펼친 것(pg | save)
 };
 var KIDS = {};   // 아이 번호 → { id, age, sex, has:{n:1}, t:{n:글}, loaded, prints:[], last:{a,b}, no:순번, tr:특징 글, at:만든 날 }
-function kidOf(id, row){ var k = KIDS[id]; if (!k) k = KIDS[id] = { id: id, age: 0, sex: '', has: {}, t: {}, loaded: false, prints: [], no: 0, tr: '', at: '' };
-  if (row) { if (row.나이) k.age = +row.나이; if (row.성별) k.sex = row.성별; (row.있는회기 || []).forEach(function(n){ k.has[n] = 1; }); if (row.출력) k.prints = row.출력; if (row.순번) k.no = +row.순번; if (row.의뢰사유) k.tr = String(row.의뢰사유); if (row.만든때) { k.at = String(row.만든때); S.dated = true; } }
+function kidOf(id, row, from){ var k = KIDS[id]; if (!k) k = KIDS[id] = { id: id, age: 0, sex: '', has: {}, t: {}, loaded: false, prints: [], no: 0, tr: '', at: '' };
+  if (row) { if (row.나이) k.age = +row.나이; if (row.성별) k.sex = row.성별; (row.있는회기 || []).forEach(function(n){ k.has[n] = 1; }); if (row.출력) k.prints = row.출력; if (row.순번) k.no = +row.순번; if (row.의뢰사유) k.tr = String(row.의뢰사유); if (row.만든때) { k.at = String(row.만든때); S.dated = true; }
+    if (row.메모 !== undefined) { S.noteOn = true; if (!(k.memoOk && k.memoOk[0] && k.memoOk[0].n > from)) k.note = String(row.메모 || ''); } }   // 메모 칸이 있는 29에서만 「메모하기」. from = 이 목록을 청할 때의 차례(그 뒤에 저장한 메모를 옛 목록이 안 덮게)
   return k; }
-function mergeKids(rows){ (rows || []).forEach(function(r){ kidOf(r.번호, r); }); }
+function mergeKids(rows, from){ (rows || []).forEach(function(r){ kidOf(r.번호, r, from === undefined ? Infinity : from); }); }
 
 /* ══════════ 켜짐 = hello ══════════ */
 function hello(){
@@ -451,6 +460,7 @@ function goOff(){ if (S.on !== false) { S.on = false; toApp({ type: 'off' }); } 
 var MEM = 'att_cs_mem';
 function memWho(){ var id = readId(); return id ? (id.role || '') + '|' + (id.emp || '') : ''; }
 function memGet(){ try { var o = JSON.parse(lsGet(MEM) || 'null'); return o && o.who && o.who === memWho() ? o : null; } catch (e) { return null; } }
+function memNote(id, t){ var o = memGet(); if (!o) return; (o.kids || []).forEach(function(r){ if (r.번호 === id) r.메모 = t; }); lsSet(MEM, JSON.stringify(o)); }   // 다음에 열 때 옛 메모가 잠깐 보이지 않게
 function memPut(rows){ lsSet(MEM, JSON.stringify({ who: memWho(), N: S.N, left: S.left, tr: S.TR, kids: rows || [], t: Date.now() })); }
 /* 이 PC에 담아 둔 글(12-25 유성 「저장되는 속도도 느리고 … 불러와지는 속도도 느려」 — 29 왕복이 빈 답도 2초라, 담아 둔 것부터 그리고 서버는 뒤에서 맞춘다)
    att_cs_doc:<아이> = 마지막으로 받은 글, 비고, 출력 / att_cs_docs = 담은 아이 순서(최근 DOC_KEEP명 — 이 저장소는 근태, 다른 앱과 같이 씀)
@@ -492,10 +502,10 @@ function boot(){
   var m = S.boot !== 'ok' ? memGet() : null;
   if (m) { S.N = m.N || []; if (m.left) S.left = m.left; if (m.tr) S.TR = m.tr; mergeKids(m.kids); S.boot = 'ok'; S.cached = true; }
   else if (S.boot !== 'ok') S.boot = 'wait';
-  paint();
+  paint(); var from = ackN;
   hello().then(function(d){ if (!d.메뉴) throw new Error('menu_off'); if (d.아이들) return d.아이들;   // 29가 hello에 아이 목록을 실으면 왕복 하나 덜(옛 29면 kids를 따로)
       return read({ a: 'kids' }).then(function(k){ return k.아이들; }); })
-    .then(function(rows){ mergeKids(rows); memPut(rows); resend(); return loadPend(); })
+    .then(function(rows){ mergeKids(rows, from); memPut((rows || []).map(function(r){ return r.메모 === undefined ? r : Object.assign({}, r, { 메모: KIDS[r.번호].note || '' }); })); resend(); return loadPend(); })
     .then(function(){ S.boot = 'ok'; S.cached = false; paint(); prefetch(); }, function(x){ var nb = S.keyBad ? 'key' : x && x.message === 'menu_off' ? 'off' : 'fail';
       if (nb === 'fail' && S.cached) { paint(); return; }   // 기억으로 그린 화면은 그대로 — 만들기를 누르면 그 요청이 다시 닿아 본다
       if (nb !== 'fail') { lsDel(MEM); docWipe(); S.left = null; }
@@ -587,7 +597,7 @@ function howFar(k){ var L = madeOf(k), z = L[L.length - 1]; if (!L.length) retur
 function contL(){ var i = KEYS.indexOf(S.sk), g = groups();
   return tabs() + '<div class="tbs"><div class="kseg"><span class="mp" style="transform:translateX(' + (i * 100) + '%)"></span>' + KEYS.map(function(x){ return '<button class="' + (S.sk === x ? 'on' : '') + '" aria-pressed="' + (S.sk === x) + '" data-a="sk:' + x + '">' + SRT[x][0] + '</button>'; }).join('') + '</div>'
     + '<button class="say" data-a="sv">' + SRT[S.sk][1][S.sv] + ICON.sw + '</button></div><div class="body klist">'
-    + g.map(function(x){ return (x[0] ? '<div class="day">' + x[0] + '</div>' : '') + x[1].map(function(k){ return '<button class="krow' + (S.kid === k ? ' on' : '') + '" data-a="kid:' + esc(k.id || '') + '"><span class="no">' + kidNo(k) + '</span><span class="m"><b>' + esc(kidName(k)) + '</b>' + (k.tr ? '<small>' + esc(k.tr) + '</small>' : '') + '</span>' + (kidTag(k) || '<span class="c">' + howFar(k) + '</span>') + '</button>'; }).join(''); }).join('') + '</div>'; }
+    + g.map(function(x){ return (x[0] ? '<div class="day">' + x[0] + '</div>' : '') + x[1].map(function(k){ var nt = noteOf(k), sm = nt ? kidName(k) + (k.tr ? ' / ' + k.tr : '') : k.tr; return '<button class="krow' + (S.kid === k ? ' on' : '') + '" data-a="kid:' + esc(k.id || '') + '"><span class="no">' + kidNo(k) + '</span><span class="m"><b>' + esc(nt || kidName(k)) + '</b>' + (sm ? '<small>' + esc(sm) + '</small>' : '') + '</span>' + (kidTag(k) || '<span class="c">' + howFar(k) + '</span>') + '</button>'; }).join(''); }).join('') + '</div>'; }
 
 // ── 이어 쓰기 오른쪽 = 종이 그대로(네 회기 한 장) ──
 function stOf(k, n){
@@ -629,7 +639,7 @@ function contR(){ var k = S.kid, x = !k && bootR(); if (x) return x;
   var f = S.band, one = saveOf(k, 'b'), all = saveOf(k, 'a'), ar = function(t, to, ic){ var off = to < 1 || to > 45; return '<button class="ar" data-a="pg:' + to + '" aria-label="' + t + '" aria-disabled="' + off + '">' + ic + '</button>'; };
   return '<div class="t2"><div class="pgr">' + ar('앞 종이', f - 4, ICON.lt) + '<button class="pk" data-a="pop:pg" aria-expanded="' + (S.pop === 'pg') + '">' + rng(f, f + 3) + ICON.dn + '</button>' + ar('다음 종이', f + 4, ICON.rt)
       + (S.pop === 'pg' ? '<div class="pp p12">' + list(0, 11).map(function(i){ var a = i * 4 + 1; return '<button class="' + (a === f ? 'on' : madeIn(k, a, a + 3) ? '' : 'no0') + '" data-a="pg:' + a + '">' + rng(a, a + 3) + '</button>'; }).join('') + '</div>' : '') + '</div>'
-    + '<div class="acts">' + (k.id ? '<button class="wbtn' + (one ? '' : ' off') + '" data-a="pop:save" aria-expanded="' + (S.pop === 'save') + '">' + ICON.dl + '저장하기</button>' : '') + (canMore(k) ? '<button class="btn sm" data-a="cont">' + (lastDone(k) < 48 ? (lastDone(k) + 1) + '회기부터 이어 쓰기' : '빈 회기 만들기') + '</button>' : '')
+    + '<div class="acts">' + (k.id && S.noteOn ? '<button class="wbtn" data-a="note">' + ICON.memo + '메모하기</button>' : '') + (k.id ? '<button class="wbtn' + (one ? '' : ' off') + '" data-a="pop:save" aria-expanded="' + (S.pop === 'save') + '">' + ICON.dl + '저장하기</button>' : '') + (canMore(k) ? '<button class="btn sm" data-a="cont">' + (lastDone(k) < 48 ? '<span><i>' + (lastDone(k) + 1) + '회기부터 </i>이어 쓰기</span>' : '빈 회기 만들기') + '</button>' : '')
       + (S.pop === 'save' && one ? '<div class="pp psv">' + saveRow(k, one, 'b') + (all && all.pages.join() !== one.pages.join() ? saveRow(k, all, 'a') : '') + '</div>' : '') + '</div></div>'
     + '<div class="body shb">' + staleLine(k, f) + sheet(k, f) + (k.memoBad && k.memoD && k.memoD[f] !== undefined ? '<div class="ms err" id="memoS">' + KEPT + '</div>' : '<div class="ms" id="memoS"></div>') + '</div>'; }
 // 29에서 새로 못 받았을 때(칸에 「다시 불러오기」가 없는 종이) — 보이는 게 지난번 글임을 알리고 다시 받는 길
@@ -645,17 +655,23 @@ function memoIn(m){ var k = KIDS[m.dataset.k], f = +m.dataset.f; if (!k || !k.me
   var e = unsentOf(k.id)[f] || { b: k.srv && k.srv[f] || '', s: [] }; e.t = m.value; memoSay(k, f, unsentPut(k.id, f, e) ? '비고를 저장했어요' : ''); clearTimeout(k.memoT); k.memoT = setTimeout(function(){ memoSend(k); }, 1000); }
 var ackN = 0, READ_OLD_MS = 10 * 60000;   // ackN = 29가 비고를 받았다고 답한 차례 / 받은 지 이보다 오래면 보내기 전에 다시 받음(그 사이 다른 PC)
 var KEPT = '비고를 이 컴퓨터에만 담아 뒀어요. 칸을 다시 눌렀다 떼면 한 번 더 보내요';
-function memoLost(k, f){ k.memoBad = true; var kept = unsentOf(k.id)[f] && unsentOf(k.id)[f].t === k.memoD[f]; memoSay(k, +f, kept ? KEPT : '비고를 저장하지 못했어요. 칸을 다시 눌렀다 떼면 한 번 더 저장해요', true);
+function memoLost(k, f){ k.memoBad = true; var kept = unsentOf(k.id)[f] && unsentOf(k.id)[f].t === k.memoD[f]; if (+f === 0) return toast('메모를 아직 못 보냈어요\n' + (kept ? '이 컴퓨터에 담아 뒀다가 다시 보낼게요' : '「메모하기」에서 한 번 더 저장해 주세요'));
+  memoSay(k, +f, kept ? KEPT : '비고를 저장하지 못했어요. 칸을 다시 눌렀다 떼면 한 번 더 저장해요', true);
   toast('비고를 아직 못 보냈어요\n' + (kept ? '이 컴퓨터에는 남아 있어요' : '칸을 다시 눌렀다 떼 주세요')); }
 function memoSend(k, tries){ clearTimeout(k.memoT); var f = k.memoD && Object.keys(k.memoD)[0]; if (f === undefined || k.memoRun) return;
   if (!k.fresh || k.loading || Date.now() - k.readAt > READ_OLD_MS) { if (!k.loading) reload(k); return; }   // 29의 지금 비고를 받아 본 뒤에 보냄 — loadKid가 끝나며 다시 부름
   var t = k.memoD[f], e = unsentOf(k.id)[f]; if (e && e.s.indexOf(t) < 0) { e.s = e.s.concat(t).slice(-5); unsentPut(k.id, f, e); } k.memoRun = true;
   var drop = function(){ delete k.memoD[f]; var u = unsentOf(k.id)[f]; if (u && u.t === t) unsentPut(k.id, f, null); };
-  once({ a: 'memo', 아이: k.id, 부터: +f, 글: t }, 40000).then(function(){ k.memoRun = false; k.memoBad = false; k.memoOk = k.memoOk || {}; k.memoOk[f] = { t: t, n: ++ackN }; (k.srv = k.srv || {})[f] = t; docMemo(k.id, f, t);
+  once({ a: 'memo', 아이: k.id, 부터: +f, 글: t }, 40000).then(function(){ k.memoRun = false; k.memoBad = false; k.memoOk = k.memoOk || {}; k.memoOk[f] = { t: t, n: ++ackN }; (k.srv = k.srv || {})[f] = t; docMemo(k.id, f, t); if (+f === 0) { k.note = t; memNote(k.id, t); }
       var u = unsentOf(k.id)[f]; if (k.memoD[f] === t) { drop(); memoSay(k, +f, '비고를 저장했어요'); } else if (u) { u.b = t; unsentPut(k.id, f, u); } memoSend(k); },
-    function(x){ k.memoRun = false; if (x.srv && (x.message === 'input' || x.message === 'kid')) { if (k.memoD[f] === t) drop(); memoSay(k, +f, '비고를 저장하지 못했어요', true); return memoSend(k); }   // 29가 못 받는 글 = 다시 안 보냄
+    function(x){ k.memoRun = false; if (x.srv && (x.message === 'input' || x.message === 'kid')) { if (k.memoD[f] === t) drop(); memoSay(k, +f, '비고를 저장하지 못했어요', true); if (+f === 0) { toast('메모를 저장하지 못했어요'); paint(); } return memoSend(k); }   // 29가 못 받는 글 = 다시 안 보냄
       if ((tries || 0) < 2) { k.memoT = setTimeout(function(){ memoSend(k, (tries || 0) + 1); }, 2000); return; }
       memoLost(k, f); }); }
+/* 메모하기(유성 12-25 「그 시안 전체 회기에 대한 메모」): 아이마다 하나. 왼쪽 목록의 윗줄이 메모, 「8세 아이」는 아랫줄 앞으로. 비고와 같은 길(29 탭 비고의 부터 0, 못 보낸 글 담기, 다른 PC와 맞대기). AI에 안 가고 한글, PDF에도 안 나옴 */
+function noteOf(k){ if (!k.id) return ''; var t = k.memoD && k.memoD[0]; if (t === undefined) { var u = unsentOf(k.id)[0]; t = u ? u.t : k.note || ''; } return t.trim(); }
+function noteSet(k, t){ var e = unsentOf(k.id)[0] || { b: k.note || '', s: [] }; e.t = t; k.memoD = k.memoD || {}; k.memoD[0] = t; if (k.memo) k.memo[0] = t; var kept = unsentPut(k.id, 0, e); memoSend(k); return kept; }
+function noteDirty(){ var m = $('note'); return !!(boxOn() && m && m.value.trim() !== m._was); }   // _was = 창을 열 때의 글
+function boxAway(){ if (!noteDirty()) boxClose(); }   // 창 밖 누름, Esc, 뒤로 = 적던 메모가 있으면 안 닫음(닫기, 저장하기로만)
 function popOff(){ S.pop = ''; var p = document.querySelector('#rp .pp'); if (p) p.remove(); }
 function kidSet(k){ warm(k); var L = madeOf(k); S.kid = k; S.pop = ''; S.topR = true; S.showN = job && job.k === k ? curN(job) : firstStop(k) || redoStop(k); S.band = bandOf(S.showN || L[0] || 1);   // 도는 회기 → 멈춘 회기 → 만든 첫 회기가 든 종이
   if (k.id && !k.loading) reload(k); }   // 담아 둔 글로 먼저 그리고, 고를 때마다 29에서 다시 받음(다른 PC에서 고친 것)
@@ -796,13 +812,13 @@ function halt(J, why, note){ if (job !== J) return; if (!J.redo && J.k.id && !li
   if (why === 'cap' || why === 'day') { J.k.stop = J.k.stop || {}; J.k.stopWhy = why; list(J.from, J.to).forEach(function(n){ if (!J.k.has[n]) J.k.stop[n] = 'cap'; }); }
   paint(); }
 function moved(J){ if (job !== J) return; J.run = false; job = null; pend = null; paint(); }   // 같은 분이 다른 창에서 이 아이를 새로 시작함 = 이 창은 조용히 멈춤
-function otherBox(J){ if (job !== J) return; J.run = false; job = null; box('다른 분이 이 아이를 만들고 있어요', '끝나면 「이어 쓰기」 목록에서 읽을 수 있어요.', [['확인', 1, 'mclose']]); paint(); }
+function otherBox(J){ if (job !== J) return; J.run = false; job = null; if (boxOn() && $('note')) toast('다른 분이 이 아이를 만들고 있어요\n끝나면 목록에서 읽을 수 있어요'); else box('다른 분이 이 아이를 만들고 있어요', '끝나면 「이어 쓰기」 목록에서 읽을 수 있어요.', [['확인', 1, 'mclose']]); paint(); }
 function done(J){ if (job !== J) return; J.run = false; job = null; pend = null; jobDrop(J.j); J.k.stop = null; if (J.redo) { J.k.loaded = J.k.warm = false; docDrop(J.k.id); }
   var k = J.k, msg = function(){ var ns = J.redo ? [J.from] : list(J.from, J.to).filter(function(n){ return k.has[n]; }); return J.redo ? J.from + '회기를 다시 만들었어요' : ns.length ? rng(ns[0], ns[ns.length - 1]) + ' 초안을 다 만들었어요' : ''; };   // 다 읽은 뒤에 셈(끝 답에 마지막 회기 진행이 없을 수 있음)
   loadKid(k).then(function(){ paint(); var m = msg(); if (m) toast(m, true); }, function(){ k.bad = true; paint(); toast('초안을 불러오지 못했어요\n잠시 뒤 다시 시도해 주세요'); }); }
 function loadKid(k){ var my = k.ls = (k.ls || 0) + 1, from = ackN; k.loading = true;   // 서버 글 첫 줄 「미술치료: 활동」은 화면 제목, 종이가 이미 씀 → 떼고 본문만
   return read({ a: 'read', 아이: k.id }).then(function(d){ if (my !== k.ls) return; var g = d.글 || {}; k.t = {}; Object.keys(g).forEach(function(n){ k.t[n] = String(g[n]).replace(/^미술치료:[^\n]*\n+/, ''); k.has[n] = 1; }); if (d.출력) k.prints = d.출력;
-    if (d.비고) { var srv = Object.assign({}, d.비고); Object.keys(k.memoOk || {}).forEach(function(f){ if (k.memoOk[f].n > from) srv[f] = k.memoOk[f].t; }); k.srv = srv; k.memo = mergeMemo(k, srv); }
+    if (d.비고) { var srv = Object.assign({}, d.비고); Object.keys(k.memoOk || {}).forEach(function(f){ if (k.memoOk[f].n > from) srv[f] = k.memoOk[f].t; }); k.srv = srv; k.memo = mergeMemo(k, srv); if (d.메모칸) { S.noteOn = true; k.note = srv[0] || ''; memNote(k.id, k.note); } }
     k.loaded = k.fresh = k.hyd = true; k.loading = k.bad = false; k.readAt = Date.now(); docPut(k); memoSend(k); },
     function(x){ if (my !== k.ls) return; k.loading = k.fresh = false; k.memoD = Object.assign(unsentText(k.id), k.memoD); var f = Object.keys(k.memoD)[0]; if (f !== undefined) memoLost(k, f); throw x; }); }
 
@@ -812,10 +828,15 @@ function checkForm(){ var f = S.f, age = +f.age, st = +f.n, en = f.to === '' ? s
   if (st < 1 || st > 48) S.err.n = '회기는 1~48이에요'; else if (en < st) S.err.n = '끝 회기가 시작보다 작아요'; else if (en > 48) S.err.n = '회기는 48까지예요';
   return S.err.age || S.err.n ? null : { age: age, st: st, en: en }; }
 var A = {
-  back: function(){ if (boxOn()) return boxClose(); if (S.pop) return popOff(); if (S.tab === 'new' && S.step === 'dt') stepGo('base'); else toApp({ type: 'back' }); },
+  back: function(){ if (boxOn()) return boxAway(); if (S.pop) return popOff(); if (S.tab === 'new' && S.step === 'dt') stepGo('base'); else toApp({ type: 'back' }); },
   menu: function(){ toApp({ type: 'menu' }); },
   hmin: function(){ toApp({ type: 'close' }); },
-  mclose: boxClose,
+  mclose: function(v, b){ if (b && b.id === 'mdim') boxAway(); else boxClose(); },
+  note: function(){ var k = S.kid; if (!k || !k.id) return; box('메모하기', '', [['닫기', 0, 'mclose'], ['저장하기', 1, 'notego']]);
+    $('cmS').innerHTML = '적은 메모가 왼쪽 목록에 보여요<textarea class="nt" id="note" maxlength="500" spellcheck="false" aria-label="메모" placeholder="메모를 적어 주세요" data-k="' + esc(k.id) + '"></textarea>'; var m = $('note'); m.value = m._was = noteOf(k); m.focus(); m.setSelectionRange(m.value.length, m.value.length); },
+  notego: function(){ var m = $('note'), k = m && KIDS[m.dataset.k]; if (!boxOn() || !k) return; var t = m.value.trim(), now = noteOf(k); boxClose(); if (t === m._was) { if (k.memoD && k.memoD[0] !== undefined) memoSend(k); return; }   // 안 고침 = 못 보낸 것만 다시
+    if (now !== m._was && t.indexOf(now) < 0) { if (!t) return paint(); if (now.length + 1 + t.length <= 500) t = now + '\n' + t; }   // 창을 연 사이 다른 PC의 메모가 옴 = 비고처럼 두 글을 다 남김
+    var kept = noteSet(k, t); paint(); if (kept) toast(t ? '메모를 저장했어요' : '메모를 지웠어요', true); },
   reboot: function(){ boot(); },
   'band': function(v){ S.f.age = String(GR[+v][1]); S.err.age = ''; paint(); },
   sx: function(v){ S.f.sex = v; paint(); },
@@ -884,7 +905,7 @@ document.addEventListener('input', function(e){ if (e.target.id === 'memo') retu
   if (!pendKid()) quota(planCount()); });
 document.addEventListener('focusin', function(e){ var g = e.target.closest && e.target.closest('.ff'); if (g) { g.classList.add('up', 'focus'); e.target.placeholder = e.target.dataset.in === 'to' ? (S.f.n || '') : g.dataset.ph1; } });
 document.addEventListener('focusout', function(e){ if (e.target.id === 'memo') { var mk = KIDS[e.target.dataset.k]; if (mk) memoSend(mk); return; } var g = e.target.closest && e.target.closest('.ff'); if (g) { g.classList.remove('focus'); if (!e.target.value) { g.classList.remove('up'); e.target.placeholder = g.dataset.ph0; } } });
-document.addEventListener('keydown', function(e){ if (e.key === 'Enter' && e.target.dataset && /^c(n|to)$/.test(e.target.dataset.in)) return A.contgo(); if (e.key === 'Enter' && e.target.dataset && e.target.dataset.in) { var b = $('goFind'); if (b) { e.target.blur(); b.click(); } } if (e.key === 'Escape') { if (boxOn()) boxClose(); else popOff(); } });
+document.addEventListener('keydown', function(e){ if (e.key === 'Enter' && e.target.dataset && /^c(n|to)$/.test(e.target.dataset.in)) return A.contgo(); if (e.key === 'Enter' && e.target.dataset && e.target.dataset.in) { var b = $('goFind'); if (b) { e.target.blur(); b.click(); } } if (e.key === 'Escape') { if (boxOn()) boxAway(); else popOff(); } });
 addEventListener('resize', function(){ var was = document.body.classList.contains('narrow'); if (was !== (innerWidth < WIDE_MIN)) paint(); else fades(); });
 
 /* ══════════ 앱과 주고받기 ══════════ */
