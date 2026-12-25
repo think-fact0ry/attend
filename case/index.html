@@ -156,12 +156,15 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 
 /* 왼쪽 목록 = 만든 아이 */
 .body.klist{padding:0 12px 20px}
-.day{font-size:13px;font-weight:600;color:var(--g600);padding:16px 12px 4px}
-.day:first-child{padding-top:8px}
-.krow{display:grid;grid-template-columns:28px minmax(0,1fr) auto;column-gap:12px;align-items:baseline;width:100%;border:0;background:none;text-align:left;padding:11px 12px;border-radius:12px;box-shadow:inset 0 -1px 0 var(--g100);cursor:pointer;color:var(--g900)}
+/* 묶음 이름과 번호의 위계(유성 12-26 「1을 고정」 + 「나」): 날짜 = 제목 17/700, 번호 = 칸 없이 옅은 13/400. 묶음 사이 32 = 세부 정보와 같은 값(유성 「구분과 구분 사이 간격을 더」), 선은 같은 묶음 안에만(§4.7) */
+.day{font-size:var(--fs-title);font-weight:700;letter-spacing:-.3px;line-height:1.4;color:var(--g900);padding:32px 12px 6px}
+.day:first-child{padding-top:10px}
+.day:has(+ .day){font-size:var(--fs-sm);font-weight:400;letter-spacing:0;color:var(--g600)}   /* 바로 다음이 또 이름 = 「여자아이가 아직 없어요」 안내 */
+.krow{display:grid;grid-template-columns:20px minmax(0,1fr) auto;column-gap:10px;align-items:baseline;width:100%;border:0;background:none;text-align:left;padding:11px 12px;border-radius:12px;box-shadow:inset 0 -1px 0 var(--g100);cursor:pointer;color:var(--g900)}
+.krow:has(+ .day),.krow:last-child{box-shadow:none}
 .krow:hover{background:var(--g50)}
 .krow.on{background:var(--green100);box-shadow:none}
-.krow .no{font-weight:600;color:var(--g600);font-variant-numeric:tabular-nums}
+.krow .no{font-size:13px;font-weight:400;color:var(--g600);font-variant-numeric:tabular-nums}
 .krow .m{display:contents}
 .krow .no,.krow b,.krow .c,.krow .st2{grid-row:1}
 .krow b{font-weight:600;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}   /* 메모가 길면 두 줄까지(12-25) */
