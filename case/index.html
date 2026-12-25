@@ -135,6 +135,7 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .two{display:flex;align-items:flex-end;gap:10px;margin-top:14px}
 .two .ff{flex:1;margin-top:0}
 .two .tilde{padding-bottom:10px;color:var(--g500);font-size:18px}
+@media (max-height:720px){.top64{padding-top:14px}.homeB.top64 .bot{padding-top:10px}.homeB .ff{margin-top:6px}.homeB .two .ff{margin-top:0}.homeB .chips,.homeB .two,.homeB .lab2{margin-top:10px}}   /* 낮은 창 = 메모 칸이 늘어도 한 화면(640까지) */
 .err{font-size:var(--fs-sm);color:var(--red);line-height:1.5;margin-top:4px}
 
 /* 새 아이 / 이어 쓰기 */
@@ -169,6 +170,7 @@ h1{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.6px;line-height:1.3;m
 .krow .no,.krow b,.krow .c,.krow .st2{grid-row:1}
 .krow b{font-weight:600;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}   /* 메모가 길면 두 줄까지(12-25) */
 .krow small{grid-column:2/4;grid-row:2;line-height:1.5;font-size:13px;color:var(--g600);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.krow.on .no,.krow.on small,.krow:hover .no,.krow:hover small{color:var(--g700)}   /* 색 있는 바탕 위 보조 글자 = g700(g600은 4.27, 하한 4.5) */
 .krow .c{font-size:var(--fs-sm);color:var(--g700)}
 .krow .st2{font-size:12px;font-weight:500;border-radius:6px;padding:1px 7px;background:var(--green100);color:var(--green700)}
 .krow.on .st2.ing{background:var(--green200)}
@@ -508,7 +510,7 @@ function boot(){
   paint(); var from = ackN;
   hello().then(function(d){ if (!d.메뉴) throw new Error('menu_off'); if (d.아이들) return d.아이들;   // 29가 hello에 아이 목록을 실으면 왕복 하나 덜(옛 29면 kids를 따로)
       return read({ a: 'kids' }).then(function(k){ return k.아이들; }); })
-    .then(function(rows){ mergeKids(rows, from); memPut((rows || []).map(function(r){ return r.메모 === undefined ? r : Object.assign({}, r, { 메모: KIDS[r.번호].note || '' }); })); resend(); newFind(); return loadPend(); })
+    .then(function(rows){ mergeKids(rows, from); memPut((rows || []).map(function(r){ return r.메모 === undefined ? r : Object.assign({}, r, { 메모: KIDS[r.번호].note || '' }); })); resend(); return loadPend(); }).then(function(){ newFind(); })
     .then(function(){ S.boot = 'ok'; S.cached = false; paint(); prefetch(); }, function(x){ var nb = S.keyBad ? 'key' : x && x.message === 'menu_off' ? 'off' : 'fail';
       if (nb === 'fail' && S.cached) { paint(); return; }   // 기억으로 그린 화면은 그대로 — 만들기를 누르면 그 요청이 다시 닿아 본다
       if (nb !== 'fail') { lsDel(MEM); docWipe(); S.left = null; }
@@ -553,7 +555,7 @@ function dtL(){ var T = S.TR, kws = function(s){ return '<div class="kws">' + T[
     + '</div></div><div class="cta"><button class="btn" data-a="make" id="goMake">초안 작성</button></div>'; }
 // 「다음」, 뒤로 = 적은 나이, 성별, 회기가 요약 줄로 날아가고(뒤로는 거꾸로) 나머지는 흐려졌다 차례로 나옴. 움직이는 동안 온 서버 답의 그리기는 미뤘다 끝에 한 번(moving)
 var moving = false;
-function stepGo(v){ if (moving || S.step === v) return; var stage = document.querySelector('#lp .stage'), old = stage && stage.querySelector('.pane'), f = v === 'dt';
+function stepGo(v){ if (moving || S.step === v) return; var stage = document.querySelector('#lp .stage'), old = stage && [].slice.call(stage.querySelectorAll('.pane')).pop(), f = v === 'dt';
   S.step = v; var calm = false; try { calm = matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) { }
   if (!old || calm || !old.animate) { S.topL = true; return paint(); }
   if (document.activeElement && stage.contains(document.activeElement)) document.activeElement.blur();
@@ -676,13 +678,18 @@ function noteOf(k){ if (!k.id) return k.newNote || ''; var t = k.memoD && k.memo
 function noteSet(k, t){ var e = unsentOf(k.id)[0] || { b: k.note || '', s: [] }; e.t = t; k.memoD = k.memoD || {}; k.memoD[0] = t; if (k.memo) k.memo[0] = t; var kept = unsentPut(k.id, 0, e); memoSend(k); return kept; }
 function noteDirty(){ var m = $('note'); return !!(boxOn() && m && m.value.trim() !== m._was); }   // _was = 창을 열 때의 글
 function boxAway(){ if (!noteDirty()) boxClose(); }   // 창 밖 누름, Esc, 뒤로 = 적던 메모가 있으면 안 닫음(닫기, 저장하기로만)
-/* 첫 화면 메모 = 아이 번호가 오기 전에 창을 닫거나 멈춰도 안 잃게, 작업 번호와 같이 이 PC에 담아 뒀다가 29에 그 작업의 아이를 물어 붙임(att_cs_newnote = [{ j, t, who, at }]) */
+/* 첫 화면 메모 = 아이 번호가 오기 전에 창을 닫거나 멈춰도 안 잃게, 작업 번호와 같이 이 PC에 담아 뒀다가 29에 그 작업의 아이를 물어 붙임(att_cs_newnote = [{ j, t, from, to, who, at }]).
+   적은 회기 범위도 같이 = 다시 켜면 「이어서 만들기」가 나옴(12-26 실제 앱에서 봄: 범위를 잊고 「아직 없음」만 보였음) */
 var NEWNOTE = 'att_cs_newnote', NEW_KEEP_MS = 10 * 60000;
 function newNotes(){ var a = jGet(NEWNOTE); return Array.isArray(a) ? a : []; }
-function newPut(j, t){ lsSet(NEWNOTE, JSON.stringify(newNotes().concat({ j: j, t: t, who: memWho(), at: Date.now() }).slice(-20))); }
+function newPut(j, t, a, b){ lsSet(NEWNOTE, JSON.stringify(newNotes().concat({ j: j, t: t, from: a, to: b, who: memWho(), at: Date.now() }).slice(-20))); }
 function newDrop(j){ var L = newNotes().filter(function(x){ return x.j !== j; }); if (L.length) lsSet(NEWNOTE, JSON.stringify(L)); else lsDel(NEWNOTE); }
+function newBare(j){ lsSet(NEWNOTE, JSON.stringify(newNotes().map(function(x){ return x.j === j ? Object.assign({}, x, { t: '' }) : x; }))); }   // 메모는 붙였으니 비움(나중에 지운 메모가 되살아나지 않게)
 function newFind(){ newNotes().forEach(function(x){ if (x.who !== memWho() || job && job.j === x.j) return;
-  read({ a: 'state', j: x.j }).then(function(d){ var id = d.작업 && d.작업.아이, k = id && KIDS[id]; if (!k || !newNotes().some(function(y){ return y.j === x.j; })) return; newDrop(x.j); if (!noteOf(k)) { noteSet(k, x.t); paint(); } },
+  read({ a: 'state', j: x.j }).then(function(d){ var id = d.작업 && d.작업.아이, k = id && KIDS[id]; if (!k || !newNotes().some(function(y){ return y.j === x.j; })) return; var P = d.진행 || {}; (P.된 || []).forEach(function(n){ k.has[n] = 1; }); if (x.t && !noteOf(k)) noteSet(k, x.t);
+      if (!x.from || d.작업.상태 === '끝' || d.작업.상태 === '넘김' || !list(x.from, x.to).some(function(n){ return !k.has[n]; })) newDrop(x.j);   // 다 만들었거나 다른 창이 이어받음
+      else if (!job && !jobGet() && !(P.도는 || []).length) { newDrop(x.j); jobSet({ j: x.j, kid: id, from: x.from, to: x.to, redo: false }); pend = { kid: id, from: x.from, to: x.to, redo: false }; }
+      else newBare(x.j); paint(); },   // 멈춘 작업 자리가 차 있거나 다른 창이 만드는 중 = 범위만 남겨 두고 다음에
     function(e){ if (e.srv && e.message === 'job' && Date.now() - x.at > NEW_KEEP_MS) newDrop(x.j); }); }); }   // 29가 모르는 작업 = 안 만들어진 아이(막 보낸 것은 조금 더 기다림)
 function popOff(){ S.pop = ''; var p = document.querySelector('#rp .pp'); if (p) p.remove(); }
 function kidSet(k){ warm(k); var L = madeOf(k); S.kid = k; S.pop = ''; S.topR = true; S.showN = job && job.k === k ? curN(job) : firstStop(k) || redoStop(k); S.band = bandOf(S.showN || L[0] || 1);   // 도는 회기 → 멈춘 회기 → 만든 첫 회기가 든 종이
@@ -762,7 +769,7 @@ function pendKid(){ if (!pend || job) return null; var k = KIDS[pend.kid]; if (!
 function start(k, from, to, redo, newBody){
   if (job && job.run) return toast('지금 쓰는 글이 끝나면 만들 수 있어요');
   pend = null; k.stop = null; if (redo) docDrop(k.id); job = { k: k, from: from, to: to, redo: !!redo, j: '', run: true, why: '', note: '', long: false, inflight: 0, sent: [], started: false };
-  if (newBody) { body0 = Object.assign({ a: 'start', j: mkJ() }, newBody); if (k.newNote) newPut(body0.j, k.newNote); }
+  if (newBody) { body0 = Object.assign({ a: 'start', j: mkJ() }, newBody); newPut(body0.j, k.newNote || '', from, to); }
   begin(job, newBody ? body0 : null); }
 function begin(J, b){ J.run = true; J.why = ''; J.note = ''; J.started = false; J.waitSince = 0;
   if (!b) { var n = curN(J); if (!J.redo && J.k.has[n]) return done(J);
@@ -771,7 +778,7 @@ function begin(J, b){ J.run = true; J.why = ''; J.note = ''; J.started = false; 
   var tries = 0;
   var send = function(){ if (job !== J) return; tries++;
     once(b, 60000).then(function(d){ if (job !== J) return; J.started = true; var id = d.작업 && d.작업.아이;
-      if (id && !J.k.id) { var nk = kidOf(id); nk.loaded = nk.fresh = true; nk.age = J.k.age; nk.sex = J.k.sex; nk.tr = J.k.tr; nk.at = nk.at || J.k.at; var nn = J.k.newNote; J.k = nk; if (S.kid && !S.kid.id) S.kid = nk; if (nn) { noteSet(nk, nn); newDrop(b.j); } }   // 번호를 받자마자 첫 화면 메모를 저장
+      if (id && !J.k.id) { var nk = kidOf(id); nk.loaded = nk.fresh = true; nk.age = J.k.age; nk.sex = J.k.sex; nk.tr = J.k.tr; nk.at = nk.at || J.k.at; var nn = J.k.newNote; J.k = nk; if (S.kid && !S.kid.id) S.kid = nk; if (nn) noteSet(nk, nn); newDrop(b.j); }   // 번호를 받자마자 첫 화면 메모를 저장
       if (id && J.k.id !== id) { J.k = kidOf(id); if (S.kid !== J.k) S.kid = J.k; }   // 아는 이름 = 서버가 그 아이 「이어」로 바꿈
       if (d.순번) J.k.no = +d.순번;
       if (d.남은) S.left = d.남은;
@@ -915,7 +922,7 @@ document.addEventListener('pointerdown', function(){ clearTimeout(pressed); pres
 ['pointerup', 'pointercancel'].forEach(function(ev){ document.addEventListener(ev, function(){ setTimeout(function(){ clearTimeout(pressed); pressed = 0; settle(); }, 0); }, true); });
 document.addEventListener('click', function(){ clearTimeout(pressed); pressed = 0; }, true);   // 눌린 버튼의 일은 바로 그림
 document.addEventListener('compositionstart', function(e){ if (e.target.dataset && e.target.dataset.in === 'note') typing = true; });
-document.addEventListener('compositionend', function(){ if (!typing) return; typing = false; setTimeout(settle, 0); });
+['compositionend', 'focusout'].forEach(function(ev){ document.addEventListener(ev, function(){ if (!typing) return; typing = false; setTimeout(settle, 0); }); });   // focusout = 조합 끝 신호가 안 와도 멈추지 않게
 document.addEventListener('input', function(e){ if (e.target.id === 'memo') return memoIn(e.target); var key = e.target.dataset && e.target.dataset.in; if (!key) return;
   if (key === 'note') { S.f.note = e.target.value; return; }
   var v = e.target.value.replace(/\D/g, ''); if (v !== e.target.value) e.target.value = v; S.f[key] = v; if (key === 'cn' || key === 'cto') return contMsg();
