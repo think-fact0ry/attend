@@ -149,20 +149,40 @@ body.open #panel{display:block}
 @keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
 
 /* ── 2단계: 출근·퇴근 ── */
-#sAct .ph,#sAsk .ph,#sCells .ph{font-size:12px;font-weight:700;color:var(--g600);letter-spacing:-.2px}
-#sAct .pv,#sAsk .pv{font-size:21px;font-weight:700;color:var(--g900);letter-spacing:-.6px;margin:3px 0 13px;font-variant-numeric:tabular-nums}
-/* ── 늦은 퇴근 물음(C안 2026-11-04 유성 「권장대로」) — 값 = prototype/19_근태_늦은퇴근_연장확인_4방향_프리뷰.html C 실값.
-     소정을 채운 순간 알약이 두 번 흔들리고(exe) 그 자리에서 커져 「퇴근하기 / 더 일할게요」를 묻는다. 머리 글자는 − 버튼 자리를 비운다. ── */
-#sAsk .ph,#sCells .ph{padding-right:30px}
-.pq{font-size:17px;font-weight:700;color:var(--g900);letter-spacing:-.5px;margin:3px 0 12px;line-height:1.35}
-.pcells{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.pcell{border:0;background:var(--g100);color:var(--g700);font:inherit;font-size:12px;font-weight:700;letter-spacing:-.3px;padding:11px 2px 9px;border-radius:10px;
-  cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;white-space:nowrap;transition:transform .12s}
-.pcell svg{width:22px;height:22px;color:var(--g600);stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.pcell:active{transform:scale(.95);background:var(--g200)}
+/* 줄 간격 = 토스 글자 크기 값 12/18, 21/30(12-24 유성 「줄간격 ok」, 「작은 위젯에서도」 — 도장 화면과 물음 둘 다) */
+#sAct .ph,#sAsk .ph{font-size:12px;font-weight:700;color:var(--g600);letter-spacing:-.2px;line-height:18px}
+#sAct .pv,#sAsk .pv{font-size:21px;font-weight:700;color:var(--g900);letter-spacing:-.6px;line-height:30px;margin:2px 0 8px;font-variant-numeric:tabular-nums}
+/* ── 4시간 물음(연장 없음 — 2026-12-24 유성 「연장 없는 게 제일 베스트」, 화면 정본 = 생각공작소 prototype/19_근태_퇴근물음_연장없음_프리뷰.html 8판)
+     글 = 「오후 3:03 (4시간)」 / 「수고하셨어요」 / 「- 남은 일은 다음 근무 때 해요!」 / [퇴근하기]. 반차 물음(leave)은 옛 꼴 그대로(퇴근하기 / 더 일할게요).
+     「남은 일」 굵기 500 = 원칙 굵기 사다리(설명 400)의 이 화면 예외(유성 「웨이트 500」). 머리 글자는 − 버튼 자리를 비운다. ── */
+#sAsk .ph{padding-right:30px}
+#aSub{display:none;font-size:15px;font-weight:500;color:var(--g600);line-height:22px;letter-spacing:-.3px;margin:0 0 14px}
+#sAsk.over #aSub{display:block}
+#sAsk.over .pv{margin-bottom:2px}
+#sAsk.over #aMore{display:none}
+/* ── 4시간 체크 + 펑(C 조각 — 원칙 §3.5 파티클 금지의 이 화면 예외, 유성 「c go. 예외」)
+     체크(#ck)는 점 자리(8px) 위에 겹쳐 그린다 = 알약 폭이 안 변한다. 조각은 #fx 층(알약 안 — exe 창 = 알약 크기라 밖으로는 못 그림).
+     순서 = 점 부풂 0.24초 → 펑(조각 14개) + 체크가 튀어나옴 → 0.72초 뒤 물음 창이 커짐. 움직임 줄인 PC = 바로 체크, 창은 움직임 없이. ── */
+#ck{position:absolute;left:12px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--green600);
+  display:none;align-items:center;justify-content:center;z-index:3}
+#ck svg{width:9px;height:9px;display:block}
+#ck path{stroke-dasharray:14;stroke-dashoffset:0}
+body.done #ck{display:flex}
+body.done #dot{visibility:hidden}
+#fx{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;z-index:2}
+#fx i{position:absolute;display:block}
+body.sw #dot{animation:fsw .24s cubic-bezier(.55,0,.9,.45) both}
+@keyframes fsw{to{transform:scale(2.6)}}
+body.ckpop #ck{animation:fckp .42s cubic-bezier(.2,1.6,.4,1) both}
+body.ckpop #ck path{animation:fdraw .26s ease .14s both}
+@keyframes fckp{0%{transform:scale(0)}100%{transform:scale(1)}}
+@keyframes fdraw{from{stroke-dashoffset:14}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){body.sw #dot,body.ckpop #ck,body.ckpop #ck path{animation:none}}
 /* 커지기 — 창은 exe 6판이 알약 자리(아래 왼쪽)에서 키우고, 안의 글은 같은 곡선으로 같은 모서리에서 자란다(옛 exe면 글만) */
 body.grow #panel{animation:pgrow .44s cubic-bezier(.2,.9,.25,1) both;transform-origin:left bottom}
 body.grow .step,body.grow .step > *{animation:none}
+/* grow를 뗀 뒤에도 그때 보이던 화면은 움직임 없음(떼는 순간 animation-name이 none → rise로 바뀌면 글이 다시 사라졌다 올라온다 — 12-24 리뷰). 다음 화면으로 넘어가면 setStep이 뗀다 */
+body.grown .step.on,body.grown .step.on > *{animation:none}
 @keyframes pgrow{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){body.grow #panel{animation:none}}
 .pb{display:block;width:100%;border:0;background:var(--green600);color:#fff;font:inherit;font-size:15px;
@@ -176,7 +196,7 @@ body.grow .step,body.grow .step > *{animation:none}
 </head>
 <body>
   <div id="pill">
-    <div id="zl"><div id="fill"></div><span id="dot"></span><span id="t">행정</span><span id="nc" title="연결 안 됨"></span></div><span id="inqw">문의<span id="inqN">0</span></span>
+    <div id="zl"><div id="fill"></div><span id="dot"></span><span id="ck"><svg viewBox="0 0 10 10"><path d="M2.2 5.3l1.9 1.9 3.8-4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="t">행정</span><span id="nc" title="연결 안 됨"></span></div><span id="inqw">문의<span id="inqN">0</span></span><span id="fx"></span>
   </div>
 
   <div id="panel">
@@ -211,19 +231,14 @@ body.grow .step,body.grow .step > *{animation:none}
       <div class="perr" id="pErr"></div>
     </div>
 
-    <!-- 늦은 퇴근 물음(C안 11-04) — 소정을 채운 순간 한 번 커져서 묻는다. 버튼을 누를 때 세션이 없으면 키패드부터(누가 눌렀는지) -->
+    <!-- 4시간 물음(12-24 연장 없음)과 반차 물음(11-05) — 채운 순간 한 번 커져서 묻는다. 버튼을 누를 때 세션이 없으면 키패드부터(누가 눌렀는지) -->
     <div class="step" id="sAsk">
       <div class="ph" id="aLabel">4시간을 채웠어요</div>
       <div class="pv" id="aVal">4시간</div>
+      <div id="aSub">- 남은 일은 다음 근무 때 해요!</div>
       <button class="pb" id="aOut">퇴근하기</button>
       <button class="pb ghost" id="aMore">더 일할게요</button>
       <div class="perr" id="aErr"></div>
-    </div>
-    <!-- 더 일할게요 → 무슨 일인지(정해 둔 목록 3칸 — 다른 일 칸 없음, 목록 밖은 다음 근무일로. 11-04 유성) -->
-    <div class="step" id="sCells">
-      <div class="ph" id="cLabel">연장</div>
-      <div class="pq">무슨 일을 더 하세요?</div>
-      <div class="pcells" id="cells"></div>
     </div>
   </div>
 
@@ -240,24 +255,23 @@ var SHOW_LATE = false;   // 지각 색은 공용 표면이라 기본 꺼짐(§�
 
 /* 창 높이 = **상수**. 재지 않는다(측정하면 열 때마다 흔들린다 — 유성 2회 신고) */
 //   H_ERR=두 줄까지 넉넉히(12px·line-height 1.5·margin 8 → 한 줄 26·두 줄 44). 실패 문구는 길 수 있다.
-var H_PILL = 34, H_PIN = 306, H_OK = 168, H_ACT = 178, H_ERR = 44;
-var H_CELLS = 144;   // 늦은 퇴근 「무슨 일을 더 하세요?」(C안 11-04) — 실측(Pretendard, 크롬): 3칸 끝 128 + 바닥 여백 16(도장 화면 15). 위젯연장 시험이 같은지 본다
-/* ══════════ 늦은 퇴근 물음(C안 2026-11-04 유성 「권장대로」) ══════════
-   화면 정본 = 생각공작소 prototype/19_근태_늦은퇴근_연장확인_4방향_프리뷰.html C(근거·인사 결정은 비공개 레포 19 Code.js `_more_` 주석).
-   · 소정(4시간)을 채운 순간 = 출근 + 4시간(늦게 온 날은 그만큼 늦게) — 알약이 두 번 흔들리고(exe notify) 그 자리에서 커진다(exe 6판 grow, 옛 판이면 바로 펼침).
-   · 「퇴근하기」 = 지금 퇴근. 「더 일할게요」 = 정해 둔 일 3칸 중 하나 → 서버 more(그날 연장 한 줄) → 채운 때부터 연장으로 센다(엔진).
-     안 누르고 남으면 머문 시간(근무 아님). 판정 = 엔진 ASK_FROM·MORE_WHAT, 이 화면은 서버 tick의 ask·more만 본다.
-   · 묻는 건 하루 한 번(출근 구간마다) — 자동으로 커지는 건 한 번, 접어 둬도 알약을 누르면 다시 이 물음(고를 때까지).
+var H_PILL = 34, H_PIN = 306, H_OK = 168, H_ACT = 182, H_ERR = 44;   // H_ACT 178 → 182 = 12-24 줄 간격(12/18, 21/30). 위젯연장 시험이 같은지 본다
+var H_ASK = 160;   // 4시간 물음(머리, 수고하셨어요, 남은 일, 퇴근하기 하나) — 실측(Pretendard, 크롬): 버튼 끝 144 + 바닥 16. 반차 물음은 도장 화면과 같은 짜임이라 H_ACT
+/* ══════════ 4시간 물음(2026-12-24 연장 없음 — 유성 「연장 없는 게 제일 베스트네」, 옛 C안 11-04는 「더 일할게요」 + 3칸) ══════════
+   화면 정본 = 생각공작소 prototype/19_근태_퇴근물음_연장없음_프리뷰.html 8판(근거·인사 결정은 비공개 레포 19 Code.js `_more_` 주석, 인사_진행사안 §1 12-24).
+   · 소정(4시간)을 채운 순간(출근 + 4시간, 늦게 온 날은 그만큼 늦게) = 알약 점이 부풀었다 펑 → 초록 체크 → 물음 창이 커진다(exe 6판 grow, 옛 판이면 바로 펼침).
+     물음 = 「오후 3:03 (4시간)」 / 「수고하셨어요」 / 「- 남은 일은 다음 근무 때 해요!」 / [퇴근하기] 하나. 「더 일할게요」 없음 → 남으면 머문 시간(근무 아님).
+   · 저절로 커지는 건 출근 구간마다 한 번. 접은 뒤 알약 = 체크 + 「4시간」(근무는 4시간에서 멈춤), 누르면 평소 도장 화면(물음이 안 풀리니 물음으로 보내지 않는다).
+   · 알약 폭 = 4시간 순간만 예외로 「3시간 59분」 폭을 붙잡는다(유성 「작아지는 것도 없애자. 예외」 — 1시간 58분 → 2시간처럼 평소엔 글 폭을 따라간다).
+   · 반차 날 반차 물음(남은 소정을 채운 때, 「더 일할게요」 = 반차 돌려받기)은 11-05 그대로 — 그 날도 4시간이 차면 이 물음.
    · 버튼을 누를 때 도장 세션이 없으면 키패드부터(공용 PC — 누가 눌렀는지). 비밀번호가 맞으면 누른 그 일을 바로 이어서 한다.
-   ⚠️코드 불변 「실시간 경고 0」의 **예외 1개**가 이 물음이다(19 CLAUDE.md) — 소리 없음·색 그대로·이것 말고 새 신호 금지. */
-var CELLS = [
-  { v: '전화 대응', i: '<svg viewBox="0 0 24 24"><path d="M6.6 3.5h2.9l1.6 4.3-2.1 1.4a12 12 0 0 0 5.8 5.8l1.4-2.1 4.3 1.6v2.9a2 2 0 0 1-2.1 2.1A16.4 16.4 0 0 1 4.5 5.6a2 2 0 0 1 2.1-2.1z"/></svg>' },
-  { v: '방문 대응', i: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.5c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/></svg>' },
-  { v: '급한 서류', i: '<svg viewBox="0 0 24 24"><path d="M7 3.5h7l4.5 4.5v12.5H7z"/><path d="M14 3.5V8h4.5"/><path d="M10 13h5.5M10 16.5h5.5"/></svg>' }
-];
-var ASK_SHAKE_MS = 1300;   // 두 번 흔들림(exe 1.18초)이 끝난 뒤 커진다 — 흔드는 도중 크기가 바뀌면 exe가 흔들림을 멈춘다
-var askAct = null;         // 물음에서 누른 일('out'|'more') — 세션이 없어 키패드로 갔을 때 비밀번호 뒤에 이어서 한다
+   ⚠️코드 불변 「실시간 경고 0」의 **예외 1개**가 이 물음이다(19 CLAUDE.md) — 소리 없음·이것 말고 새 신호 금지. 옛 두 번 흔들림(exe notify ask)은 뺐다(점 움직임이 같은 일). */
+var POP_SWELL_MS = 240, POP_WIN_MS = 720;   // 점 부풂 → 펑까지, 펑 → 물음 창까지(프리뷰 C 값)
+var askAct = null;         // 물음에서 누른 일('out'|'leave') — 세션이 없어 키패드로 갔을 때 비밀번호 뒤에 이어서 한다
 var askPopT = null, growNext = false;
+var popOpen = false;       // askPop이 여는 순간만 참 — 4시간 물음은 이때만 물음 화면(알약을 눌러 열면 도장 화면)
+var fxOn = false;          // 점 부풂 중 = 체크를 아직 안 보인다
+var holdCache = {}, lastHold = -1;   // 4시간 순간 폭 붙잡기 — 「3시간 59분」 글 폭(글꼴이 오면 다시 잰다)
 
 /* ══════════ 상태 ══════════ */
 var auth = null;        // 알약에 시간을 띄우기 위한 **읽기 전용** 세션(호스트가 준다)
@@ -278,7 +292,7 @@ var act = null, actAt = 0;
      그래서 08-15에 배포한 알약 수정이 **그 PC에서 한 번도 실행되지 않은 채** "아직도 안 고쳐졌다"가 됐다.
      ⇒ 날짜가 바뀌면 알약이 스스로 다시 읽는다. 자정=세션 종료 규칙과 이미 같은 결이라 잃는 것도 없다
        (act가 없을 때만 = 아무도 쓰는 중이 아닐 때만). 호스트는 `ready`에 auth·앱상태를 다시 밀어준다. */
-var PILL_VER = 'v210';                    // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
+var PILL_VER = 'v222';                    // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
 function ymdLocal(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 var BOOT_DAY = ymdLocal();
 var ACT_IDLE_MS = 60 * 60 * 1000;
@@ -303,12 +317,15 @@ function sessionOpen(){
     return true;
   } catch (e) { return false; }
 }
+/* 이름 = 사번별로 이 PC에 한 줄(12-24 속도 계획 1, 유성 「행정 / 행정이 오래 있다가 한유성님」). 이름은 근무 기록이 아니라 잠가도 남겨 둔다 */
+function nameKept(emp){ try { var v = localStorage.getItem('att_wname') || ''; var i = v.indexOf('|'); return (i > 0 && v.slice(0, i) === emp) ? v.slice(i + 1) : ''; } catch (e) { return ''; } }
+function nameKeep(emp, nm){ if (!emp || !nm) return; try { localStorage.setItem('att_wname', emp + '|' + nm); } catch (e) { } }
 function actAlive(){
   if (!act) {
     // 앱에서 로그인한 세션 이어받기 — 호스트가 넘긴 auth가 같은 토큰일 때만(다른 사람 토큰이 섞이지 않게)
     var tk = null; try { tk = localStorage.getItem('att_token'); } catch (e) { }
     if (!(auth && tk && auth.token === tk && sessionOpen())) return false;
-    act = { token: auth.token, emp: auth.emp, name: (snap && snap.name) || '' }; actAt = Date.now();
+    act = { token: auth.token, emp: auth.emp, name: (snap && snap.name) || nameKept(auth.emp) }; actAt = Date.now();   // 서버 답 전이면 이 PC에 둔 지난 이름(사번이 같을 때만) — 서버 답이 오면 fetchTick이 맞춘다
     diag('앱 세션 이어받음(알약 비밀번호 생략)');
     return true;
   }
@@ -322,7 +339,7 @@ function actAlive(){
    유성 07-30: "위젯에서 키패드를 통과했는데 근태 앱을 열면 왜 또 입력해."
    앱은 같은 출처·같은 프로필이라 localStorage를 그대로 쓴다 → 여기서 열어 주면 앱이 안 묻는다. */
 function startActSession(r){
-  act = { token: r.token, emp: r.emp, name: r.name || '' };
+  act = { token: r.token, emp: r.emp, name: r.name || '' }; nameKeep(r.emp, r.name);
   actAt = Date.now(); seenNow();
   auth = { token: r.token, emp: r.emp };
   try {
@@ -466,27 +483,29 @@ $('pill').addEventListener('click', function(e){
 function panelH(){
   if (step === 'pin') return H_PIN;
   if (step === 'ok') return H_OK;
-  if (step === 'ask') return H_ACT + ($('aErr').textContent ? H_ERR : 0);   // 물음 = 도장 화면과 같은 짜임(머리·값·버튼 둘)
-  if (step === 'cells') return H_CELLS;
+  if (step === 'ask') return (askStage() === 'over' ? H_ASK : H_ACT) + ($('aErr').textContent ? H_ERR : 0);   // 반차 물음 = 도장 화면과 같은 짜임(머리·값·버튼 둘)
   return H_ACT + ($('pErr').textContent ? H_ERR : 0);
 }
 function setStep(s){
+  if (s !== step) document.body.classList.remove('grown');   // 다음 화면은 평소처럼 올라온다
   step = s;
   $('sPin').classList.toggle('on', s === 'pin');
   $('sOk').classList.toggle('on', s === 'ok');
   $('sAct').classList.toggle('on', s === 'act');
   $('sAsk').classList.toggle('on', s === 'ask');
-  $('sCells').classList.toggle('on', s === 'cells');
   sendState();
 }
 function setOpen(v){
+  if (!v) document.body.classList.remove('grown');
+  if (v && !popOpen && askPopT) { clearTimeout(askPopT); askPopT = null; }   // 사람이 먼저 열었으면 저절로 열기는 그만(펑 도중 열었다 접으면 다시 뜨던 것)
   open = v;
   document.body.classList.toggle('open', open);
   if (open) {
     $('pErr').textContent = ''; $('aErr').textContent = '';
     // 소정을 채웠는데 아직 안 골랐으면 = 물음부터(세션이 없어도 보여 준다 — 알약 시간처럼 읽기만, 누를 때 키패드).
     //   문의 칸으로 연 키패드(wantInbox)는 그대로 키패드.
-    if (!wantInbox && !outPending && askPending()) setStep('ask');
+    var ps = askStage(), viaPop = popOpen; popOpen = false;
+    if (!wantInbox && !outPending && (ps === 'leave' || (ps === 'over' && viaPop))) setStep('ask');   // 4시간 물음은 저절로 커질 때만 — 알약을 눌러 열면 아래 도장 화면
     // 살아 있는 세션이면 바로 도장 화면(도장마다 PIN 없음). 단 **퇴근이 나가 있는 동안은 아니다**(outPending).
     else if (actAlive() && !outPending) { actAt = Date.now(); seenNow(); setStep('act'); }
     else { pin = ''; drawDots(); setStep('pin'); }
@@ -497,8 +516,8 @@ function setOpen(v){
   }
   render();
 }
-function foldIdle(){   // 하던 일이 없을 때만 접는다 — 늦은 퇴근 물음(ask, cells)은 답을 기다리는 화면이라 그대로 둔다
-  if (!open || punching || verifying || outPending || step === 'ask' || step === 'cells') return;
+function foldIdle(){   // 하던 일이 없을 때만 접는다 — 4시간·반차 물음(ask)은 답을 기다리는 화면이라 그대로 둔다
+  if (!open || punching || verifying || outPending || step === 'ask') return;
   diag('새 판을 끼우려고 접음'); setOpen(false);
 }
 $('mini').addEventListener('click', function(e){ e.stopPropagation(); setOpen(false); });
@@ -616,16 +635,12 @@ function verify(){
       //   구판은 제목 글자만 바꿔서 눈에 안 띄었다(유성 "안 나와").
       pin = ''; $('gH1').textContent = '비밀번호를 눌러주세요';
       $('gH1').classList.remove('err'); $('gForgot').classList.remove('as-btn'); drawDots();
-      // 늦은 퇴근 물음에서 누른 일이 있으면(세션이 없어 키패드로 왔다) 그 일을 바로 이어서 한다.
-      //   퇴근하기 = 바로 퇴근(완료 화면 「퇴근했어요」 하나만 — 인사 화면을 끼우면 체크가 두 번 뜬다) / 더 일할게요 = 인사 뒤 3칸.
+      // 물음에서 누른 일이 있으면(세션이 없어 키패드로 왔다) 그 일을 바로 이어서 한다.
+      //   퇴근하기 = 바로 퇴근(완료 화면 「퇴근했어요」 하나만 — 인사 화면을 끼우면 체크가 두 번 뜬다) / 반차 물음 더 일할게요 = 바로 반차 돌려받기.
       var ak = askAct; askAct = null;
       if (ak && askPending()) {
         if (ak === 'out') { punch('out'); return; }
-        if (ak === 'leave') { sendLeave(); return; }
-        $('okName').textContent = (act.name ? act.name + '님 안녕하세요' : '안녕하세요');
-        setStep('ok');
-        setTimeout(function(){ if (open && step === 'ok') setStep(askPending() ? 'cells' : 'act'); }, 500);
-        fetchTick(); return;
+        if (ak === 'leave' && askStage() === 'leave') { sendLeave(); return; }
       }
       $('okName').textContent = (act.name ? act.name + '님 안녕하세요' : '안녕하세요');
       setStep('ok');
@@ -636,7 +651,7 @@ function verify(){
       }
       // 확인 화면을 붙잡아 두는 시간 — 서버 왕복이 이미 2.2초(실측)라 여기서 더 붙잡으면 총 3초를 넘는다.
       //   체크가 그려지고 이름이 읽히는 데 필요한 최소만 남긴다(유성 07-31 "로딩이 거의 없는 수준으로").
-      setTimeout(function(){ if (open) setStep(askPending() ? 'ask' : 'act'); }, 500);   // 소정을 채운 뒤면 도장 화면 대신 물음(고를 때까지)
+      setTimeout(function(){ if (open) setStep(askStage() === 'leave' ? 'ask' : 'act'); }, 500);   // 반차 물음은 고를 때까지 물음, 4시간 물음은 도장 화면(풀 길이 없다)
       fetchTick();
     })
     .catch(function(){ verifying = false; pinFail('연결이 안 돼요'); });
@@ -737,6 +752,7 @@ function fetchTick(){
       }
       diag('조회 ok · 출근 ' + (r.open ? '있음(' + r.open + ')' : '없음') + ' · 근무일 ' + (r.work ? 'Y' : 'N'));
       snap = r; snapAt = performance.now(); lastOkAt = performance.now(); dayRolled = false;
+      if (r.name) { nameKeep(sent.emp, r.name); if (act && act.emp === sent.emp && act.name !== r.name) act.name = r.name; }   // 이어받을 때 빈칸이었던 이름을 서버 답으로 채운다
       inqSave(r.inq); inqSpeedUp();   // 면제 표시·출근이 방금 왔으면 걸어 둔 60초를 버린다(10-29)
       if (bootRep) sendBoot();   // 네트워크가 살아난 걸 방금 확인했다 — 못 보낸 시작 보고를 지금 보낸다
       render();
@@ -826,10 +842,12 @@ function view(){
   if (snap.external) return { text:'사무실 근무', on:true, warn:false, dim:false, gauge:100 };
   var worked = workedMinNow();
   if (snap.open) {
+    if (snap.ask && !snap.more && snap.work && snap.planMin > 0 && worked >= snap.planMin) return { text:fmt(snap.planMin), on:true, warn:SHOW_LATE && !!snap.late, dim:false, gauge:100 };   // 연장 없음 = 근무는 4시간에서 멈춘다(넘긴 시간은 머문 시간). askStage·askFillHm은 안 묶인 시계 그대로
     return { text:fmt(worked), on:true, warn:SHOW_LATE && !!snap.late, dim:false, gauge:Math.min(100, worked/need*100) };
   }
   if (snap.lastOut) {
     var since = serverSecNow() - hms2sec(snap.lastOut);
+    if (snap.ask && !snap.more && snap.work && snap.planMin > 0) worked = Math.min(worked, snap.planMin);   // 연장 없음 = 퇴근 뒤 글도 4시간에서 멈춤(앱 shownWork와 같은 판정)
     if (since >= 0 && since*1000 < AFTER_OUT_MS)
       return { text:fmt(worked), on:false, warn:false, dim:false, gauge:Math.min(100, worked/need*100) };
   }
@@ -906,7 +924,7 @@ function showDone(kind){
 function punchFailed(prev, msg){
   snap = prev;                    // snapAt은 그대로 — 기준점을 옮기면 시계가 역행한다
   setOpen(true);                  // ⚠️먼저 펼친다 — setOpen(true)가 pErr를 비우므로 문구는 그 뒤에 넣는다
-  $(step === 'ask' ? 'aErr' : 'pErr').textContent = msg;   // 늦은 퇴근 물음에서 누른 퇴근이 실패했으면 다시 그 물음 아래에(C안)
+  $(step === 'ask' ? 'aErr' : 'pErr').textContent = msg;   // 반차 물음에서 누른 퇴근이 실패했으면 그 물음 아래(4시간 물음은 setOpen이 도장 화면을 여니 pErr) — 옛 글: 늦은 퇴근 물음에서 누른 퇴근이 실패했으면 다시 그 물음 아래에(C안)
   lastSent = ''; render();        // 늘어난 높이를 호스트에 다시 알린다(panelH가 pErr·aErr를 센다)
   toHost({ type:'alert', msg: msg });
 }
@@ -931,68 +949,59 @@ function askFillHm(){ var m = serverMinNow() - Math.max(0, workedMinNow() - askG
 // 저절로 커지는 건 출근 구간마다 한 번(접어 두면 다시 안 커진다 — 알약을 누르면 그때 물음). 다시 읽기·날짜 넘김에도 이 표시로 안 겹친다
 function askKey(){ return (snap && snap.today || BOOT_DAY) + '|' + (snap && snap.open || '') + (askStage() === 'leave' ? '|leave' : ''); }   // 물음마다 한 번 — 반차 물음만 꼬리를 붙인다(4시간 물음 표시는 옛 꼴 그대로 = 이미 저장된 표시와 맞음, 11-05)
 function askPopped(){ try { return localStorage.getItem('att_askpop') === askKey(); } catch (e) { return false; } }
+function reduceMotion(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+/* 펑 = 점 자리에서 조각 14개가 좌우로 흩어진다(프리뷰 C). 알약 높이 34px 안에서만 — 위아래는 ±15px로 묶는다 */
+function popBurst(){
+  var fx = $('fx'); if (!fx || !fx.animate) return;
+  fx.innerHTML = '';
+  var cs = ['#3a8a5f', '#8fcaa8', '#f5a623', '#3a8a5f', '#b7e0c8', '#f5a623', '#3a8a5f'];
+  for (var i = 0; i < 14; i++) {
+    var a = (i / 14) * Math.PI * 2 + 0.2, dist = 34 + ((i * 37) % 5) * 17;
+    var dx = Math.cos(a) * dist, dy = Math.max(-15, Math.min(15, Math.sin(a) * dist * 0.45)), sz = 5 + (i % 3) * 1.5;
+    var p = document.createElement('i');
+    p.style.cssText = 'left:19px;top:17px;width:' + sz + 'px;height:' + sz + 'px;border-radius:' + (i % 4 === 0 ? '1px' : '50%') + ';background:' + cs[i % cs.length];
+    fx.appendChild(p);
+    var an = p.animate([
+      { transform:'translate(-50%,-50%) translate(0,0) scale(1)', opacity:1 },
+      { transform:'translate(-50%,-50%) translate(' + (dx * 0.8) + 'px,' + (dy * 0.8) + 'px) scale(.9) rotate(' + (i * 30) + 'deg)', opacity:1, offset:0.55 },
+      { transform:'translate(-50%,-50%) translate(' + dx + 'px,' + dy + 'px) scale(.5) rotate(' + (i * 40) + 'deg)', opacity:0 }
+    ], { duration: 620 + (i % 3) * 60, easing:'cubic-bezier(.1,.8,.3,1)', fill:'forwards' });
+    an.onfinish = (function(el){ return function(){ if (el.parentNode) el.parentNode.removeChild(el); }; })(p);
+  }
+}
 function askPop(){
   try { localStorage.setItem('att_askpop', askKey()); } catch (e) { }
-  var shake = !!(caps && caps.notify);    // 흔들림 = exe 4판부터(문의 알림과 같은 두 번 흔들림 — 처음 보는 움직임이 아니다)
-  diag('늦은 퇴근 물음 — ' + (shake ? '흔들고 ' : '') + (caps && caps.grow ? '커짐' : '펼침'));
-  if (shake) toHost({ type:'notify', kind:'ask', sound:false, peek:false, shake:true });   // 소리 없음(불변 「경고 0」 — 경고 아닌 물음)
+  var calm = reduceMotion(), b = document.body, burst = askStage() === 'over' && !calm;   // 펑 = 4시간 물음만(반차 물음은 옛 꼴로 그냥 커짐)
+  diag('물음 — ' + askStage() + ' ' + (calm ? '움직임 없이 ' : '펑 ') + (caps && caps.grow ? '커짐' : '펼침'));
   clearTimeout(askPopT);
+  if (burst) {
+    fxOn = true; b.classList.add('sw'); render();
+    setTimeout(function(){
+      b.classList.remove('sw'); fxOn = false; popBurst(); render();
+      b.classList.add('ckpop'); setTimeout(function(){ b.classList.remove('ckpop'); }, 700);
+    }, POP_SWELL_MS);
+  }
   askPopT = setTimeout(function(){
-    askPopT = null;
-    if (open || punching || verifying || !askPending()) return;   // 그 사이 사람이 직접 열었거나 상황이 바뀌었으면 그대로 둔다
-    growNext = true;
-    document.body.classList.add('grow'); setTimeout(function(){ document.body.classList.remove('grow'); }, 600);
-    setOpen(true);
-  }, shake ? ASK_SHAKE_MS : 0);
+    askPopT = null; fxOn = false; b.classList.remove('sw');
+    if (open || punching || verifying || !askPending()) { render(); return; }   // 그 사이 사람이 직접 열었거나 상황이 바뀌었으면 그대로 둔다
+    growNext = !calm;
+    b.classList.add('grow'); setTimeout(function(){ b.classList.add('grown'); b.classList.remove('grow'); }, 600);   // 움직임 줄인 PC도 붙인다 = 안 글 rise를 끔(창 pgrow는 reduced-motion CSS가 끔)
+    popOpen = true; setOpen(true);
+  }, burst ? POP_SWELL_MS + POP_WIN_MS : (calm ? 400 : 0));
 }
-(function buildCells(){
-  $('cells').innerHTML = CELLS.map(function(c){ return '<button class="pcell" data-v="' + c.v + '">' + c.i + '<span>' + c.v + '</span></button>'; }).join('');
-})();
 function askGo(kind){
   $('aErr').textContent = '';
   if (actAlive() && !outPending) {
     actAt = Date.now(); seenNow();
-    if (kind === 'out') punch('out'); else if (askStage() === 'leave') sendLeave(); else setStep('cells');
+    if (kind === 'out') punch('out'); else if (askStage() === 'leave') sendLeave();   // 더 일할게요 = 반차 물음에만 있다
     return;
   }
-  if (kind === 'more' && askStage() === 'leave') kind = 'leave';   // 키패드를 거쳐도 반차 물음이면 일 고르기 없이(아래 verify)
+  if (kind === 'more') { if (askStage() !== 'leave') return; kind = 'leave'; }   // 키패드를 거쳐도 반차 물음이면 일 고르기 없이(위 verify)
   askAct = kind; pin = ''; drawDots(); setStep('pin');   // 누가 눌렀는지부터 — 비밀번호가 맞으면 verify가 이 일을 잇는다
 }
 $('aOut').addEventListener('click', function(){ askGo('out'); });
 $('aMore').addEventListener('click', function(){ askGo('more'); });
-$('cells').addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('.pcell'); if (b) sendMore(b.dataset.v); });
-/* 고른 일 남기기 — 도장과 같은 규칙(낙관 갱신·완료 화면·시한·응답에 tick). 같은 요청 번호로 한 번 더까지(서버 cid 멱등).
-   비행 중엔 punching을 같이 쓴다 = 그 사이 온 조회 응답이 방금 고른 걸 지우지 않는다(26차-7 부류). */
-function sendMore(what){
-  if (punching || !snap) return;
-  if (!act) { askAct = 'more'; pin = ''; drawDots(); setStep('pin'); return; }   // 3칸을 보는 사이 세션이 끝났으면(유휴) 키패드부터
-  punching = true; punchAt = performance.now();
-  var dev = null; try { dev = JSON.parse(localStorage.getItem('att_dev') || 'null'); } catch (e) { }
-  var body = { action:'more', what: what, token: act.token, emp: act.emp, cid: 'm' + Date.now() + Math.random().toString(36).slice(2) };
-  if (dev && dev.id) { body.device = dev.id; body.deviceToken = dev.token; }
-  var prev = snap.more;
-  snap.more = what;
-  $('okName').textContent = '연장으로 남겼어요';
-  setStep('ok'); render();
-  setTimeout(function(){ if (step === 'ok') setOpen(false); }, 900);
-  (function send(n){
-    ask(body)
-      .then(function(r){
-        punching = false;
-        diag('더 일할게요 ' + what + ' → ' + (r && r.ok ? 'ok' + (r.dup ? '(이미 있음)' : '') : ('실패: ' + ((r && (r.error || r.code)) || '빈 응답'))));
-        if (!r || !r.ok) { snap.more = prev; askFailed((r && r.error) || '기록이 안 됐어요'); return; }
-        if (r.tick && r.tick.ok) {
-          snap = r.tick; snapAt = performance.now(); lastOkAt = performance.now(); dayRolled = false;
-          inqSave(r.tick.inq); render(); schedule(true);
-        } else fetchTick();
-      })
-      .catch(function(){
-        if (n < 1) { setTimeout(function(){ send(n + 1); }, 2500); return; }   // 응답만 잃었을 수 있다 — 같은 번호로 한 번 더(남았으면 그대로)
-        punching = false; snap.more = prev; askFailed('연결이 안 돼요');
-      });
-  })(0);
-}
-/* 반차 날 「더 일할게요」(11-05) — sendMore와 같은 규칙(낙관 갱신·완료 화면·시한·같은 요청 번호로 한 번 더). 일 고르기 없이 서버 more에 leave:true. */
+/* 반차 날 「더 일할게요」(11-05) — 도장과 같은 규칙(낙관 갱신·완료 화면·시한·같은 요청 번호로 한 번 더). 일 고르기 없이 서버 more에 leave:true. */
 function sendLeave(){
   if (punching || !snap) return;
   if (!act) { askAct = 'leave'; pin = ''; drawDots(); setStep('pin'); return; }
@@ -1282,7 +1291,12 @@ function render(){
   var offline = !!auth && (performance.now() - (lastOkAt || bootAt) > OFFLINE_MARK_MS);
   b.classList.toggle('nc', offline);
   // 1초 루프가 매번 같은 값을 다시 써서 레이아웃을 무의미하게 무르게 하지 않는다(값이 바뀔 때만).
+  // 4시간 순간 폭 붙잡기 — 「3시간 59분」 폭을 글 칸 최소 폭으로(글이 바뀌는 바로 이 그리기 안에서, 빈 프레임 없이). 다시 읽은 뒤에도 같은 값
+  var st = askStage(), hold = 0;
+  if (st === 'over') { var hs = fmt(snap.planMin - 1); if (!holdCache[hs]) { $('t').style.minWidth = ''; $('t').textContent = hs; var hw = $('t').offsetWidth; lastText = null; if (hw > 0) holdCache[hs] = hw; } hold = holdCache[hs] || 0; }   // 펼친 동안은 알약이 숨어 폭 0 = 기억 안 함(접힌 뒤 다시 잰다)
+  if (hold !== lastHold) { lastHold = hold; $('t').style.minWidth = hold ? hold + 'px' : ''; }
   if (v.text !== lastText) { lastText = v.text; $('t').textContent = v.text; }
+  b.classList.toggle('done', st === 'over' && !fxOn && askPopped());   // 체크 = 4시간 물음을 띄운 뒤만(반차 물음엔 없음). 부푸는 동안은 아직
   if (v.gauge !== lastGauge) { lastGauge = v.gauge; $('fill').style.width = v.gauge + '%'; }
   // 문의 칸 = 행정은 출근 중에만(유성 10-10 「퇴근하면 업무는 끝」 — 퇴근 뒤엔 숫자도 지움. 출근 전도 같게 = Claude 기본값),
   //   한유성 보기는 로그인 중일 때(알림과 같은 판정 — 앱 「로그아웃」 버튼 뒤엔 숫자도 지움, 10-12). 출근 중이면 0이어도 칸이 있다(지난 대화를 다시 볼 길).
@@ -1297,8 +1311,8 @@ function render(){
     //   10-09 유성 「휴무일인데 아직 출근도 안 눌렀는데 왜 근무한 시간이라고 나오지」 → 값이 시간일 때만 '근무한 시간'.
     //   아래 값이 '휴무일'·'근무 전'·'사무실 근무'면 이름만(근무한 적 없는 시간을 근무한 시간이라 부르지 않는다).
     var isTime = /\d/.test(v.text);
-    var who = act && act.name ? act.name + '님' : '';
-    $('pLabel').textContent = (working && snap.more) ? '연장 중, ' + snap.more   // 늦은 퇴근 C안 — 더 일할게요로 고른 일(프리뷰 C ot2)
+    var nm = (act && act.name) || (snap && snap.name) || '', who = nm ? nm + '님' : '';
+    $('pLabel').textContent = (working && snap.more) ? '연장 중, ' + snap.more   // 옛 C안(11-04~12-24) 기록이 남은 날만 — 새로는 안 생긴다
       : isTime ? (who ? who + '이 근무한 시간' : '근무한 시간') : (who || '행정');
     $('pVal').textContent = v.text;
     // 🔴26차-6(현아쌤 08-06 "퇴근을 늦게 눌렀는데 컴퓨터로 했더니 5시간이 기록"): 알약 도장은 **시각 입력이 없다**
@@ -1310,12 +1324,12 @@ function render(){
     $('pDo').style.display = (snap && !snap.external) ? '' : 'none';   // 10-09: 휴무일에도 찍는다(서버가 근태 시작일 전만 막음)
     $('pOpen').textContent = openLabel(lateOut);   // 열려 있으면 lateOut보다 「행정앱 열기」 — show-app은 보던 화면을 안 옮겨 시각 입력으로 못 데려간다
   }
-  if (open && (step === 'ask' || step === 'cells') && snap && snap.planMin) {   // 늦은 퇴근 물음 글자(채운 시각은 지금 기준으로 다시 셈)
-    var fillAt = askFillHm();
-    $('aLabel').textContent = fillAt + '에 ' + fmt(askGoal()) + '을 채웠어요';   // 반차 날 반차 물음 = 남은 소정(예: 2시간)
-    if (step === 'ask' && askPending()) { try { localStorage.setItem('att_askpop', askKey()); } catch (e) { } }   // 보여 준 물음은 열린 것으로(반차 물음을 연 채 4시간을 넘기고 접으면 곧바로 다시 커지던 것 — 11-05 리뷰)
-    $('aVal').textContent = v.text;
-    $('cLabel').textContent = fillAt + '부터 연장';
+  if (open && step === 'ask' && snap && snap.planMin && st) {   // 물음 글자(채운 시각은 지금 기준으로 다시 셈)
+    var fillAt = askFillHm(), over = st === 'over';
+    $('sAsk').classList.toggle('over', over);
+    $('aLabel').textContent = over ? fillAt + ' (' + fmt(askGoal()) + ')' : fillAt + '에 ' + fmt(askGoal()) + '을 채웠어요';   // 4시간 물음 = 「오후 3:03 (4시간)」 / 반차 물음 = 옛 글
+    try { localStorage.setItem('att_askpop', askKey()); } catch (e) { }   // 보여 준 물음은 열린 것으로(반차 물음을 연 채 4시간을 넘기고 접으면 곧바로 다시 커지던 것 — 11-05 리뷰)
+    $('aVal').textContent = over ? '수고하셨어요' : v.text;
   }
   sendState();
 }
@@ -1354,9 +1368,9 @@ function loop(){
     if (outPending) { outPending = false; endActSession(); }   // 시한이 못 걸린 경우에도 퇴근 뒤 세션이 열린 채 남지 않게
   }
   if (verifying && performance.now() - verifyAt > REQ_TIMEOUT_MS * 2) { verifying = false; pinFail('연결이 안 돼요'); }
-  // 늦은 퇴근 물음(C안) — 소정을 채운 순간 한 번 저절로(흔들고 커짐). 열린 물음은 상황이 바뀌면 접는다(앱·폰에서 퇴근, 다른 데서 고름, 자정)
+  // 4시간·반차 물음 — 채운 순간 한 번 저절로(4시간 = 펑 뒤 커짐). 열린 물음은 상황이 바뀌면 접는다(앱·폰에서 퇴근, 다른 데서 고름, 자정)
   if (!open && !punching && !verifying && !askPopT && !holdT && askPending() && !askPopped()) askPop();   // holdT = 알약을 꾹 누르는(옮기는) 중
-  if (open && (step === 'ask' || step === 'cells') && !punching && !askPending()) setOpen(false);
+  if (open && step === 'ask' && !punching && !askPending()) setOpen(false);
   var p = performance.now(), w = Date.now();
   if (lastPerf && Math.abs((w-lastWall)-(p-lastPerf)) > 60000) { dayRolled = false; fetchTick(); }
   lastPerf = p; lastWall = w;
@@ -1365,7 +1379,8 @@ function loop(){
   tickTimer = setTimeout(loop, 1000);
 }
 
-document.fonts && document.fonts.ready.then(function(){ lastSent = ''; render(); });
+document.fonts && document.fonts.ready.then(function(){ lastSent = ''; holdCache = {}; lastHold = -1; render(); });
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function(){ holdCache = {}; lastHold = -1; lastSent = ''; render(); });   // 글꼴 CSS가 비차단이라 ready가 Pretendard 전에 끝날 수 있다 — 옛 글꼴 폭으로 굳지 않게
 render(); loop(); schedule(); inqPoll();
 toHost({ type:'ready', m: PILL_VER });   // 호스트가 `알약: ready (v88)`로 남긴다 — 도는 판을 로그에서 바로 확인
 </script>

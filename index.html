@@ -986,9 +986,8 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
     <button class="btn fill" id="outNow" style="display:none">지금 나왔어요</button>
     <button class="btn fill" id="outGo">퇴근하기</button>
     <div class="ohint" id="outHint" style="display:none">오늘 안에 다시 출근하면 채울 수 있어요</div>
-    <!-- 늦은 퇴근 C안(11-04 유성 「권장대로」): 소정을 채운 뒤 아직 안 골랐으면 「더 일할게요」 → 정해 둔 일 3칸(알약과 같은 흐름 — 알약이 먼저 묻고, 앱은 퇴근 시트에서만. 같은 PC에 물음 둘이 동시에 뜨지 않게) -->
+    <!-- 반차 날 「더 일할게요」(11-05) = 남은 소정을 채운 뒤 반차를 돌려받는 기록(알약 반차 물음과 같은 판정). 4시간 연장은 없다(12-24 유성 「연장 없는 게 제일 베스트」 — 옛 C안 세 칸은 지움) -->
     <button class="btn weak" id="outMore" style="display:none">더 일할게요</button>
-    <div class="mopts" id="outCells" style="display:none"></div>
   </div>
 
   <!-- 12차: 내 정보 '바꾸기' 확인 시트(논모달 — 유성 07-26) — 확인하면 문자 인증이 바로 시작된다 -->
@@ -1978,7 +1977,7 @@ function renderMain(r) {
   var confLeaves = (r.leaves || []).filter(function (l) { return !l.pending; }); // 대기 신청은 '쉬는 날' 아님
   if (!r.plan.work && !r.segments.length && !r.open) { pill.classList.add('gray'); txt.textContent = '오늘은 근무일이 아니에요'; }
   else if (r.open) { txt.textContent = '오늘 ' + hm(r.open) + '에 출근했어요'; if (r.late) pill.classList.add('late'); }
-  else if (r.segments.length) { txt.textContent = '오늘 ' + fmtMin(r.workedMin) + ' 근무했어요'; if (r.late) pill.classList.add('late'); }
+  else if (r.segments.length) { txt.textContent = '오늘 ' + fmtMin(shownWork(r, r.workedMin)) + ' 근무했어요'; if (r.late) pill.classList.add('late'); }
   else if (confLeaves.length) { txt.textContent = '오늘은 ' + confLeaves[0].type + ' 쉬는 날이에요'; }
   else { txt.textContent = '오늘 근무는 ' + r.plan.start + ' ~ ' + r.plan.end + '이에요'; }
   renderCards(r);
@@ -2109,13 +2108,7 @@ $('btnOut').addEventListener('click', function () {
   outMoreReset(r);
   $('outSheet').classList.add('on');
 });
-/* 늦은 퇴근 C안 — 퇴근 시트 안의 「더 일할게요」(알약 물음과 같은 판정·같은 3칸·같은 서버 more). 고르면 시트를 닫고 「연장으로 남겼어요」. */
-var OUT_CELLS = [
-  { v: '전화 대응', i: '<svg viewBox="0 0 24 24"><path d="M6.6 3.5h2.9l1.6 4.3-2.1 1.4a12 12 0 0 0 5.8 5.8l1.4-2.1 4.3 1.6v2.9a2 2 0 0 1-2.1 2.1A16.4 16.4 0 0 1 4.5 5.6a2 2 0 0 1 2.1-2.1z"/></svg>' },
-  { v: '방문 대응', i: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.5c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/></svg>' },
-  { v: '급한 서류', i: '<svg viewBox="0 0 24 24"><path d="M7 3.5h7l4.5 4.5v12.5H7z"/><path d="M14 3.5V8h4.5"/><path d="M10 13h5.5M10 16.5h5.5"/></svg>' }
-];
-$('outCells').innerHTML = OUT_CELLS.map(function (c) { return '<button class="mopt" data-v="' + c.v + '"><span class="moi">' + c.i + '</span><span class="mot">' + c.v + '</span></button>'; }).join('');
+/* 퇴근 시트 안의 「더 일할게요」 = 반차 날만(11-05). 4시간 연장 세 칸은 12-24에 지움(연장 없음 — 알약 widget/index.html 머리 주석) */
 // 물을 때 = 'leave'(반차 날 남은 소정을 채움, 아직 안 누름 — 11-05) | 'over'(소정을 채움, 연장 물음) | ''. 알약 askStage와 같은 판정
 function outAskStage(r) {
   if (!(r && r.ask && r.open && !r.more && r.plan && r.plan.planMin)) return '';
@@ -2125,56 +2118,19 @@ function outAskStage(r) {
   return r.workedMin >= r.plan.planMin ? 'over' : '';
 }
 function outAskPending(r) { return !!outAskStage(r); }
-function outFillHm(r) { // 소정을 채운 시각 = 지금 − 넘긴 분(알약 askFillHm과 같은 셈 — 반차 물음이면 남은 소정 기준)
-  var goal = outAskStage(r) === 'leave' ? r.plan.planMin - (r.leaveMin || 0) : r.plan.planMin;
-  var nowM = (+r.nowHms.slice(0, 2)) * 60 + (+r.nowHms.slice(3, 5)), m = nowM - Math.max(0, r.workedMin - goal);
-  return ampm(('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2));
-}
+// 연장 없음(12-24): 물을 날(ask) + 연장 기록 없음이면 화면에 보이는 그날 근무는 소정에서 멈춘다(알약 「4시간」과 같게). 계산(엔진 workedMin·stayMin)은 그대로
+function shownWork(r, min) { return (r && r.ask && !r.more && r.plan && r.plan.work && r.plan.planMin) ? Math.min(min, r.plan.planMin) : min; }
 function outMoreReset(r) {
-  $('outCells').style.display = 'none';
   $('outGo').style.display = '';
-  $('outMore').style.display = outAskPending(r) ? 'block' : 'none';
-  if (r && r.open && r.more && r.more.what) $('outInfo').textContent += ($('outInfo').textContent ? ', ' : '') + '연장 중 ' + r.more.what;   // 이미 골랐으면 한 마디(누른 게 남았는지 보이게)
+  $('outMore').style.display = outAskStage(r) === 'leave' ? 'block' : 'none';   // 반차 물음에만(4시간 물음 = 퇴근하기 하나)
+  if (r && r.open && r.more && r.more.what) $('outInfo').textContent += ($('outInfo').textContent ? ', ' : '') + '연장 중 ' + r.more.what;   // 옛 C안(11-04~12-24) 기록이 남은 날만
   $('outInfo').style.display = $('outInfo').textContent ? '' : 'none';
 }
 $('outMore').addEventListener('click', function () {
-  var r = state.status; if (!outAskPending(r)) { hideSheet(); return; }
-  if (outAskStage(r) === 'leave') { doLeave(); return; }   // 반차 날 = 일 고르기 없이 바로(연장이 아니라 반차를 돌려받는 기록 — 11-05)
-  $('outTitle').textContent = '무슨 일을 더 하세요?';
-  $('outInfo').textContent = outFillHm(r) + '부터 연장으로 세요'; $('outInfo').style.display = '';
-  ['outTw', 'outWarn', 'outNow', 'outGo', 'outHint', 'outMore'].forEach(function (id) { $(id).style.display = 'none'; });
-  $('outCells').style.display = 'grid';
+  var r = state.status; if (outAskStage(r) !== 'leave') { hideSheet(); return; }
+  doLeave();   // 반차 날 = 일 고르기 없이 바로(연장이 아니라 반차를 돌려받는 기록 — 11-05)
 });
-$('outCells').addEventListener('click', function (e) { var b = e.target.closest('.mopt'); if (b) doMore(b.dataset.v); });
-/* 고른 일 남기기 — doPunch와 같은 낙관 규칙(원장에 먼저 넣고 다시 파생·실패면 빼고 되돌림·응답 유실이면 서버를 다시 읽음). */
-function doMore(what) {
-  var db = state.db;
-  if (!db || state.punching) return;
-  var myCid = cid();
-  var optimistic = { at: new Date().toISOString(), emp: store.emp, date: db.today, type: '연장', val: { what: what }, src: db.deviceOk ? 'opt' : 'phone', flag: '', cid: myCid };
-  db.events.push(optimistic);
-  state.punching = true;
-  var c = compose(); state.status = c; renderMain(c); pollKey = pollSnap(c);
-  hideSheet();
-  showDone('연장으로 남겼어요', what);
-  function rollback(msg, resync) {
-    state.punching = false;
-    var i = db.events.indexOf(optimistic);
-    if (i >= 0) db.events.splice(i, 1);
-    $('doneOv').classList.remove('on');
-    if (resync || state.db !== db) refreshMain();
-    else { var c2 = compose(); state.status = c2; renderMain(c2); }
-    toast(msg);
-  }
-  api('more', { what: what, cid: myCid }, true).then(function (r) {
-    state.punching = false;
-    if (!r.ok) { rollback(r.error || '기록이 안 됐어요'); return; }
-    if (state.db !== db) { refreshMain(); return; }        // 대기 중 sync가 원장을 갈아끼웠으면 서버본을 따른다
-    var c3 = compose(); state.status = c3; pollKey = pollSnap(c3);   // 비행 중 잠가 둔 출퇴근 버튼을 다시 연다(doPunch 성공 길과 같게)
-    if (c3 && $('s-main').classList.contains('on')) renderMain(c3);
-  }).catch(function () { rollback('기록이 안 됐어요. 다시 눌러 주세요', true); });
-}
-/* 반차 날 「더 일할게요」(11-05 유성 「권장대로」) — doMore와 같은 낙관 규칙. 퇴근하면 엔진이 더 일한 만큼 반차를 돌려준다(반차 시간까지). */
+/* 반차 날 「더 일할게요」(11-05 유성 「권장대로」) — doPunch와 같은 낙관 규칙. 퇴근하면 엔진이 더 일한 만큼 반차를 돌려준다(반차 시간까지). */
 function doLeave() {
   var db = state.db;
   if (!db || state.punching) return;
@@ -2238,7 +2194,7 @@ function paintOutWarn(r) {
   var shortfall = short0 <= grace ? 0 : short0; // 엔진과 같은 오차 허용(다르면 시트가 겁주고 실제론 차감 0)
   // 정의(07-24): 기준은 '몇 시에 왔나'가 아니라 '채웠나' → 확정 단언 금지. 그래서 이름이 「안 채우면」이고, 채우는 길은 버튼 아래(outHint). 늦은 퇴근은 채울 길이 지나 「모자란 만큼」
   function kv(k, v, c) { return '<div' + (c ? ' class="' + c + '"' : '') + '><span>' + k + '</span><b>' + v + '</b></div>'; }
-  var rows = outLateMode ? '' : kv('퇴근 시각', ampm(r.nowHms)) + kv('오늘 근무', fmtMin(workedMin));
+  var rows = outLateMode ? '' : kv('퇴근 시각', ampm(r.nowHms)) + kv('오늘 근무', fmtMin(shownWork(r, workedMin)));
   if (shortfall > 0) {
     var un = Math.min(shortfall, outUnpaid(r.date || state.db.today, shortfall));   // 글 = 유성 12-21 「연차에서 30분이 빠지고, 급여에서 22분이 빠져요」. 「무급」, 「연차 없이」 X
     var use = !un ? '연차에서 ' + fmtMin(shortfall) + '이 빠져요' : un >= shortfall ? '급여에서 ' + fmtMin(un) + '이 빠져요'
