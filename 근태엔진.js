@@ -268,7 +268,8 @@ var AttEngine = (function () {
         workedMin: plan.work ? plan.planMin : 0, late: false, lateMin: 0, leaves: [], leaveMin: 0,
         amended: false, missingOut: false, absent: false, deficitMin: 0, overtimeMin: 0, offdayMin: 0, stayMin: 0, more: null,
         workLeave: null, leaveBackMin: 0, sickMark: null, sickMarkMin: 0,
-        closed: dateStr < todayStr, external: true, externalPlace: extPlace, remoteOut: false
+        closed: dateStr < todayStr, external: true, externalPlace: extPlace, remoteOut: false,
+        shownMin: plan.work ? plan.planMin : 0   // 외부근무 = 소정 그대로(아래 shownCapOf 밖)
       };
     }
     var c = corr[dateStr];
@@ -354,7 +355,7 @@ var AttEngine = (function () {
     //   바꾼 날인지(그 주에 쉰 근무일이 있나)는 monthView가 붙인다 — 확정은 관리자 「근무일 바꾸기」(파생이라 지난 날까지 다시 셈).
     var offdayMin = 0;
     if (!plan.work && plan.why !== '시작전' && closed && !missingOut) offdayMin = workedMin <= settings.graceMin ? 0 : workedMin;
-    return {
+    var dsOut = {
       date: dateStr, plan: plan, segments: segs, open: open, firstIn: firstIn,
       lastOut: outs.length ? outs[outs.length - 1] : null, workedMin: workedMin,
       late: late, lateMin: lateMin, leaves: leaves, leaveMin: leaveMin, amended: amended,
@@ -364,6 +365,22 @@ var AttEngine = (function () {
       workLeave: workLeave, leaveBackMin: leaveBackMin,   // 반차 날 「더 일할게요」 {at}(마감 전에도 실림) · 돌려받은 반차 분(leaveMin은 신청한 그대로 — 게이지·물음 기준)
       closed: closed, external: false, externalPlace: '', remoteOut: remoteOut
     };
+    var cap = shownCapOf(dsOut, dateStr);
+    dsOut.shownMin = cap == null ? workedMin : Math.min(workedMin, cap);   // 화면 「근무」(12-25) — 계산(미달, 연장, 머문 시간)은 workedMin 그대로
+    return dsOut;
+  }
+  // 화면에 보일 「근무」의 상한(12-25 유성 「권장대로」 — 넘긴 시간 = 머문 시간, 근무 아님을 화면에도). null = 상한 없음.
+  //   ASK_FROM부터 근무일에 연장 기록이 없으면 소정에서 멈춘다. 반차 날(확정된 휴가만 — 대기 신청은 안 셈)에 「더 일할게요」(휴가근무) 없이 퇴근했으면
+  //   「소정 − 반차」에서 멈춘다(엔진 머문 시간과 같은 셈). 근무 중이거나 휴가근무를 눌렀으면 소정. 하루 연차 날 출근은 소정(0으로 보이지 않게).
+  //   서버(관리자 표, 월마감 문자), 앱(오늘 화면, 달력), 알약(퇴근 뒤 글)이 이 값 하나를 쓴다.
+  function shownCapOf(st, dateStr) {
+    var p = st.plan;
+    if (!p || !p.work || st.more || st.external || dateStr < ASK_FROM) return null;
+    var ok = 0;
+    (st.leaves || []).forEach(function (l) { if (!l.pending) ok += (l.hours || 0) * 60; });
+    ok = Math.min(ok, p.planMin);
+    if (ok > 0 && ok < p.planMin && !st.workLeave && !st.open && (st.segments || []).length) return p.planMin - ok;
+    return p.planMin;
   }
   // 오늘 「퇴근하기 / 더 일할게요」를 물을 날인가(C안 — 시간 조건 「소정을 채웠나」는 부르는 쪽이 지금 시각으로 본다)
   function askOn(dateStr) { return dateStr >= ASK_FROM; }
@@ -552,9 +569,9 @@ var AttEngine = (function () {
       var st = dayStatus(days[i], events, settings, swaps, corr, todayStr, days[i] === todayStr ? nowHms : null);
       if (st.plan.work) planTotal += st.plan.planMin;
       workedTotal += st.workedMin;
-      // 화면에 보일 「근무」(12-25 유성 「권장대로」 — 달력 상세, 월 합계도 4시간에서 멈춤): ASK_FROM부터 근무일에 「더 일할게요」가 없으면 소정에서 멈춘다.
-      //   넘긴 시간 = 머문 시간(근무 아님)이라는 규칙을 화면에도. workedMin(급여, 마감 문자의 등식)은 그대로 두고 화면용 값만 따로 싣는다.
-      var shown = (st.plan.work && !st.more && days[i] >= ASK_FROM) ? Math.min(st.workedMin, st.plan.planMin) : st.workedMin;
+      // 화면에 보일 「근무」(12-25 유성 「권장대로」 — 달력 상세, 월 합계도 멈춘 값, 규칙 = shownCapOf).
+      //   계산(미달, 연장, 머문 시간)과 월마감 시트 칸은 workedMin 그대로 두고 화면용 값만 따로 싣는다.
+      var shown = st.shownMin;
       shownTotal += shown;
       if (st.late) lateCount++;
       if (st.absent) absentCount++;
@@ -625,7 +642,7 @@ var AttEngine = (function () {
     applyLedger: applyLedger, balance: balance, previewRequest: previewRequest, monthView: monthView,
     requestIndex: requestIndex, reqActive: reqActive, reqStatus: reqStatus, reqHalf: reqHalf,
     leaveStartMin: leaveStartMin, listRequests: listRequests, reqSick: reqSick, reqMark: reqMark, reqKind: reqKind, missingDays: missingDays,
-    askOn: askOn, ASK_FROM: ASK_FROM, MORE_WHAT: MORE_WHAT, OT_MIN: OT_MIN
+    askOn: askOn, shownCapOf: shownCapOf, ASK_FROM: ASK_FROM, MORE_WHAT: MORE_WHAT, OT_MIN: OT_MIN
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = AttEngine; // node 테스트용 (GAS에선 무시)

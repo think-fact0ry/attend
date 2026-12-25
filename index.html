@@ -1665,6 +1665,7 @@ function compose() { // 서버 _status_와 같은 모양을 로컬에서
     ok: true, name: db.name, today: today, nowHms: nowHms,
     plan: st.plan, segments: st.segments, open: st.open, late: st.late,
     workedMin: st.workedMin, leaves: st.leaves,
+    capMin: E.shownCapOf ? E.shownCapOf(st, today) : null,   // 12-25 화면 「근무」 상한(엔진 shownCapOf — 반차 날 휴가근무 없이 퇴근 = 소정 − 반차)
     balance: {
       baseMin: bal.baseMin, bonusMin: bal.bonusMin, unpaidMin: bal.unpaidMin,
       bonusLots: (bal.liveLots || []).filter(function (l) { return l.kind === '보너스' && l.leftMin > 0; })
@@ -2119,7 +2120,16 @@ function outAskStage(r) {
 }
 function outAskPending(r) { return !!outAskStage(r); }
 // 연장 없음(12-24): 물을 날(ask) + 연장 기록 없음이면 화면에 보이는 그날 근무는 소정에서 멈춘다(알약 「4시간」과 같게). 계산(엔진 workedMin·stayMin)은 그대로
-function shownWork(r, min) { return (r && r.ask && !r.more && r.plan && r.plan.work && r.plan.planMin) ? Math.min(min, r.plan.planMin) : min; }
+function shownWork(r, min) {   // 12-25: 상한 = 엔진 shownCapOf(달력, 관리자 표, 알약과 같은 값). 옛 엔진(capMin 없음)이면 소정
+  if (!(r && r.ask && !r.more && r.plan && r.plan.work && r.plan.planMin)) return min;
+  return Math.min(min, r.capMin != null ? r.capMin : r.plan.planMin);
+}
+/* 퇴근 시트 「오늘 근무」 = 지금 퇴근하면 남을 값(12-25 리뷰 — 시트 3시간, 누른 뒤 2시간이 되지 않게). 근무 중 상한(capMin = 소정)이 아니라 퇴근한 셈으로 shownCapOf */
+function shownWorkOut(r, min) {
+  if (!(r && r.ask && !r.more && r.plan && r.plan.work && r.plan.planMin)) return min;
+  var cap = AttEngine.shownCapOf ? AttEngine.shownCapOf({ plan: r.plan, leaves: r.leaves, workLeave: r.workLeave, more: r.more, open: null, segments: [1] }, r.date || state.db.today) : null;
+  return Math.min(min, cap != null ? cap : r.plan.planMin);
+}
 function outMoreReset(r) {
   $('outGo').style.display = '';
   $('outMore').style.display = outAskStage(r) === 'leave' ? 'block' : 'none';   // 반차 물음에만(4시간 물음 = 퇴근하기 하나)
@@ -2194,7 +2204,7 @@ function paintOutWarn(r) {
   var shortfall = short0 <= grace ? 0 : short0; // 엔진과 같은 오차 허용(다르면 시트가 겁주고 실제론 차감 0)
   // 정의(07-24): 기준은 '몇 시에 왔나'가 아니라 '채웠나' → 확정 단언 금지. 그래서 이름이 「안 채우면」이고, 채우는 길은 버튼 아래(outHint). 늦은 퇴근은 채울 길이 지나 「모자란 만큼」
   function kv(k, v, c) { return '<div' + (c ? ' class="' + c + '"' : '') + '><span>' + k + '</span><b>' + v + '</b></div>'; }
-  var rows = outLateMode ? '' : kv('퇴근 시각', ampm(r.nowHms)) + kv('오늘 근무', fmtMin(shownWork(r, workedMin)));
+  var rows = outLateMode ? '' : kv('퇴근 시각', ampm(r.nowHms)) + kv('오늘 근무', fmtMin(shownWorkOut(r, workedMin)));
   if (shortfall > 0) {
     var un = Math.min(shortfall, outUnpaid(r.date || state.db.today, shortfall));   // 글 = 유성 12-21 「연차에서 30분이 빠지고, 급여에서 22분이 빠져요」. 「무급」, 「연차 없이」 X
     var use = !un ? '연차에서 ' + fmtMin(shortfall) + '이 빠져요' : un >= shortfall ? '급여에서 ' + fmtMin(un) + '이 빠져요'
@@ -4384,7 +4394,7 @@ function renderAdmin(r) {
             toast(rr.error); return;
           }
           $('closeOut').innerHTML = (rr.rows || []).map(function (row) {
-            return '<div class="anote">' + ym + ' ' + row.name + ' · 근무 ' + fmtMin(row.workedMin) + ' / 소정 ' + fmtMin(row.planMin) +
+            return '<div class="anote">' + ym + ' ' + row.name + ' · 근무 ' + fmtMin(row.shownMin != null ? row.shownMin : row.workedMin) + ' / 소정 ' + fmtMin(row.planMin) +
               ' / 지각 ' + row.lateCount + '회 / 연차차감 ' + fmtMin(row.dedMin) + (row.unpaidMin ? ' / 무급 ' + fmtMin(row.unpaidMin) : '') +
               ' / 연장 ' + fmtMin(row.overtimeMin) + (row.stayMin ? ' / 머문 시간 ' + fmtMin(row.stayMin) : '') + ' / ' + (row.perfect ? '개근 O (+4시간)' : '개근 X') +
               ' · 월마감 탭에 ' + (rr.redo ? '다시 ' : '') + '적었어요</div>';
