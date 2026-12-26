@@ -717,7 +717,7 @@ function ask(body, ms){
     var p = askRaw(body, ms);
     if (body.cid) p = p.catch(function(){
       return new Promise(function(res){ setTimeout(res, 700); }).then(function(){ return askRaw(body, ms); })
-        .then(function(r){ if (r && typeof r === 'object') { r.retried = true; if (r.dup) r.dup = false; if (r.recorded) r.recorded.dup = false; } return r; });
+        .then(function(r){ if (r && typeof r === 'object') { if (r.ok === false) throw new Error('재시도 답 = 거절 — 첫 요청이 들어갔을 수 있어 서버본을 다시 읽게 실패로'); r.retried = true; if (r.dup) r.dup = false; if (r.recorded) r.recorded.dup = false; } return r; });
     });
     return p.then(function(r){ writeSeq++; return r; }, function(e){ writeSeq++; throw e; });
   }
@@ -1141,7 +1141,7 @@ function sendLeave(){
         } else fetchTick();
       })
       .catch(function(){
-        if (n < 1) { setTimeout(function(){ send(n + 1); }, 2500); return; }
+        // 12-26: 여기 있던 2.5초 뒤 한 번 더는 뗐다 — ask()가 같은 cid로 이미 한 번 더 보낸다(두 겹이면 한 번 누름에 넷, 최대 약 64초 — 리뷰)
         punching = false; undo(); askFailed('연결이 안 돼요');
       });
   })(0);
@@ -1503,7 +1503,7 @@ function loop(){
     inFlight = false; schedule(false);
   }
   // 도장·비밀번호 확인도 같은 병에 걸린다 — 잠금이 굳으면 **그 뒤 도장이 전부 막히고 키패드가 안 먹는다.**
-  if (punching && performance.now() - punchAt > REQ_TIMEOUT_MS * 2) {
+  if (punching && performance.now() - punchAt > REQ_TIMEOUT_MS * 2 + 5000) {   // 12-26: 쓰기 재시도까지 15 + 0.7 + 15초 — 그보다 먼저 풀면 늦게 온 답이 새 상태를 덮는다(리뷰)
     punching = false;
     if (outPending) { outPending = false; endActSession(); }   // 시한이 못 걸린 경우에도 퇴근 뒤 세션이 열린 채 남지 않게
   }

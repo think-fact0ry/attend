@@ -1827,7 +1827,7 @@ function apiRaw(action, data, isWrite) {
   var attempt = function (n) {
     return fetch(GAS, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body) })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(function (r) { if (n > 0 && isWrite) { if (r && typeof r === 'object') { r.retried = true; if (r.dup) r.dup = false; if (r.recorded) r.recorded.dup = false; } return r; } return r; })
+      .then(function (r) { if (n > 0 && isWrite) { if (r && typeof r === 'object') { if (r.ok === false) throw new Error('재시도 답 = 거절 — 첫 요청이 들어갔을 수 있어 서버본을 다시 읽게 실패로'); r.retried = true; if (r.dup) r.dup = false; if (r.recorded) r.recorded.dup = false; } return r; } return r; })
       .catch(function (err) {
         if (isWrite) {
           if (retryW && n === 0) return new Promise(function (res) { setTimeout(res, RETRY_W_MS); }).then(function () { return attempt(1); });
@@ -3447,7 +3447,7 @@ function localStamp() { return (state.db ? state.db.today : '') + ' ' + (liveNow
      ④사람은 "안 남았나 보다" 하고 다시 누른다 → 서버엔 이미 있으니 거절
        ("그 날은 근무한 날로 남길 수 있는 날이 아니에요") → **남았는데 안 남았다고 말하는 화면**
    ⇒ 서버본을 채택할 때 **아직 확답 안 온 낙관 이벤트는 그 위에 다시 얹는다**. 응답이 오면(settle) 놓는다.
-   ⚠️60초 유통기한 — 응답이 영영 안 오는 쓰기(쓰기는 재시도가 없다)의 이벤트가 영구 유령이 되는 걸 막는다. */
+   ⚠️60초 유통기한 — 응답이 영영 안 오는 쓰기(12-26부터 cid 쓰기는 같은 cid로 한 번만 더 — 그래도 안 오면)의 이벤트가 영구 유령이 되는 걸 막는다. */
 var inflight = [];
 function inflightEvents() {
   var cut = Date.now() - 60000;

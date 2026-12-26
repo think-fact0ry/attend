@@ -113,7 +113,7 @@ var GAS = 'https://script.google.com/macros/s/AKfycbwNB7J3m_Q0GSYubJf11jpa4DJ8Sy
 var DEMO = /[?&]demo=1/.test(location.search);
 var T = (location.search.match(/[?&]t=([^&]+)/) || [])[1] || '';
 var $ = function (id) { return document.getElementById(id); };
-function api(action, data, isWrite) { // 읽기=소백오프 재시도 / 쓰기=단발 (gas-webapp-echo-404-retry)
+function api(action, data, isWrite) { // 읽기=소백오프 재시도 / 쓰기=cid 있으면 같은 cid로 한 번만 더(12-26, gas-webapp-echo-404-retry)
   if (DEMO) return demoApi(action, data);
   var body = Object.assign({ action: action, t: decodeURIComponent(T) }, data || {});
   var retryW = isWrite && !!body.cid;   // 12-26: 승인/반려(approve_act)는 같은 cid면 서버가 처음 결정으로 답한다 → 한 번만 더
