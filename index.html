@@ -2944,7 +2944,7 @@ function renderCal(r) {
       var rchip = sel.remoteOut ? '<span class="rchip">' + IC.phone + '직접 입력</span>' : '';
       parts.push(calRow(IC.inout, segTxt + rchip, '출퇴근', sel.late ? 'color:var(--warn-weak-fg)' : '')); // 라벨 '출근~퇴근'→'출퇴근'(17차 유성)
       parts.push(calRow(IC.clock, fmtMin(calWork(sel)), '근무'));   // 12-25 유성 「권장대로」: 4시간에서 멈춘 값(엔진 shownMin — 넘긴 시간은 머문 시간)
-    } else if (!sel.leaves.length && !matKindOn(sel.date)) {
+    } else if (!sel.leaves.length && !matKindOn(sel.date) && !sel.external) {   // 외부근무 날(12-26) = 아래 장소 줄이 그날 기록 — 「기록이 없어요」와 같이 두면 서로 반대말
       parts.push(calRow(IC.none, '기록이 없어요', '', 'color:var(--g400);font-weight:600'));
     }
     if (matKindOn(sel.date)) parts.push(calRow(IC.leaf, MAT_NAME[matKindOn(sel.date)], '일정', 'color:var(--green-dark)'));
