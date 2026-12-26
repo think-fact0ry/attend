@@ -309,6 +309,7 @@ var holdCache = {}, lastHold = -1;   // 4시간 순간 폭 붙잡기 — 「3시
 /* ══════════ 상태 ══════════ */
 var auth = null;        // 알약에 시간을 띄우기 위한 **읽기 전용** 세션(호스트가 준다)
 var snap = null, snapAt = 0, lastOkAt = 0, bootAt = performance.now();
+var tAuthAt = 0;   // 속도 재기(12-26 계획 4): 새 세션 신호를 받은 때 → 첫 조회 답에서 ms를 로그에 한 번
 var bootRep = null;   // 호스트가 넘긴 시작 시각 보고 — 서버가 받아줄 때까지 들고 있는다
 var inFlight = false, inFlightAt = 0, dayRolled = false, fails = 0;
 var lastPerf = 0, lastWall = 0, hbTimer = null, tickTimer = null, lastSent = '';
@@ -325,7 +326,7 @@ var act = null, actAt = 0;
      그래서 08-15에 배포한 알약 수정이 **그 PC에서 한 번도 실행되지 않은 채** "아직도 안 고쳐졌다"가 됐다.
      ⇒ 날짜가 바뀌면 알약이 스스로 다시 읽는다. 자정=세션 종료 규칙과 이미 같은 결이라 잃는 것도 없다
        (act가 없을 때만 = 아무도 쓰는 중이 아닐 때만). 호스트는 `ready`에 auth·앱상태를 다시 밀어준다. */
-var PILL_VER = 'v227';                    // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
+var PILL_VER = 'v229';                    // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
 function ymdLocal(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 var BOOT_DAY = ymdLocal();
 var ACT_IDLE_MS = 60 * 60 * 1000;
@@ -460,7 +461,7 @@ if (window.chrome && window.chrome.webview) {
     // ⚠️사람이 바뀌면(공용 PC 계정 전환) 옛 사람의 화면을 들고 있지 않는다 — 다음 조회가 올 때까지
     //   남의 근무 시간이 알약에 떠 있게 된다. 도장 세션(act)도 그 사람 것이므로 같이 버린다.
     if (m.type === 'auth')    { var pe = auth && auth.emp; auth = m.token ? { token: m.token, emp: m.emp || 'hyeona' } : null;
-                                if (!auth || auth.emp !== pe) { snap = null; act = null; actAt = 0; inqDrop('att_inq'); }
+                                if (!auth || auth.emp !== pe) { snap = null; act = null; actAt = 0; inqDrop('att_inq'); tAuthAt = auth ? performance.now() : 0; }
                                 if (!auth && pe) signedOut();
                                 diag('auth 받음 ' + (auth ? ('O emp=' + auth.emp) : 'X(세션 없음)')); fetchTick(); }
     if (m.type === 'signout') { auth = null; act = null; snap = null; inqDrop('att_inq'); render(); }
@@ -796,6 +797,7 @@ function fetchTick(){
       }
       diag('조회 ok · 출근 ' + (r.open ? '있음(' + r.open + ')' : '없음') + ' · 근무일 ' + (r.work ? 'Y' : 'N'));
       snap = r; snapAt = performance.now(); lastOkAt = performance.now(); dayRolled = false;
+      if (tAuthAt) { diag('속도: 로그인 신호 → 첫 조회 답 ' + Math.round(snapAt - tAuthAt) + 'ms (페이지 ' + Math.round(snapAt) + 'ms)'); tAuthAt = 0; }
       if (r.name) { nameKeep(sent.emp, r.name); if (act && act.emp === sent.emp && act.name !== r.name) act.name = r.name; }   // 이어받을 때 빈칸이었던 이름을 서버 답으로 채운다
       inqSave(r.inq); inqSpeedUp();   // 면제 표시·출근이 방금 왔으면 걸어 둔 60초를 버린다(10-29)
       if (bootRep) sendBoot();   // 네트워크가 살아난 걸 방금 확인했다 — 못 보낸 시작 보고를 지금 보낸다

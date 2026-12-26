@@ -1156,6 +1156,9 @@ function _hostAuth_() {
      그래서 페이지가 **자기 입으로** 말한다(주입과 무관·exe 무변경).
    ⚠️이유를 `m`이 아니라 **type에 붙인다** — 호스트 앱창 수신부는 `메시지 수신: <type>`만 찍고 m은 안 찍는다.
      모르는 type은 if 사슬을 그냥 지나가므로 무해하다(=exe를 안 고치고 로그를 얻는 유일한 길). */
+/* 속도 재기(12-26 행정앱 속도 계획 4) — 호스트 로그는 type만 찍으므로 숫자를 type에 싣는다(exe 무변경).
+   t-use-N = 페이지가 뜬 뒤 N ms에 첫 화면이 진짜 상태로 그려짐(출근, 퇴근 단추를 누를 수 있음). 페이지마다 한 번 */
+function tMark(tag) { if (tMark[tag]) return; tMark[tag] = 1; hostDiag('t-' + tag + '-' + Math.round(performance.now())); }
 function hostDiag(tag) {
   try { if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage(JSON.stringify({ type: 'diag-' + tag })); } catch (e) { }
 }
@@ -2050,6 +2053,7 @@ function heroB(b) { // 잔여 표기 B안(§10.9): "44시간 (+4)" + 아랫줄 =
   return { val: val, sub: sub.length ? sub.join(' + ') : '연차는 한 달 개근하면 다음 달 1일에 4시간씩 생겨요' };
 }
 function renderMain(r) {
+  tMark('use');
   $('mainTitle').textContent = (r.deviceOk && r.name) ? r.name + '님' : '행정앱'; // 공용 회사 PC=세션 주인 이름(T2-7 남의 세션 인지), 폰=앱 이름(12-26 「근태」 → 「행정앱」)
   $('heroLabel').textContent = '남은 연차'; // 스켈레톤이 바꿔 놓은 라벨 복원(다른 값은 아래서 전부 다시 그려짐)
   if (!idleTimer) armIdle(); // 유휴 잠금은 **안 걸려 있을 때만** 건다 — 구판 resetIdle()은 60초 폴링 그리기마다 1시간을 새로 세서 첫 화면이 열린 창은 안 잠겼다(10-10)
