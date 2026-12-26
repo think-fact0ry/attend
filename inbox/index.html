@@ -863,7 +863,7 @@ function poll(){
   var t0 = Date.now();
   ask({ action:'s_poll', auth: me, gver: S.gver }).then(function(r){
     S.busy = false;
-    if (!r || !r.ok) { if (r && r.code === 'auth') { dead(HOSTED ? '다시 로그인해 주세요. 알약에서 근태에 한 번 들어가면 돼요' : '문의 열쇠가 바뀌었어요'); if (!HOSTED) toApp({ type:'authfail' }); } return; }   // 폰(10-18) = 앱이 서명을 지우고 그 자리에 등록 화면
+    if (!r || !r.ok) { if (r && r.code === 'auth') { dead(HOSTED ? '다시 로그인해 주세요. 알약에서 행정앱에 한 번 들어가면 돼요' : '문의 열쇠가 바뀌었어요'); if (!HOSTED) toApp({ type:'authfail' }); } return; }   // 폰(10-18) = 앱이 서명을 지우고 그 자리에 등록 화면
     S.dead = '';
     if (typeof r.now === 'number') S.skew = r.now - (t0 + Date.now()) / 2;   // 서버 시각 차이(왕복 절반 보정, 26 @12~)
     if (r.files && !document.body.classList.contains('fileon')) document.body.classList.add('fileon');   // 첨부 켜짐(26 @8~)
@@ -2500,7 +2500,7 @@ function toastAct(t, label, fn){
 
 /* ══════════ 시작 ══════════ */
 if (VIEWER) $('seg').querySelector('[data-t="mine"]').firstChild.nodeValue = '맡은 대화';   // 한유성은 맡지 않으니 「내 대화」가 아니다 — 행정 빈 칸 글자 「맡은 대화가 없어요」와 같은 말
-if (!me) dead('이 컴퓨터 알약에서 근태에 한 번 들어가면 문의가 보여요');
+if (!me) dead('이 컴퓨터 알약에서 행정앱에 한 번 들어가면 문의가 보여요');
 else poll();
 // 「N분 기다림」(옛 「2분 넘음」)은 시간이 지나며 바뀐다 — 서버를 안 불러도 30초마다 다시 그린다
 setInterval(function(){ if (!$('room').classList.contains('on')) render(); }, 30000);

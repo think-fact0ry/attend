@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>생각공작소 근태관리</title>
+<title>생각공작소 행정앱</title>
 <meta name="theme-color" content="#3a8a5f">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="/attend/favicon-32x32.png">
@@ -758,7 +758,7 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 
   <!-- 등록 코드 -->
   <section class="scr" id="s-token">
-    <div class="hd"><div class="t">근태</div><div class="sp"></div></div>
+    <div class="hd"><div class="t">행정앱</div><div class="sp"></div></div>
     <div class="body"><div class="tokwrap">
       <div class="q">등록 코드를<br>입력해 주세요</div>
       <input class="bigin" id="tokenIn" type="password" autocomplete="off">
@@ -770,7 +770,7 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
   <!-- 메인 -->
   <section class="scr" id="s-main">
     <div class="hd">
-      <div class="t" id="mainTitle">근태</div>
+      <div class="t" id="mainTitle">행정앱</div>
       <div style="display:flex;gap:2px"><!-- 07-22 유성: 캘린더+메뉴 아이콘 나란히(메뉴 직행) -->
         <button class="ic" id="hostMin" title="창 닫기" style="display:none"><!-- 유성 지시 ②(07-31): 위젯 껍데기 안에서만 — 창 없애기(로그아웃 아님, 알약은 계속) -->
           <svg class="li" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -2012,7 +2012,7 @@ function heroB(b) { // 잔여 표기 B안(§10.9): "44시간 (+4)" + 아랫줄 =
   return { val: val, sub: sub.length ? sub.join(' + ') : '연차는 한 달 개근하면 다음 달 1일에 4시간씩 생겨요' };
 }
 function renderMain(r) {
-  $('mainTitle').textContent = (r.deviceOk && r.name) ? r.name + '님' : '근태'; // 공용 회사 PC=세션 주인 이름(T2-7 남의 세션 인지), 폰=미니멀 '근태'
+  $('mainTitle').textContent = (r.deviceOk && r.name) ? r.name + '님' : '행정앱'; // 공용 회사 PC=세션 주인 이름(T2-7 남의 세션 인지), 폰=앱 이름(12-26 「근태」 → 「행정앱」)
   $('heroLabel').textContent = '남은 연차'; // 스켈레톤이 바꿔 놓은 라벨 복원(다른 값은 아래서 전부 다시 그려짐)
   if (!idleTimer) armIdle(); // 유휴 잠금은 **안 걸려 있을 때만** 건다 — 구판 resetIdle()은 60초 폴링 그리기마다 1시간을 새로 세서 첫 화면이 열린 창은 안 잠겼다(10-10)
   var hb = heroB(r.balance);
@@ -3589,11 +3589,11 @@ function loadMy() {
     $('stLeave').textContent = r.month.leaveCount + '회 - ' + (r.month.leaveMin ? fmtMin(r.month.leaveMin) : '0시간');   // 분까지(반차 날 일해서 돌려받으면 1시간 30분처럼 — 11-05 리뷰, 옛 반올림은 2시간으로 보였다)
     var wrap = $('myCards'); wrap.innerHTML = '';
     r.month.days.slice().reverse().forEach(function (d) {
-      if (!d.segs.length && !d.open && !d.leaves.length && !d.absent) return;
+      if (!d.segs.length && !d.open && !d.leaves.length && !d.absent && !d.external) return;   // 외부근무 날도 카드(12-26 — 옛 판은 여기서 빠져 아래 장소 배지가 한 번도 안 보였다)
       if (d.date > r.today) return;
       var badges = '';
       d.leaves.forEach(function (l) { if (!l.pending) badges += (d.leaveCanceled && l.hours < 4) ? '<span class="bdg2 fix">반차 취소</span>' : '<span class="bdg2 ' + (l.type === '병가' ? 'sick' : 'leave') + '">' + l.type + ' ' + l.hours + 'h</span>'; });   // 반차를 취소한 날(12-25) = 「반차 취소」
-      if (d.external) badges += '<span class="bdg2 leave">행복센터</span>';
+      if (d.external) badges += '<span class="bdg2 leave">' + (d.externalPlace || '행복센터') + '</span>';   // 장소 그대로(사무실·행복센터 — 상세 calRow와 같은 규칙, place 없는 옛 기록 = 행복센터)
       if (d.sickMark && !d.sickMark.pending) badges += '<span class="bdg2 sick">병가 ' + fmtMin(d.sickMarkMin) + '</span>';   // 병가 표시(12-20) — 못 채운 분
       if (d.late) badges += '<span class="wdot"></span>'; // "(보정)" 문구는 표시하지 않음(§10.13 — 내부 플래그로만)
       var inT = d.segs.length ? hm(d.segs[0][0]) : (d.open ? hm(d.open) : '—');

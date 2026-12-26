@@ -1,7 +1,7 @@
 {
-  "name": "생각공작소 근태관리",
-  "short_name": "근태관리",
-  "description": "생각공작소 근태 — 출퇴근·연차",
+  "name": "생각공작소 행정앱",
+  "short_name": "행정앱",
+  "description": "생각공작소 행정앱 — 출퇴근, 연차, 문의",
   "start_url": "/attend/",
   "scope": "/attend/",
   "display": "standalone",

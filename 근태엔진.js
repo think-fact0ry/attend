@@ -142,11 +142,17 @@ var AttEngine = (function () {
       var d = events[j];
       var t = d.val && d.val.target, r = t && map[t];
       if (!r) continue;
-      if (d.type === '승인' || d.type === '반려' || d.type === '취소') { r.decision = d.type; r.memo = String(d.val.memo || ''); r.decidedAt = d.date; r.by = d.src || ''; }
+      if (d.type === '승인' || d.type === '반려' || d.type === '취소') { r.decision = d.type; r.memo = String(d.val.memo || ''); r.decidedAt = kstDateOfAt(d.at, d.date); r.by = d.src || ''; }   // 12-26: 처리한 날(at) — 옛 판은 d.date(쉬는 날)라 「승인 12/29」가 승인한 날처럼 보였다
       else if (d.type === '반려확인') r.acked = true;
       else if (d.type === '통보') r.notifiedAuto = true;
     }
     return map;
+  }
+  // 기록 시각(at = UTC ISO) → 서울 날짜. at이 없거나 못 읽으면 fallback(옛 꼴 이벤트, 시험 픽스처)
+  function kstDateOfAt(at, fallback) {
+    var t = Date.parse(String(at || ''));
+    if (isNaN(t)) return fallback;
+    return new Date(t + 9 * 3600 * 1000).toISOString().slice(0, 10);
   }
   function reqActive(rec) { return rec.decision !== '반려' && rec.decision !== '취소'; }
   // 병가 신청(12-20): 오늘 아닌 병가는 `신청` + val.kind '병가'. hold = 확인 뒤 확정(모레 이후, 지난날 — 자동 확정 없음)
@@ -606,7 +612,7 @@ var AttEngine = (function () {
       });
       // 캘린더 점: ok(정상)·la(지각)·lv(휴가병가)·mx(미체크 링)·pd(대기) — 근무+휴가면 2개
       var dots = [];
-      if (st.segments.length || st.open) dots.push(st.missingOut ? 'mx' : (st.late ? 'la' : 'ok'));
+      if (st.segments.length || st.open || st.external) dots.push(st.missingOut ? 'mx' : (st.late ? 'la' : 'ok'));   // 외부근무(12-26) = 도장 없이 소정 인정 → 정상 점(옛 판은 점이 없어 결근한 날과 같아 보였다)
       if (!st.leaveCanceled && st.leaves.some(function (l) { return !l.pending; })) dots.push('lv');   // 반차를 취소한 날(12-25)은 휴가 점 없음
       if (st.leaves.some(function (l) { return l.pending; })) dots.push('pd');
       if (st.sickMark && dots.indexOf(st.sickMark.pending ? 'pd' : 'lv') < 0) dots.push(st.sickMark.pending ? 'pd' : 'lv');   // 병가 표시 날 = 휴가 점(대기면 대기 점)

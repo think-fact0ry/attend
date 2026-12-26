@@ -1,4 +1,4 @@
-# attend — 생각공작소 근태 PWA
+# attend — 생각공작소 행정앱 PWA
 
 행정직 출퇴근·연차 앱. 백엔드 = 메인 레포 `scripts/19_근태관리/`(GAS standalone).
 
