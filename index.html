@@ -1694,11 +1694,11 @@ function sickDoneDay(r) {
   return isNaN(t) ? r.date : new Date(t + 9 * 3600000).toISOString().slice(0, 10);
 }
 function sickCardUntil(day, reqs, s, swaps, evs) {
-  var E = AttEngine, off = {};
-  reqs.forEach(function (q) { if (q.hours >= 4 && !q.mark && q.status !== '반려' && q.status !== '취소') off[q.date] = 1; });
-  evs.forEach(function (e) { if ((e.type === '연차' || e.type === '병가') && e.val && +e.val.hours >= 4) off[e.date] = 1; });
+  var E = AttEngine, off = {};   // 날짜 → 쉬는 시간 합(반차 둘 = 하루)
+  reqs.forEach(function (q) { if (!q.mark && q.status !== '반려' && q.status !== '취소') off[q.date] = (off[q.date] || 0) + (+q.hours || 0); });
+  evs.forEach(function (e) { if ((e.type === '연차' || e.type === '병가') && e.val) off[e.date] = (off[e.date] || 0) + (+e.val.hours || 0); });
   var d = day;
-  for (var i = 0; i < 14; i++) { d = E.addDays(d, 1); if (E.dayPlan(d, s, swaps).work && !off[d]) break; }
+  for (var i = 0; i < 14; i++) { d = E.addDays(d, 1); if (E.dayPlan(d, s, swaps).work && !((off[d] || 0) >= 4)) break; }
   return d;
 }
 // 본인이 지금 거둘 수 있나 — 첫 화면 카드와 달력이 같이 쓴다(서버 _cancelable_ + _cancel_의 마감 달 거절과 같은 판정)
@@ -1721,7 +1721,7 @@ function compose() { // 서버 _status_와 같은 모양을 로컬에서
   var reqs = E.listRequests(evs, s, today, nowHms);
   reqs.forEach(function (r) {
     var shut = (db.closed || []).indexOf(r.date.slice(0, 7)) >= 0;
-    var sickBack = r.sick && !shut && r.date < today && (r.status === '대기' || r.status === '승인' || r.status === '자동확정') && today <= sickCardUntil(sickDoneDay(r), reqs, s, swaps, evs);   // 지난 병가 = 처리된 다음 근무일까지(12-26 유성 「권장대로」 — 옛 판 = 병가 날짜에서 7일)
+    var sickBack = r.sick && r.date < today && (r.status === '대기' || r.status === '승인' || r.status === '자동확정') && today <= sickCardUntil(sickDoneDay(r), reqs, s, swaps, evs);   // 지난 병가 = 처리된 다음 근무일까지(12-26 유성 「권장대로」 — 옛 판 = 병가 날짜에서 7일)
     if (((r.status === '대기' || r.status === '승인' || r.status === '자동확정') && r.date >= today) || (r.hold && r.status === '대기') || sickBack) {   // 확인 뒤 확정 병가(12-20)는 지난날이어도 정해질 때까지
       cards.push({
         rid: r.rid, date: r.date, kind: r.kind, hours: r.hours, sick: r.sick, hold: r.hold, mark: r.mark, markMin: r.markMin,
@@ -1784,6 +1784,7 @@ function adoptSync(r) {
     events: (r.events || []).concat(inflightEvents()), settings: r.settings, today: r.today, nowHms: r.nowHms,
     name: r.name, deviceOk: r.deviceOk, pinSet: r.pinSet, anyPinSet: r.anyPinSet, devices: r.devices || [], atLocal: Date.now(),
     exempt: !!r.exempt, // 근태 면제(서버 `_isExemptMember_` = 한유성·시험 계정 홍길동, 10-09·10-29) — 미기록일 시트를 안 띄운다
+    closed: r.closed || [],   // 마감한 달(19 _closedYms_) — 12-26 리뷰: 12-20부터 서버가 보냈는데 안 담아 앱의 마감 판정이 늘 「안 마감」이었다
     mat: r.mat,         // 센터 재료날(19 _matAll_, 12-02 밤) — 칸 없는 옛 서버·데모 = undefined → matState가 이 사람 이벤트로
     inqViewer: 'inqViewer' in r ? !!r.inqViewer : !!r.exempt // 문의 보기 계정 = 한유성만(10-29 — 면제 ≠ 관리자, 서버 _isAdminMember_). 보기 서명·문의 폰 화면은 이걸로. 칸 없는 옛 서버 = 옛 판정(면제 = 한유성뿐)
   };
@@ -2608,9 +2609,7 @@ $('mCancel').addEventListener('click', function () { // 12차: 취소=낙관 반
   var c = cancelTarget; cancelTarget = null;
   closeCancelModal();
   var ev = { at: localStamp(), emp: store.emp, date: c.date, type: '취소', val: { target: c.rid } };
-  var rb0 = optimisticEvents([ev]), calRe = function () { if (state.db && $('s-cal').classList.contains('on')) loadCal(); };
-  var rollback = function () { rb0(); calRe(); }; rollback.settle = rb0.settle;   // 12-26 달력 「취소」: optimisticEvents는 첫 화면만 다시 그린다
-  calRe();
+  var rollback = optimisticEvents([ev]);
   state.applying = true; // 비행 중 폴링이 서버 원장(취소 없음)으로 되돌리는 레이스 차단(도장 state.punching과 같은 결)
   // 토스트=눈에 보이는 변화(모달·딤 fade, 카드 제거가 드러남)가 정리된 *다음*(13차 유성 — §5.5. 시스템 완료가 아니라 시각 정리 기준)
   var toastTm = setTimeout(function () { toast(c.mark ? '병가 표시를 취소했어요' : '신청을 취소했어요. 연차 ' + c.hours + '시간이 돌아왔어요', true); }, 400);
@@ -3019,7 +3018,7 @@ function renderCal(r) {
     sc.innerHTML = '<div class="sct">' + kDate(sel.date) + '</div>' + parts.join('') + amendHtml;
     sc.style.display = 'block';
     [].forEach.call(sc.querySelectorAll('.crow .cchip[data-rid]'), function (b) {
-      b.addEventListener('click', function () { var q = selCan[b.getAttribute('data-rid')]; if (q) openCancelModal(q); });
+      b.addEventListener('click', function () { var q = calCancelables(sel.date)[b.getAttribute('data-rid')]; if (q) openCancelModal(q); else loadCal(); });   // 그린 뒤 번호가 바뀌었거나 시한이 지났으면 달력을 새로(옛 tmp 번호로 맡기면 아무도 안 보낸다 — 12-26 리뷰)
     });
     if (sel.missingOut) {
       var selHalfPaint = function () {
@@ -3500,15 +3499,16 @@ function inflightEvents() {
   return inflight.map(function (x) { return x.e; });
 }
 function dropInflight(e) { for (var i = 0; i < inflight.length; i++) if (inflight[i].e === e) { inflight.splice(i, 1); return; } }
+function calRedraw() { if (state.db && $('s-cal').classList.contains('on')) loadCal(); }   // 12-26 달력 그날 「취소」 — 낙관 쓰기가 첫 화면만 다시 그리면 달력에 옛 줄과 칩이 남는다
 function optimisticEvents(evs) {
   var at = Date.now();
   evs.forEach(function (e) { state.db.events.push(e); inflight.push({ e: e, at: at }); });
-  var c = state.status = compose(); renderMain(c); pollKey = pollSnap(c);
+  var c = state.status = compose(); renderMain(c); pollKey = pollSnap(c); calRedraw();
   var fn = function rollback() { // 이미 sync가 원장을 갈아끼웠으면 indexOf=-1 → 자연 no-op(서버 진실 우선)
     // 12-02 검수 A4: 쓰기 중에 잠겼으면(lockNow = state.db null) 원장이 없다 — 옛 판은 여기서 터져 실패 알림이 안 떴다
     if (!state.db) { evs.forEach(dropInflight); return; }
     evs.forEach(function (e) { var i = state.db.events.indexOf(e); if (i >= 0) state.db.events.splice(i, 1); dropInflight(e); });
-    var c2 = state.status = compose(); renderMain(c2); pollKey = pollSnap(c2);
+    var c2 = state.status = compose(); renderMain(c2); pollKey = pollSnap(c2); calRedraw();
   };
   // 서버가 받아줬다 = 응답의 원장에 이미 들어 있다 → 더 들고 있으면 **두 벌**이 된다(연차는 tmp rid까지 겹친다).
   //   반드시 adoptOrSync **앞**에서 부를 것.
