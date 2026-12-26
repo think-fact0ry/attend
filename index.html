@@ -1811,6 +1811,8 @@ function api(action, data, isWrite) {
   }
   return apiRaw(action, data, isWrite);
 }
+var RETRY_WRITES = /^(punch|amend|request|cancel|tosick|ack|extwork|more|matday|admin_(decide|grant|swap|correct|void|sick_add|sick_cancel))$/;   // 서버가 같은 cid에 처음 기록으로 답하는 쓰기만(12-26 표)
+var RETRY_W_MS = 700;
 function apiRaw(action, data, isWrite) {
   if (DEMO) return demoApi(action, data);
   var body = Object.assign({ action: action, token: store.token, emp: store.emp, inst: instId() }, data || {});
@@ -1818,11 +1820,20 @@ function apiRaw(action, data, isWrite) {
   if (dev) { body.device = dev.id; body.deviceToken = dev.token; }
   var idv = inqDevGet();   // 한유성 문의 폰 열쇠(10-18) — 있으면 19가 그 폰에 보기 서명을 준다(한유성 계정일 때만)
   if (idv) { body.inqDev = idv.id; body.inqDevToken = idv.token; }
+  // 12-26 쓰기 재시도: 응답을 놓친(끊김, 구글 HTML) cid 쓰기는 같은 body(= 같은 cid)로 한 번만 더 — 서버가 처음 기록으로 답한다(19 서버 같은 cid 갈래).
+  //   다시 받은 답의 dup은 「내 첫 요청이 이미 들어갔다」라 처음 성공처럼 읽게 지운다(관리자 병가의 「다시 마감」 물음이 dup에서 멈추지 않게).
+  //   cid 없는 쓰기(login, PIN, OTP, 기기, 스케줄, 마감)는 다시 보내면 두 번 일어나거나 거절되므로 그대로 단발.
+  var retryW = isWrite && !!body.cid && RETRY_WRITES.test(action);
   var attempt = function (n) {
     return fetch(GAS, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body) })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (r) { if (n > 0 && isWrite) { if (r && typeof r === 'object') { r.retried = true; if (r.dup) r.dup = false; if (r.recorded) r.recorded.dup = false; } return r; } return r; })
       .catch(function (err) {
-        if (isWrite || n >= 2) throw err;
+        if (isWrite) {
+          if (retryW && n === 0) return new Promise(function (res) { setTimeout(res, RETRY_W_MS); }).then(function () { return attempt(1); });
+          throw err;
+        }
+        if (n >= 2) throw err;
         return new Promise(function (res) { setTimeout(res, n === 0 ? 400 : 900); }).then(function () { return attempt(n + 1); });
       });
   };

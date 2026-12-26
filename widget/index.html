@@ -713,7 +713,13 @@ function ask(body, ms){
   var w = body && (body.action === 'punch' || body.action === 'more');
   if (w) {
     writeSeq++;
-    return askRaw(body, ms).then(function(r){ writeSeq++; return r; }, function(e){ writeSeq++; throw e; });
+    // 12-26 쓰기 재시도: 도장, 더 일할게요는 같은 cid로 한 번만 더(끊김, 구글 HTML, 15초 시한) — 서버가 처음 기록으로 답한다. 앱 apiRaw와 같은 규칙.
+    var p = askRaw(body, ms);
+    if (body.cid) p = p.catch(function(){
+      return new Promise(function(res){ setTimeout(res, 700); }).then(function(){ return askRaw(body, ms); })
+        .then(function(r){ if (r && typeof r === 'object') { r.retried = true; if (r.dup) r.dup = false; if (r.recorded) r.recorded.dup = false; } return r; });
+    });
+    return p.then(function(r){ writeSeq++; return r; }, function(e){ writeSeq++; throw e; });
   }
   return askRaw(body, ms);
 }
