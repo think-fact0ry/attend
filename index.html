@@ -493,6 +493,8 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 /* 15차 유성 픽 C: X 아이콘 → '취소' 칩(novice가 X를 취소로 못 읽음 — 4안 프리뷰 비교 후 확정). 18차 픽 V4: 흰+보더+헤어라인 그림자(§4.15 원칙 등재) */
 .pendcard .cchip{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:#fff;border:1px solid var(--g200);box-shadow:0 1px 3px rgba(25,31,40,.08);color:var(--g600);font:inherit;font-size:var(--fs-caption);font-weight:700;border-radius:99px;padding:7px 12px;cursor:pointer}
 .pendcard .cchip:active{transform:translateY(-50%) scale(.95)}
+.selcard .crow .cchip{flex:none;background:#fff;border:1px solid var(--g200);box-shadow:0 1px 3px rgba(25,31,40,.08);color:var(--g600);font:inherit;font-size:var(--fs-caption);font-weight:700;border-radius:99px;padding:7px 12px;margin:-5px 0 -5px 2px;cursor:pointer;transition:transform .12s} /* 달력 그날 신청 취소(12-26) = 첫 화면 칩과 같은 값(§4.17) */
+.selcard .crow .cchip:active{transform:scale(.95)}
 .pendcard .cchip.pop{animation:chipIn .32s cubic-bezier(.3,1.4,.5,1)} /* 19차 유성: 칩은 서버 확정 후에야 뜰 수 있음(낙관 카드 1.5~2초) → 딱 나타나지 말고 점에서 커짐 */
 @keyframes chipIn{0%{transform:translateY(-50%) scale(.15);opacity:0}100%{transform:translateY(-50%) scale(1);opacity:1}}
 .pendcard.haschip{padding-right:70px}
@@ -1682,6 +1684,30 @@ function pastHalfAsk(date, hm) {
   if (!h || h.pending || st.workLeave || st.more || !st.missingOut || !st.open) return null;
   return workedAtHm(st.segments, st.open, hm) >= st.plan.planMin - st.leaveMin ? h : null;
 }
+/* 지난 병가 카드(12-26 유성 「권장대로」) = 처리된 날 뒤 첫 근무일까지 첫 화면에. 그 뒤 취소 = 달력 그날 줄의 「취소」.
+   옛 판 = 「병가 날짜에서 7일」 → 오래 전 날짜를 오늘 확인받으면 소식 없이 지나갔고, 최근 날짜는 일주일 내내 맨 위에 남았다.
+   처리된 날 = 승인/반려 날(엔진 decidedAt — 12-26부터 처리한 날) → 없으면 신청한 날(reqAt) → 없으면 그 날짜.
+   「다음 근무일」 = 금요일 저녁에 확정되면 월요일에 본다. 그날 하루 휴가(4시간)면 출근을 안 하니 그다음 근무일로(14일 안에 없으면 14일째). */
+function sickDoneDay(r) {
+  if (r.decidedAt) return r.decidedAt;
+  var t = Date.parse(String(r.reqAt || ''));
+  return isNaN(t) ? r.date : new Date(t + 9 * 3600000).toISOString().slice(0, 10);
+}
+function sickCardUntil(day, reqs, s, swaps, evs) {
+  var E = AttEngine, off = {};
+  reqs.forEach(function (q) { if (q.hours >= 4 && !q.mark && q.status !== '반려' && q.status !== '취소') off[q.date] = 1; });
+  evs.forEach(function (e) { if ((e.type === '연차' || e.type === '병가') && e.val && +e.val.hours >= 4) off[e.date] = 1; });
+  var d = day;
+  for (var i = 0; i < 14; i++) { d = E.addDays(d, 1); if (E.dayPlan(d, s, swaps).work && !off[d]) break; }
+  return d;
+}
+// 본인이 지금 거둘 수 있나 — 첫 화면 카드와 달력이 같이 쓴다(서버 _cancelable_ + _cancel_의 마감 달 거절과 같은 판정)
+function reqCancelable(r, today, nowMin, s, swaps, shut) {
+  if (r.status === '반려' || r.status === '취소') return false;
+  if (r.sick && !r.from) return !shut;   // 병가 = 시업이 지나도, 확정 뒤에도(마감한 달은 서버가 막음). 연차에서 바꾼 병가(from)는 연차 시한
+  var plan = AttEngine.dayPlan(r.date, s, swaps);
+  return r.date > today || (r.date === today && plan.work && nowMin < AttEngine.toMin(plan.start));
+}
 function compose() { // 서버 _status_와 같은 모양을 로컬에서
   var db = state.db;
   if (!db) return null;
@@ -1692,16 +1718,16 @@ function compose() { // 서버 _status_와 같은 모양을 로컬에서
   var bal = E.balance(evs, s, today);
   var nowMin = Math.floor(((+nowHms.slice(0, 2)) * 60 + (+nowHms.slice(3, 5))));
   var cards = [], rejections = [];
-  E.listRequests(evs, s, today, nowHms).forEach(function (r) {
+  var reqs = E.listRequests(evs, s, today, nowHms);
+  reqs.forEach(function (r) {
     var shut = (db.closed || []).indexOf(r.date.slice(0, 7)) >= 0;
-    var sickBack = r.sick && !shut && (r.status === '대기' || r.status === '승인' || r.status === '자동확정') && r.date >= E.addDays(today, -7);   // 병가 = 지난날도 7일 동안 카드(본인 취소 길, 12-20 2차 유성)
+    var sickBack = r.sick && !shut && r.date < today && (r.status === '대기' || r.status === '승인' || r.status === '자동확정') && today <= sickCardUntil(sickDoneDay(r), reqs, s, swaps, evs);   // 지난 병가 = 처리된 다음 근무일까지(12-26 유성 「권장대로」 — 옛 판 = 병가 날짜에서 7일)
     if (((r.status === '대기' || r.status === '승인' || r.status === '자동확정') && r.date >= today) || (r.hold && r.status === '대기') || sickBack) {   // 확인 뒤 확정 병가(12-20)는 지난날이어도 정해질 때까지
-      var plan = E.dayPlan(r.date, s, swaps);
       cards.push({
         rid: r.rid, date: r.date, kind: r.kind, hours: r.hours, sick: r.sick, hold: r.hold, mark: r.mark, markMin: r.markMin,
         status: r.status === '대기' ? '대기' : '확정',
         appr: r.status === '승인' && !r.auto,   // 사람이 확인한 확정만(자동 확정, 내일 병가·병가로 바꾸기의 바로 승인 제외) — 승인 소식(apprMark)용. 서버 _status_엔 없다(그 응답을 그리는 화면 없음)
-        cancelable: (r.sick && !shut && !r.from) || r.date > today || (r.date === today && plan.work && nowMin < E.toMin(plan.start))   // 병가 = 시업, 확정과 상관없이 본인 취소(서버 _cancelable_ r.sick)
+        cancelable: reqCancelable(r, today, nowMin, s, swaps, shut)   // 병가 = 시업, 확정과 상관없이 본인 취소(서버 _cancelable_ r.sick)
       });
     }
     if (r.status === '반려' && !r.acked) rejections.push({ rid: r.rid, date: r.date, kind: r.kind, hours: r.hours, memo: r.memo, mark: r.mark });
@@ -2582,7 +2608,9 @@ $('mCancel').addEventListener('click', function () { // 12차: 취소=낙관 반
   var c = cancelTarget; cancelTarget = null;
   closeCancelModal();
   var ev = { at: localStamp(), emp: store.emp, date: c.date, type: '취소', val: { target: c.rid } };
-  var rollback = optimisticEvents([ev]);
+  var rb0 = optimisticEvents([ev]), calRe = function () { if (state.db && $('s-cal').classList.contains('on')) loadCal(); };
+  var rollback = function () { rb0(); calRe(); }; rollback.settle = rb0.settle;   // 12-26 달력 「취소」: optimisticEvents는 첫 화면만 다시 그린다
+  calRe();
   state.applying = true; // 비행 중 폴링이 서버 원장(취소 없음)으로 되돌리는 레이스 차단(도장 state.punching과 같은 결)
   // 토스트=눈에 보이는 변화(모달·딤 fade, 카드 제거가 드러남)가 정리된 *다음*(13차 유성 — §5.5. 시스템 완료가 아니라 시각 정리 기준)
   var toastTm = setTimeout(function () { toast(c.mark ? '병가 표시를 취소했어요' : '신청을 취소했어요. 연차 ' + c.hours + '시간이 돌아왔어요', true); }, 400);
@@ -2907,6 +2935,18 @@ $('calNext').addEventListener('click', function () { state.calYm = shiftYm(state
 })();
 /* 달력 「근무」(12-25 유성 「권장대로」) = 엔진 shownMin(4시간에서 멈춘 값). 면제 계정은 오늘 화면(ask)처럼 멈추지 않는다 = workedMin(12-25 리뷰) */
 function calWork(x) { return (state.db && state.db.exempt) || x.shownMin == null ? x.workedMin : x.shownMin; }
+function calCancelables(date) { // → { rid: 취소 창에 넘길 신청 } — 첫 화면 칩과 같은 판정(tmp 번호는 applySubmit이 만든 것만)
+  var db = state.db, out = {};
+  if (!db) return out;
+  var E = AttEngine, s = db.settings, now = liveNow(), swaps = E.swapOverrides(db.events, s);
+  var nowMin = (+now.slice(0, 2)) * 60 + (+now.slice(3, 5)), shut = (db.closed || []).indexOf(date.slice(0, 7)) >= 0;
+  E.listRequests(db.events, s, db.today, now).forEach(function (r) {
+    if (r.date !== date || !reqCancelable(r, db.today, nowMin, s, swaps, shut)) return;
+    if (String(r.rid).indexOf('tmp-') === 0 && !tmpOwn[r.rid]) return;
+    out[r.rid] = r;
+  });
+  return out;
+}
 function renderCal(r) {
   var g = $('calGrid'); g.innerHTML = '';
   var first = new Date(+r.month.ym.slice(0, 4), +r.month.ym.slice(5, 7) - 1, 1).getDay();
@@ -2947,7 +2987,9 @@ function renderCal(r) {
       phone: '<svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.8 18.4h2.4"/></svg>', // 21차 자체 제작 라인(토스 자산 복사 금지, 3-E) — 뱃지 안에 들어가므로 .cic 래퍼 없음
       none: '<span class="cic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg></span>'
     };
-    function calRow(ic, val, label, style) { return '<div class="crow">' + ic + '<b class="cv"' + (style ? ' style="' + style + '"' : '') + '>' + val + '</b>' + (label ? '<span class="cl">' + label + '</span>' : '') + '</div>'; }
+    // 12-26 그날 신청의 「취소」 = 그 신청을 그린 줄 끝(rid로 짝). 첫 화면에서 내려간 지난 병가도 마감 전까지 여기서 거둔다
+    var selCan = calCancelables(sel.date);
+    function calRow(ic, val, label, style, rid) { return '<div class="crow">' + ic + '<b class="cv"' + (style ? ' style="' + style + '"' : '') + '>' + val + '</b>' + (label ? '<span class="cl">' + label + '</span>' : '') + (rid && selCan[rid] ? '<button class="cchip" data-rid="' + esc(rid) + '">취소</button>' : '') + '</div>'; }
     var parts = [];
     if (sel.segs.length || sel.open) {
       var segTxt = sel.segs.map(function (s) { return hm(s[0]) + '~' + hm(s[1]); }).join(' - ') + (sel.open ? (sel.segs.length ? ' - ' : '') + hm(sel.open) + '~' : '');
@@ -2962,12 +3004,12 @@ function renderCal(r) {
     sel.leaves.forEach(function (l) {
       if (l.pending) return; // 대기 신청은 아래 requests 줄에서
       if (sel.leaveCanceled && l.hours < 4) { parts.push(calRow(IC.leaf, '반차 취소', l.type, 'color:var(--g500);font-weight:600')); return; }   // 12-25 — 그날은 반차 없는 보통 날(엔진 leaveCanceled)
-      parts.push(calRow(IC.leaf, l.hours === 4 ? '하루 4h' : '반차 2h', l.type, 'color:var(--green-dark)'));
+      parts.push(calRow(IC.leaf, l.hours === 4 ? '하루 4h' : '반차 2h', l.type, 'color:var(--green-dark)', l.rid));
     });
     if (sel.external) parts.push(calRow(IC.pin, sel.externalPlace || '행복센터', '근무', 'color:var(--green-dark)')); // 21차: 장소 분기(사무실·행복센터)
-    if (sel.sickMark && !sel.sickMark.pending) parts.push(calRow(IC.leaf, '못 채운 ' + fmtMin(sel.sickMarkMin), '병가', 'color:var(--green-dark)'));   // 병가 표시(12-20) — 확인 전이면 아래 「확인 기다리는 중」 줄
+    if (sel.sickMark && !sel.sickMark.pending) parts.push(calRow(IC.leaf, '못 채운 ' + fmtMin(sel.sickMarkMin), '병가', 'color:var(--green-dark)', sel.sickMark.rid));   // 병가 표시(12-20) — 확인 전이면 아래 「확인 기다리는 중」 줄
     (sel.requests || []).forEach(function (q) {
-      if (q.status === '대기') parts.push(calRow(IC.clock, '확인 기다리는 중<span class="ldd" style="margin-left:4px"><i></i><i></i><i></i></span>', q.kind + ' 신청', 'color:var(--g500);font-weight:600')); // 16차 픽 A2 유지
+      if (q.status === '대기') parts.push(calRow(IC.clock, '확인 기다리는 중<span class="ldd" style="margin-left:4px"><i></i><i></i><i></i></span>', q.kind + ' 신청', 'color:var(--g500);font-weight:600', q.rid)); // 16차 픽 A2 유지
     });
     var amendHtml = '';
     if (sel.missingOut) { // 21차: 기기 조건 제거 — 퇴근은 어디서든 남긴다
@@ -2976,6 +3018,9 @@ function renderCal(r) {
     sc.className = 'selcard'; // 슬롯 상시(07-23 유성 픽) — 빈 상태는 아래 else서 placeholder
     sc.innerHTML = '<div class="sct">' + kDate(sel.date) + '</div>' + parts.join('') + amendHtml;
     sc.style.display = 'block';
+    [].forEach.call(sc.querySelectorAll('.crow .cchip[data-rid]'), function (b) {
+      b.addEventListener('click', function () { var q = selCan[b.getAttribute('data-rid')]; if (q) openCancelModal(q); });
+    });
     if (sel.missingOut) {
       var selHalfPaint = function () {
         var h = pastHalfAsk(sel.date, $('selTw').value24());
