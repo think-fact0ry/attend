@@ -978,6 +978,8 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
     <button class="mi" data-go="rs" id="miRs" style="display:none"><span class="min"><svg class="li" viewBox="0 0 24 24"><path d="M4 7l8 5 8-5"/><rect x="3" y="5" width="18" height="14" rx="3"/></svg><span class="lab">검사 결과 발송</span></span></button>
     <!-- 상담일지 초안(12-20) = 문의 채팅과 같은 자격 + 29 hello 「메뉴」가 참일 때만(대표는 늘, 행정은 29 속성 CS_MENU_ON 뒤). 보이기는 csSync -->
     <button class="mi" data-go="cs" id="miCs" style="display:none"><span class="min"><svg class="li" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span class="lab">상담일지 초안</span></span></button>
+    <!-- 스케줄표(12-29) = 새 탭으로 연다. 보기 서명(관리자)만, 서버가 받아 준 뒤에만 보임 — 행정 계정은 칸도 없고 서버에 묻지도 않는다. 보이기는 skSync -->
+    <button class="mi" id="miSk" style="display:none"><span class="min"><svg class="li" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v12M15 9v12M3 15h18"/></svg><span class="lab">스케줄표</span></span></button>
     <div class="div"></div>
     <button class="mi" data-go="me"><span class="min"><svg class="li" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>내 정보</span></button>
   </div>
@@ -1289,6 +1291,7 @@ function inqSync() {
   bkSync();   // 예약 = 같은 자격(1초마다, 저장소 신호마다 같이 판정)
   rsSync();   // 검사 결과 발송 = 같은 자격
   csSync();   // 상담일지 초안 = 같은 자격
+  skSync();   // 스케줄표 = 보기 서명만
 }
 function inqFrameEnsure() {
   if (inqUi.frame) return;
@@ -1477,6 +1480,29 @@ function csVis(on) {
   if (on && csMay()) csFrameEnsure();
   csWide(on);
   csPost({ type: 'vis', on: !!on });
+}
+/* ── 스케줄표(12-29) = 새 탭(schedule/). PC 프로그램은 새 창을 바깥 브라우저로 넘기고 그 브라우저엔 이 앱의 서명이 없다 → 한 번만 쓰는 번호를 만들어
+   새 탭 주소(# 뒤)에 싣고, 같은 번호를 서명과 함께 서버에 맡긴다. 새 탭이 번호를 내고 자기 열쇠를 받는다(2분, 한 번). 서명은 주소에 안 싣는다.
+   칸 = 보기 서명 + 서버 답 「메뉴」. 서버가 아직 모르는 판이면 칸 없음(10분마다 다시 물음) ── */
+var SK_GAS = 'https://script.google.com/macros/s/AKfycbwN0nDpTcaN3zT8LFrFN0klaBRVrOroXFXdrtIGJKZV5lYNken-Juh4LisL4sHkcDLqpg/exec';
+var skUi = { on: null, ask: false, at: 0, sig: '' };
+function skAsk(o) { return fetch(SK_GAS, { method: 'POST', body: JSON.stringify(o) }).then(function (r) { return r.json(); }); }
+function skSync() {
+  if (!skUi) return;
+  var ok = inqAllowed(), id = inqIdApp(), view = !!id && id.role === 'viewer', may = view && (ok === true || (ok === null && menuOk() === 'guess'));
+  if (!may) skUi.on = null;
+  if (view && ok === true && skUi.on !== true && !skUi.ask && Date.now() - skUi.at > 600000) {
+    skUi.ask = true; skUi.at = Date.now();
+    skAsk({ a: 'sk_hello', inq: id }).then(function (r) { skUi.ask = false; skUi.on = !!(r && r.ok && r['메뉴']); menuKeep('sk', skUi.on); skSync(); }, function () { skUi.ask = false; skUi.at = Date.now() - 540000; });   // 못 물었으면 1분 뒤 다시
+  }
+  var show = may && (skUi.on === true || (skUi.on === null && !!menuMem().sk)), sig = show ? '1' : '0';
+  if (sig !== skUi.sig) { skUi.sig = sig; $('miSk').style.display = show ? '' : 'none'; }
+}
+function skOpen() {
+  var id = inqIdApp(); if (!id || id.role !== 'viewer' || inqAllowed() === false) return;
+  var a = new Uint8Array(32); crypto.getRandomValues(a); var c = btoa(String.fromCharCode.apply(null, a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), n = 0;
+  window.open('./schedule/#c=' + c, '_blank', 'noopener');
+  (function send() { skAsk({ a: 'sk_code', inq: id, c: c }).then(function (r) { if (!r || !r.ok) again(); }, again); function again() { if (++n < 4) setTimeout(send, 1500); } })();
 }
 // 폰 등록 화면(10-18) — 「문의 채팅」 화면 안. 머리는 연차 내역과 같은 3칸(← 제목 ≡). 열쇠를 받으면 inqSync가 지우고 받은함을 띄운다
 function inqRegShow(on) {
@@ -2015,7 +2041,8 @@ function openDrawer() { try { inqSync(); } catch (e) { } $('drawer').classList.a
 $('menuBtn').addEventListener('click', openDrawer);
 $('menuBtnMain').addEventListener('click', openDrawer); // 07-22 유성: 메인에서 메뉴 직행
 $('dim').addEventListener('click', closeDrawer);
-document.querySelectorAll('.mi').forEach(function (b) { b.addEventListener('click', function () { go(b.dataset.go); }); });
+document.querySelectorAll('.mi[data-go]').forEach(function (b) { b.addEventListener('click', function () { go(b.dataset.go); }); });
+$('miSk').addEventListener('click', function () { closeDrawer(); skOpen(); });   // 스케줄표 = 화면을 안 바꾸고 새 탭
 $('toCal').addEventListener('click', function () { go('cal'); });
 document.addEventListener('click', function (e) { // 07-23 전 화면 캘린더·메뉴 아이콘(클래스 위임)
   if (e.target.closest('.goCal')) go('cal');

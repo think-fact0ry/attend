@@ -1,6 +1,7 @@
 // 근태 서비스워커 — 설치 가능(앱) 조건 충족 + 오프라인 폴백. tablet/sw.js 패턴.
 // 전략: network-first(항상 최신), 실패 시 캐시 폴백. 배포마다 CACHE 버전 올릴 것.
-var CACHE = 'tf-attend-v230'; // 12-29 검사 결과 발송: 「보호자가 원치 않아요」 창 글의 열 글자(s열, y열)를 칸 이름(사전검사 발송 칸, 사후검사 발송 칸)으로 — 서류철에 등급 칸이 들어가 열이 하나씩 밀림. 알약 무변경 = PILL_VER 그대로
+var CACHE = 'tf-attend-v231'; // 12-29 스케줄표 메뉴(보기 서명만, 새 탭 schedule/). 행정 계정 화면은 그대로. 알약 무변경 = PILL_VER 그대로
+// 옛 줄: var CACHE = 'tf-attend-v230'; // 12-29 검사 결과 발송: 「보호자가 원치 않아요」 창 글의 열 글자(s열, y열)를 칸 이름(사전검사 발송 칸, 사후검사 발송 칸)으로 — 서류철에 등급 칸이 들어가 열이 하나씩 밀림. 알약 무변경 = PILL_VER 그대로
 // 옛 줄: var CACHE = 'tf-attend-v229'; // 12-26 행정앱 속도 계획 4 = 시각 기록만(동작 무변경): 앱 첫 화면 쓸 수 있는 때 t-use-N, 알약 로그인 신호 → 첫 조회 답 ms. PILL_VER v229
 // 옛 줄: var CACHE = 'tf-attend-v228'; // 12-26 유성 「지난 병가 카드 권장대로」: 지난 병가 카드 = 처리된 날(승인한 날, 없으면 신청한 날) 뒤 첫 근무일까지(공휴일, 하루 휴가 건너뜀 — 옛 판 = 병가 날짜에서 7일), 오래된 병가 승인도 카드 + 확인됐어요, 그 뒤 취소 = 달력 그 신청 줄 끝 「취소」(마감한 달 없음). 알약 무변경 = PILL_VER 그대로
 // 옛 줄: var CACHE = 'tf-attend-v227'; // 12-26 근태 남은 일: 달력 외부근무 날 = 정상 점(엔진 사본 = 19 정본), 나의 근태 = 외부근무 날 카드 + 장소 배지 그대로(사무실/행복센터), 관리자 처리 내역 날짜 = 처리한 날, 앱 이름 「근태」 → 「행정앱」(manifest, 첫 화면 제목, 알약 창 제목, 승인 화면, 설치 안내, 받은함 안내 2). PILL_VER v227(알약 창 제목).
@@ -89,6 +90,7 @@ var SHELL = [
   './inbox/', './inbox/index.html',     // 문의 받은함(앱 창 안 — 알약 「문의 N」이 연다, 10-09)
   './booking/', './booking/index.html', // 예약(앱 창 안 — 메뉴 「예약」, 11-07)
   './case/', './case/index.html',       // 상담일지 초안(앱 창 안 — 메뉴 「상담일지 초안」, 12-20)
+  './schedule/', './schedule/index.html', // 스케줄표(새 탭 — 메뉴 「스케줄표」, 12-29)
   './result/', './result/index.html',   // 검사 결과 발송(앱 창 안 — 메뉴 「검사 결과 발송」, 11-24)
 
   '/attend/favicon-32x32.png',
@@ -136,7 +138,7 @@ self.addEventListener('fetch', function(e){
       //   그리고 폴백은 **그 창이 원래 열려던 것**이어야 한다. 구판은 알약 창에도 앱 본체(./index.html)를 줘서
       //   120×34 창에 앱이 통째로 뜨고, 상태 메시지가 영영 안 와 알약이 하얗게 굳었다(2026-08-05 검수).
       var pth = new URL(req.url).pathname;
-      var home = /\/widget\//.test(pth) ? './widget/index.html' : /\/inbox\//.test(pth) ? './inbox/index.html' : /\/booking\//.test(pth) ? './booking/index.html' : /\/result\//.test(pth) ? './result/index.html' : /\/case\//.test(pth) ? './case/index.html' : './index.html';
+      var home = /\/widget\//.test(pth) ? './widget/index.html' : /\/inbox\//.test(pth) ? './inbox/index.html' : /\/booking\//.test(pth) ? './booking/index.html' : /\/result\//.test(pth) ? './result/index.html' : /\/case\//.test(pth) ? './case/index.html' : /\/schedule\//.test(pth) ? './schedule/index.html' : './index.html';
       return caches.match(req, { ignoreSearch: true }).then(function(r){
         return r || caches.match(home, { ignoreSearch: true });
       });
