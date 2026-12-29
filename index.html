@@ -966,20 +966,23 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
   <div class="dim" id="dim"></div>
   <div class="drawer" id="drawer"><!-- 19차: 항목 누름=인셋 라운드 선택칸(::before 등장)+내용 축소(.min) — 토스 레퍼런스, §5.3 -->
     <div class="dt2">메뉴</div>
-    <button class="mi" data-go="apply"><span class="min"><svg class="li" viewBox="0 0 24 24"><path d="M12 3v4M8 3v4M16 3v4"/><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M9 14l2 2 4-4"/></svg>휴가 신청</span></button>
-    <button class="mi" data-go="my"><span class="min"><svg class="li" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>나의 근태</span></button>
-    <button class="mi" data-go="ledger"><span class="min"><svg class="li" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>연차 내역</span></button>
+    <!-- 순서와 묶음 = 유성 12-30. 선은 위아래 묶음에 보이는 칸이 있을 때만(menuLines) — 행정 계정은 스케줄표가 없고, 출근 전엔 가운데 셋도 없다 -->
+    <!-- 스케줄표(12-29) = 새 탭으로 연다. 보기 서명(관리자)만, 서버가 받아 준 뒤에만 보임 — 행정 계정은 칸도 없고 서버에 묻지도 않는다. 보이기는 skSync -->
+    <button class="mi" id="miSk" style="display:none"><span class="min"><svg class="li" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v12M15 9v12M3 15h18"/></svg><span class="lab">스케줄표</span></span></button>
+    <div class="div" style="display:none"></div>
     <!-- 문의 채팅(10-10) = PC 프로그램 안 + 한유성(보기 서명)이거나 행정 출근 중일 때만(알약 문의 칸과 같은 규칙). 폰은 한유성 계정만(10-18 — 열쇠 전엔 등록 화면). 보이기는 inqSync -->
-    <div class="div" id="inqDiv" style="display:none"></div>
     <button class="mi" data-go="inq" id="miInq" style="display:none"><span class="min"><svg class="li" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg><span class="lab">문의 채팅<span class="nb" id="miInqN"></span></span></span></button>
     <!-- 예약(11-07) = 문의 채팅과 같은 자격 + 06이 예약 서명을 받을 때만(06 속성 INQ_KEY 전엔 꺼짐 = 칸 없음). 보이기는 bkSync -->
     <button class="mi" data-go="bk" id="miBk" style="display:none"><span class="min"><svg class="li" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="M9 15l2 2 4-4"/></svg><span class="lab">예약<span class="nb calm" id="miBkN"></span></span></span></button>
     <!-- 검사 결과 발송(11-24) = 예약과 같은 자격. 문의 채팅과 같은 때 보임(11-27 v162), 07이 거절한 기기만 칸 없음(07 속성 INQ_KEY 없음, 07 옛 배포). 보이기는 rsSync -->
     <button class="mi" data-go="rs" id="miRs" style="display:none"><span class="min"><svg class="li" viewBox="0 0 24 24"><path d="M4 7l8 5 8-5"/><rect x="3" y="5" width="18" height="14" rx="3"/></svg><span class="lab">검사 결과 발송</span></span></button>
+    <div class="div" style="display:none"></div>
     <!-- 상담일지 초안(12-20) = 문의 채팅과 같은 자격 + 29 hello 「메뉴」가 참일 때만(대표는 늘, 행정은 29 속성 CS_MENU_ON 뒤). 보이기는 csSync -->
     <button class="mi" data-go="cs" id="miCs" style="display:none"><span class="min"><svg class="li" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span class="lab">상담일지 초안</span></span></button>
-    <!-- 스케줄표(12-29) = 새 탭으로 연다. 보기 서명(관리자)만, 서버가 받아 준 뒤에만 보임 — 행정 계정은 칸도 없고 서버에 묻지도 않는다. 보이기는 skSync -->
-    <button class="mi" id="miSk" style="display:none"><span class="min"><svg class="li" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v12M15 9v12M3 15h18"/></svg><span class="lab">스케줄표</span></span></button>
+    <div class="div" style="display:none"></div>
+    <button class="mi" data-go="apply"><span class="min"><svg class="li" viewBox="0 0 24 24"><path d="M12 3v4M8 3v4M16 3v4"/><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M9 14l2 2 4-4"/></svg>휴가 신청</span></button>
+    <button class="mi" data-go="my"><span class="min"><svg class="li" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>나의 근태</span></button>
+    <button class="mi" data-go="ledger"><span class="min"><svg class="li" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>연차 내역</span></button>
     <div class="div"></div>
     <button class="mi" data-go="me"><span class="min"><svg class="li" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>내 정보</span></button>
   </div>
@@ -1261,13 +1264,21 @@ function inqCountApp(id) {
 function menuMem() { try { var m = JSON.parse(localStorage.getItem('att_menuk') || 'null'); return m && m.emp === store.emp ? m : {}; } catch (e) { return {}; } }
 function menuKeep(k, v) { try { var m = menuMem(); if (!!m[k] === !!v && m.emp) return; m.emp = store.emp; m[k] = v ? 1 : 0; localStorage.setItem('att_menuk', JSON.stringify(m)); } catch (e) { } }
 function menuOk() { var ok = inqAllowed(); if (ok !== null) { menuKeep('inq', ok === true); return ok; } return menuMem().inq ? 'guess' : null; }   // true / false / 'guess'(지난 판정으로 보임) / null
+// 메뉴 구분선 = 앞에도 뒤에도 보이는 칸이 있을 때만, 두 줄이 겹치지 않게(12-30)
+function menuLines() {
+  var line = null, seen = false;
+  [].forEach.call($('drawer').children, function (e) {
+    if (e.classList.contains('div')) { e.style.display = 'none'; if (seen) line = e; }
+    else if (e.classList.contains('mi') && e.style.display !== 'none') { if (line) line.style.display = ''; line = null; seen = true; }
+  });
+}
 function inqSync() {
   var ok = inqAllowed(), reg = ok !== true && inqRegWanted(), mo = menuOk(), n = ok === true || mo === 'guess' ? inqCountApp(inqIdApp() || {}) : 0;
   var sig = (ok === true || mo === 'guess' ? 1 : reg ? 2 : 0) + '|' + n;
   if (sig !== inqUi.sig) {   // 1초마다 돌아서 바뀔 때만 그린다
     inqUi.sig = sig;
     var show = ok === true || mo === 'guess' || reg;   // reg = 폰 등록 전(10-18) — 칸은 보이고 누르면 등록 화면
-    $('miInq').style.display = show ? '' : 'none'; $('inqDiv').style.display = show ? '' : 'none';
+    $('miInq').style.display = show ? '' : 'none'; menuLines();
     $('miInqN').textContent = n > 99 ? '99+' : String(n); $('miInqN').classList.toggle('show', n > 0);
     document.querySelectorAll('.mdot').forEach(function (d) { d.classList.toggle('on', n > 0); });
     inqPost({ type: 'dot', on: n > 0 });   // 문의 채팅 머리의 메뉴 아이콘 점도(10-10 메뉴 넣기)
@@ -1343,7 +1354,7 @@ function bkSync() {
   var show = ok === true && bkUi.on, sig = (show ? 1 : 0) + '|' + bkUi.n;
   if (sig !== bkUi.sig) {
     bkUi.sig = sig;
-    $('miBk').style.display = show ? '' : 'none';
+    $('miBk').style.display = show ? '' : 'none'; menuLines();
     $('miBkN').textContent = bkUi.n > 99 ? '99+' : String(bkUi.n); $('miBkN').classList.toggle('show', show && bkUi.n > 0);
   }
 }
@@ -1396,7 +1407,7 @@ function rsSync() {
   }
   if (rsMay() && $('s-rs').classList.contains('on') && !rsUi.frame) rsFrameEnsure();   // 근태 상태 전에 칸을 눌렀으면 상태가 온 그 자리에서
   var mo = menuOk(), show = (ok === true || mo === 'guess') && (rsUi.on === true || (rsUi.on === null && !rsLastOff())), sig = show ? '1' : '0';
-  if (sig !== rsUi.sig) { rsUi.sig = sig; $('miRs').style.display = show ? '' : 'none'; }
+  if (sig !== rsUi.sig) { rsUi.sig = sig; $('miRs').style.display = show ? '' : 'none'; menuLines(); }
 }
 function rsFrameEnsure() {
   if (!rsUi || rsUi.frame) return;
@@ -1448,7 +1459,7 @@ function csSync() {
   }
   if (csMay() && $('s-cs').classList.contains('on') && !csUi.frame) csFrameEnsure();
   var mo = menuOk(), show = (ok === true || mo === 'guess') && IS_HOST && (csUi.on === true || (csUi.on === null && !!menuMem().cs)), sig = show ? '1' : '0';
-  if (sig !== csUi.sig) { csUi.sig = sig; $('miCs').style.display = show ? '' : 'none'; }
+  if (sig !== csUi.sig) { csUi.sig = sig; $('miCs').style.display = show ? '' : 'none'; menuLines(); }
 }
 function csFrameEnsure() {
   if (!csUi || csUi.frame) return;
@@ -1497,7 +1508,7 @@ function skSync() {
     skAsk({ a: 'sk_hello', inq: id }).then(function (r) { skUi.ask = false; skUi.on = !!(r && r.ok && r['메뉴']); menuKeep('sk', skUi.on); skSync(); if (skUi.on) skSeed(id); }, function () { skUi.ask = false; skUi.at = Date.now() - 540000; });   // 못 물었으면 1분 뒤 다시
   }
   var show = may && (skUi.on === true || (skUi.on === null && !!menuMem().sk)), sig = show ? '1' : '0';
-  if (sig !== skUi.sig) { skUi.sig = sig; $('miSk').style.display = show ? '' : 'none'; }
+  if (sig !== skUi.sig) { skUi.sig = sig; $('miSk').style.display = show ? '' : 'none'; menuLines(); }
 }
 // 스케줄표 창이 서버를 안 기다리고 바로 열리게, 지난번 표를 이 컴퓨터에 둔다(att_sk_see — 꺼내 쓰는 것과 새로 적는 것은 schedule/). 여기서는 아직 없을 때 미리 받아 둔다(PC 프로그램만)
 //   대표 서명이 없어지거나 로그아웃하면 지운다
