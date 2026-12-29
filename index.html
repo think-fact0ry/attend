@@ -1491,12 +1491,24 @@ function skSync() {
   if (!skUi) return;
   var ok = inqAllowed(), id = inqIdApp(), view = !!id && id.role === 'viewer', may = view && (ok === true || (ok === null && menuOk() === 'guess'));
   if (!may) skUi.on = null;
+  if (!view) skWipe();
   if (view && ok === true && skUi.on !== true && !skUi.ask && Date.now() - skUi.at > 600000) {
     skUi.ask = true; skUi.at = Date.now();
-    skAsk({ a: 'sk_hello', inq: id }).then(function (r) { skUi.ask = false; skUi.on = !!(r && r.ok && r['메뉴']); menuKeep('sk', skUi.on); skSync(); }, function () { skUi.ask = false; skUi.at = Date.now() - 540000; });   // 못 물었으면 1분 뒤 다시
+    skAsk({ a: 'sk_hello', inq: id }).then(function (r) { skUi.ask = false; skUi.on = !!(r && r.ok && r['메뉴']); menuKeep('sk', skUi.on); skSync(); if (skUi.on) skSeed(id); }, function () { skUi.ask = false; skUi.at = Date.now() - 540000; });   // 못 물었으면 1분 뒤 다시
   }
   var show = may && (skUi.on === true || (skUi.on === null && !!menuMem().sk)), sig = show ? '1' : '0';
   if (sig !== skUi.sig) { skUi.sig = sig; $('miSk').style.display = show ? '' : 'none'; }
+}
+// 스케줄표 창이 서버를 안 기다리고 바로 열리게, 지난번 표를 이 컴퓨터에 둔다(att_sk_see — 꺼내 쓰는 것과 새로 적는 것은 schedule/). 여기서는 아직 없을 때 미리 받아 둔다(PC 프로그램만)
+//   대표 서명이 없어지거나 로그아웃하면 지운다
+function skWipe() { try { if (localStorage.getItem('att_sk_see') !== null) localStorage.removeItem('att_sk_see'); } catch (e) { } }
+function skSeed(id) {
+  var has = function () { try { return localStorage.getItem('att_sk_see') !== null; } catch (e) { return true; } };
+  if (!IS_HOST || has()) return;
+  skAsk({ a: 'sk_read', inq: id, n: 0 }).then(function (r) {
+    var now = inqIdApp(); if (!r || !r.ok || !r.rows || r['시험'] || has() || inqAllowed() !== true || !now || now.sig !== id.sig) return;
+    try { localStorage.setItem('att_sk_see', JSON.stringify({ f: 1, w: r.w, n: r.n, rows: r.rows })); } catch (e) { }
+  }, function () { });
 }
 function skOpen() {
   var id = inqIdApp(); if (!id || id.role !== 'viewer' || inqAllowed() === false) return;
@@ -3765,6 +3777,7 @@ function loadMe() {
     : '<div class="anote" style="margin-top:0">이 기기는 로그인 상태가 계속 유지돼요.</div>';
   if ($('lockGo')) $('lockGo').addEventListener('click', function () {
     openConfirm('로그아웃 할까요?', '다음 분은 출퇴근 비밀번호로 들어와요.', '로그아웃', function () {
+      skWipe();
       try { localStorage.setItem('att_bye', '1'); } catch (e) { }   // 버튼으로 나감 = 한유성 문의 알림도 멈춤(알약 inqBye — 유휴 잠금과 구별, 10-12). 로그인하면 지움
       showDone('로그아웃했어요', '다음 분은 비밀번호로 들어와요'); setTimeout(lockNow, 1400);
     });
