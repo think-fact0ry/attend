@@ -538,14 +538,15 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 .gnk .km{background:var(--g50);border-radius:var(--r-md);padding:12px 14px;margin-top:16px;font-size:var(--fs-sm);line-height:1.55;color:var(--g800);white-space:pre-line;user-select:text;-webkit-user-select:text}
 .gnk .kx{font-size:var(--fs-sm);line-height:1.5;color:var(--g700);margin-top:10px}
 .gnfoot{margin-top:auto;padding-top:14px}
-/* 낮은 창에서도 버튼이 안 잘리게 아래에 붙인다. 첫 화면은 이 알림 카드가 있을 때만(없으면 옛 그대로) */
-.gnfoot,#gnTop:not(:empty) ~ .punch,#gnDone:not(:empty) ~ .punch{position:sticky;bottom:0;z-index:5;background:#fff;padding-bottom:calc(20px + env(safe-area-inset-bottom));margin-bottom:calc(-20px - env(safe-area-inset-bottom))}
-/* 첫 화면 스크롤 표시 = 연한 회색(12-31 유성 「스크롤 ui 연한 회색으로 걸어줘」, docs/1 §4.13-6 회색 값). 알림이 많아 넘칠 때만: 아래 = 버튼 줄 바로 위(버튼 줄이 안 붙는 날은 창 맨 아래), 위 = 이름 줄 바로 밑. 켜고 끄기 = mainFade() */
+/* 낮은 창에서도 버튼이 안 잘리게 아래에 붙인다. 첫 화면은 늘(12-31 유성 「버튼도 고쳐줘」 — 등급 알림이 없고 휴가 칸이 많은 날 버튼이 창 아래로 잘렸다) */
+.gnfoot,#s-main .punch{position:sticky;bottom:0;z-index:5;background:#fff;padding-bottom:calc(20px + env(safe-area-inset-bottom));margin-bottom:calc(-20px - env(safe-area-inset-bottom))}
+/* 첫 화면은 알림만 움직인다(12-31 유성 「스크롤 ui 잡히는 곳은 개근으로 모은 44시간 + ~ 밑으로」): 남은 연차 묶음은 제자리, 카드는 그 밑으로 지나간다. top = 이름 줄 높이 + .body 위 여백(mainFade가 잰다) */
+#s-main .hero{position:sticky;top:var(--mht,80px);z-index:5}
+#s-main .hero::before{content:'';position:absolute;z-index:-1;left:-24px;right:-24px;top:-18px;bottom:0;background:#fff}
+/* 스크롤 표시 = 연한 회색 띠, 아래만(유성 「이 곳만 예외로 상단은 걸지마」, docs/1 §4.13-6 회색 값). 알림이 넘칠 때 버튼 줄 바로 위 */
 #mFade{position:sticky;bottom:var(--mfb,0px);height:0;flex:none;z-index:4;pointer-events:none}
-#mFade::before,#s-main>.hd::after{content:'';position:absolute;height:24px;pointer-events:none;opacity:0;transition:opacity .2s}
-#mFade::before{left:-24px;right:-24px;bottom:0;background:linear-gradient(to bottom,rgba(25,31,40,0) 0%,rgba(25,31,40,.028) 100%),linear-gradient(to bottom,rgba(25,31,40,0) 58%,rgba(25,31,40,.058) 100%)}
-#s-main>.hd::after{left:0;right:0;top:100%;background:linear-gradient(to top,rgba(25,31,40,0) 0%,rgba(25,31,40,.028) 100%),linear-gradient(to top,rgba(25,31,40,0) 58%,rgba(25,31,40,.058) 100%)}
-#s-main.more #mFade::before,#s-main.moreTop>.hd::after{opacity:1}
+#mFade::before{content:'';position:absolute;left:-24px;right:-24px;bottom:0;height:24px;pointer-events:none;opacity:0;transition:opacity .2s;background:linear-gradient(to bottom,rgba(25,31,40,0) 0%,rgba(25,31,40,.028) 100%),linear-gradient(to bottom,rgba(25,31,40,0) 58%,rgba(25,31,40,.058) 100%)}
+#s-main.more #mFade::before{opacity:1}
 .gncnt{min-width:38px;text-align:right;font-size:var(--fs-sm);font-weight:600;color:var(--g600);font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.gnk.out{display:none}.gnk.in{animation:none}}
 
@@ -4097,8 +4098,8 @@ function mainFade() {
   var inner = /auto|scroll/.test(getComputedStyle(s).overflowY), e = inner ? s : document.scrollingElement, p = $('punchRow');
   var m = e.scrollHeight - e.clientHeight, y = e.scrollTop, stick = p.offsetHeight && getComputedStyle(p).position === 'sticky';
   $('mFade').style.setProperty('--mfb', (stick ? p.offsetHeight : 0) + 'px');
+  s.style.setProperty('--mht', s.querySelector('.hd').offsetHeight + parseFloat(getComputedStyle(s.querySelector('.body')).paddingTop) + 'px');
   s.classList.toggle('more', m > 2 && y < m - 2);
-  s.classList.toggle('moreTop', m > 2 && y > 2);
 }
 (function () {
   var s = $('s-main'), t = 0, later = function () { if (!t) t = requestAnimationFrame(function () { t = 0; mainFade(); }); };
