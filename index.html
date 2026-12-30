@@ -856,7 +856,7 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
     </div>
     <div class="body">
       <div class="gndeck" id="gnDeck"></div>
-      <div class="gnfoot footbar"><button class="btn fill" id="gnGo">글 복사하고 확인</button></div>
+      <div class="gnfoot footbar"><button class="btn fill" id="gnGo">글 복사하기</button></div>
     </div>
   </section>
 
@@ -1104,6 +1104,12 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
     <div class="mt2" id="mTitle">취소할까요?</div>
     <div class="ms2" id="mSub">사용했던 연차가 바로 돌아와요</div>
     <div class="mbtns"><button class="btn gray" id="mKeep">둘게요</button><button class="btn fill" id="mCancel">취소하기</button></div>
+  </div>
+
+  <div class="cmodal" id="gnModal" role="dialog" aria-modal="true" aria-labelledby="gnMT"><!-- 등급 변경 아동: 글을 복사한 뒤 「보냈어요」를 눌러야 확인(유성 12-30 「가. 가운데 모달 ok.」) -->
+    <div class="mt2" id="gnMT"></div>
+    <div class="ms2" id="gnMS"></div>
+    <div class="mbtns"><button type="button" class="btn gray" id="gnMX">닫기</button><button type="button" class="btn fill" id="gnMY">보냈어요</button></div>
   </div>
 
   <div class="cmodal" id="acModal"><!-- 관리자 확인(구성원 비활성 등, §4.4 좌=닫기·우=주액션) -->
@@ -1673,7 +1679,9 @@ function takeInqGo() {
     var g = localStorage.getItem('att_go'); if (!g) return false;
     localStorage.removeItem('att_go');
     var p = g.split('|');
+    if (p[0] === 'grade' && Date.now() - (+p[1] || 0) < 15000) { gn.go = Date.now(); gn.goKey = p.slice(2).join('|'); return false; }   // 알약의 「등급 변경 아동」 알림창을 누름 → 목록이 오면 gnSync가 카드를 연다
     if (p[0] !== 'inbox' || Date.now() - (+p[1] || 0) >= 15000) return false;
+    gn.go = 0;   // 나중에 누른 문의가 이긴다(비밀번호 뒤에 등급 카드로 끌려가지 않게)
     return { id: String(p[2] || '').slice(0, 40) };
   } catch (e) { return false; }
 }
@@ -2090,6 +2098,7 @@ function kDateShort(d) { var wd = '일월화수목금토'[new Date(+d.slice(0, 4
 /* ── 화면 전환 ── */
 var SCREENS = ['token', 'main', 'cal', 'apply', 'my', 'ledger', 'me', 'admin', 'inq', 'bk', 'rs', 'cs', 'gn'];
 function go(name) {
+  if (name !== 'gn') gnGate(null);   // 다른 화면 위에 「보내셨나요?」가 남지 않게
   SCREENS.forEach(function (s) { $('s-' + s).classList.toggle('on', s === name); });
   // 07-23 유성: 창이 콘텐츠보다 넓을 때 #app 밖 흰 줄 제거 — body 배경을 화면 배경과 동기
   // §13-12 C: 화면 배경은 #app에도 — 폰목업(PC)에선 body=베젤 g200 고정(!important)이라 #app이 화면색을 담당
@@ -2691,7 +2700,7 @@ function openCancelModal(c) {
 }
 function closeCancelModal() { $('mDim').classList.remove('on'); $('cModal').classList.remove('on'); $('acModal').classList.remove('on'); acFn = null; }
 $('mKeep').addEventListener('click', closeCancelModal);
-$('mDim').addEventListener('click', closeCancelModal);
+$('mDim').addEventListener('click', function () { if (gn && gn.gate) gnGateOff(); else closeCancelModal(); });   // 같은 막을 「보내셨나요?」(등급 변경 아동)도 쓴다
 // 2차: 로그아웃 모달 폐기(폰=세션 유지·공용PC=잠그기). lgModal HTML은 잔존하나 미사용.
 // 관리자 범용 확인 모달(구성원 비활성 등) — 우 버튼에 콜백 주입
 var acFn = null;
@@ -3881,13 +3890,14 @@ function loginGate() {
    · 보이는 조건 = 문의 채팅과 같은 자격(inqAllowed) — 행정은 출근 중, 대표는 로그인 중. 07이 꺼져 있으면(on:false) 아무것도 안 보인다.
    · 첫 화면: 아직 확인 안 한 아동 = 휴가 카드 위 #gnTop 한 장 / 확인한 아동 = 휴가 카드 밑 #gnDone에 흐리게, 날짜가 바뀌면 사라짐
      (행정은 그날 출근을 해야 이 칸이 보이므로 = 유성 「다음 출근 날에 사라지도록」).
-   · 「보기」 = 남은 아동 모두 본 것(알약 초록 숫자 0). 「글 복사하고 확인」 = 복사가 된 다음에만 확인 → 다음 아동 카드, 끝이면 바로 첫 화면.
+   · 「보기」 = 남은 아동 모두 본 것(알약 초록 숫자 0). 「글 복사하기」 → 가운데 모달 → 「보냈어요」를 눌러야 확인 → 다음 아동 카드, 끝이면 바로 첫 화면(토스트 없음, 유성 12-30).
+     복사만 하고 닫거나 앱을 끄면 확인이 안 된 것 = 다음 출근 날 알약이 다시 알린다(widget gaFire).
    · 누른 것(gn.q)은 07이 받았다고 답할 때까지 이 PC에 남겨(att_gnq:<계정>, 이름 없이 번호만 — 공용 PC라 계정마다 따로) 다시 보낸다. 07은 같은 번호를 두 번 받아도 한 줄.
      부르기는 한 번에 하나(gn.busy) — 먼저 보낸 목록 조회의 옛 답이 방금 누른 것을 되돌리지 않게. 화면은 늘 목록 + gn.q로 그린다.
    · 아동 이름이 든 지난 목록(att_gn)은 자격이 사라지면(퇴근, 잠금, 로그아웃, 계정 바뀜) 지운다. 남기는 것 = 수(att_gnk, 다음에 자리를 먼저 그림). */
 var GN_GAS = 'https://script.google.com/macros/s/AKfycbxvWu1xR9udwKiTkZ-nk-Hvx9KPlFKyIelVCdmnVYEilmLADfZnnO2Nq4XmdpwolmG9Yg/exec';   // 07 — result/와 같은 배포
 var GN_EVERY = 300000, GN_OFF_EVERY = 1800000, GN_AGAIN = [4000, 15000, 60000], GN_TIMEOUT = 20000, GN_LOCK_MS = 450;
-var gn = { key: '', list: [], got: false, cached: false, toastAt: 0, busy: false, next: 0, fails: 0, q: { see: {}, ok: {} }, sig: '', run: null, lock: 0, hand: false };
+var gn = { key: '', list: [], got: false, cached: false, toastAt: 0, busy: false, next: 0, fails: 0, q: { see: {}, ok: {} }, sig: '', run: null, lock: 0, hand: false, gate: null, gateAt: 0, go: 0, goKey: '' };
 function gnKeyOf(id) { return id ? id.role + '|' + (id.emp || '') : ''; }
 function gnGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
 function gnPut(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
@@ -3898,8 +3908,9 @@ function gnOpen() { return gn.list.filter(function (a) { return !gnOkDay(a); });
 function gnDone() { var t = gnToday(); return gn.list.filter(function (a) { var d = gnOkDay(a); return d && d >= t; }); }
 function gnQSave() { var n = Object.keys(gn.q.see).length + Object.keys(gn.q.ok).length; gnPut('att_gnq:' + gn.key, n ? { t: Date.now(), see: gn.q.see, ok: gn.q.ok } : null); }
 function gnTell() {   // 알약 초록 숫자(widget gnTick이 저장소 신호로 받는다) + 다음에 먼저 그릴 자리
-  var n = gn.list.filter(function (a) { return !gnSeen(a); }).length, c = gnGet('att_gnc');
-  if (!c || c.k !== gn.key || c.n !== n || Date.now() - c.t > 60000) gnPut('att_gnc', { k: gn.key, n: n, t: Date.now() });
+  // o = 확인이 안 끝난 아동의 번호(이름 없음) — 앱이 켜져 있으면 알약은 07에 안 물으므로, 「처음 본 날」을 여기서 안다
+  var n = gn.list.filter(function (a) { return !gnSeen(a); }).length, c = gnGet('att_gnc'), o = gnOpen().map(function (a) { return { i: a.id, s: gnSeen(a) ? 1 : 0 }; });
+  if (!c || c.k !== gn.key || c.n !== n || Date.now() - c.t > 60000 || JSON.stringify(c.o) !== JSON.stringify(o)) gnPut('att_gnc', { k: gn.key, n: n, o: o, t: Date.now() });
   gnPut('att_gnk', gnOpen().length ? { k: gn.key, n: gnOpen().length } : null);
 }
 function gnWipe() {
@@ -3922,6 +3933,7 @@ function gnSync(ok) {   // inqSync가 1초마다, 저장소 신호마다 부른�
     var c = gnGet('att_gn'); if (!gn.got && c && c.k === key && Array.isArray(c.list)) { gn.list = c.list; gn.got = true; }
   }
   gnDraw();
+  if (gn.go) gnGoTry(ok);
   if (ok === true && !gn.busy && !document.hidden && Date.now() >= gn.next) gnAsk();
 }
 function gnPost(body) {
@@ -3986,6 +3998,7 @@ function gnCardHtml(a) {
 function gnNow() { return gn.run ? gn.run.cur : null; }   // 화면에 그린 바로 그 자료로 복사하고 확인한다
 function gnPick() { var r = gn.run; return gn.list.filter(function (a) { return a.id === r.ids[r.i]; })[0] || r.keep[r.i]; }
 function gnFresh() {   // 보고 있는 아동의 내용(입금, 바뀐 달)이 달라져 왔으면 카드를 다시 그린다. 막 누르려던 손이 못 본 내용을 확인하지 않게 잠깐 안 받음
+  if (gn.gate) return;   // 모달이 떠 있는 동안은 뒤의 카드를 안 바꾼다(복사한 글과 다른 카드가 되지 않게)
   var r = gn.run, face = function (a) { return JSON.stringify([a.name, a.tch, a.m, a.p, a.g, a.msg, a.won, a.pay, a.unpaid]); };
   if (!r || !$('s-gn').classList.contains('on') || Date.now() < gn.lock || !gn.list.some(function (a) { return a.id === r.cur.id; }) || face(gnPick()) === face(r.cur)) return;
   gnShow(false); gn.lock = Date.now() + GN_LOCK_MS;
@@ -3997,13 +4010,15 @@ function gnShow(next) {   // next = 앞 카드가 왼쪽으로 빠지고 다음 
   if (next && old) { old.className = 'gnk out'; dk.insertBefore(el, old); setTimeout(function () { old.remove(); }, 320); } else { dk.innerHTML = ''; dk.appendChild(el); }
   dk.classList.toggle('more', gn.run.i < gn.run.ids.length - 1);
   gn.hand = false;
-  gnBtn(gnPaid(a) ? '확인했어요' : '글 복사하고 확인');
+  gnBtn(gnPaid(a) ? '확인했어요' : '글 복사하기');
   $('gnCnt').textContent = (gn.run.i + 1) + '/' + gn.run.ids.length;
   try { dk.closest('.body').scrollTop = 0; window.scrollTo(0, 0); } catch (e) { }
 }
 function gnBtn(t) { $('gnGo').textContent = t; }
+function gnViewed() { try { localStorage.setItem('att_gnv:' + gn.key, String(Date.now())); } catch (e) { } }   // 알약이 다시 켠 숫자를 끄는 신호
 function gnStart() {
   var op = gnOpen(); if (!op.length) return;
+  gnViewed();
   op.forEach(function (a) { if (!gnSeen(a)) gn.q.see[a.id] = 1; });
   gn.run = { ids: op.map(function (a) { return a.id; }), keep: op, i: 0 }; gn.lock = Date.now() + GN_LOCK_MS;
   gnShow(false); go('gn'); gnKick();
@@ -4015,19 +4030,37 @@ function gnCopy(text, ok, no) {
   try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(ok, function () { if (fall()) ok(); else no(); }); return; } } catch (e) { }
   if (fall()) ok(); else no();
 }
-function gnConfirm(a, msg) {
+function gnGoTry(ok) {   // 알림창을 눌러 옴 — 잠겨 있으면 비밀번호 뒤, 목록이 온 뒤, 다른 창이 안 떠 있을 때
+  if (Date.now() - gn.go > 300000 || (ok === true && gn.goKey && gn.goKey !== gn.key)) { gn.go = 0; return; }   // 너무 늦음, 다른 계정으로 들어옴
+  if ($('s-gn').classList.contains('on')) { gn.go = 0; gnViewed(); return; }
+  if (ok !== true || !gn.got || document.querySelector('.cmodal.on,.vsheet.on,.csheet.on,.pinov.on,.otpov.on')) return;
+  if (gnOpen().length) { gn.go = 0; gnStart(); } else if (!gn.busy && !gn.fails && gn.next > Date.now()) gn.go = 0;   // 그 사이 다 확인함
+}
+/* 복사한 뒤의 물음 — 확인이 적히는 것은 「보냈어요」뿐. 뜬 뒤 0.7초는 바깥과 두 버튼을 안 받는다(「글 복사하기」를 두 번 누르면 두 번째가 바깥에 떨어져 닫혔다) */
+var GN_GATE_MS = 700;
+function gnGate(a) {
+  if (!gn || (!a && !gn.gate)) return;
+  gn.gate = a; gn.gateAt = Date.now();
+  if (a) { $('gnMT').textContent = a.name + ' 아동 글을 복사했어요'; $('gnMS').textContent = (a.tch ? String(a.tch).replace(/T$/, '') + ' 선생님께 ' : '선생님께 ') + '카톡으로 보내셨나요?'; try { document.activeElement.blur(); } catch (e) { } }
+  $('mDim').classList.toggle('on', !!a); $('gnModal').classList.toggle('on', !!a);
+}
+function gnGateOff() { if (gn.gate && Date.now() - gn.gateAt >= GN_GATE_MS) { gnGate(null); gnFresh(); } }
+$('gnMX').addEventListener('click', gnGateOff);
+$('gnMY').addEventListener('click', function () { var a = gn.gate; if (!a || Date.now() - gn.gateAt < GN_GATE_MS) return; gnGate(null); gnConfirm(a); });
+window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && gn.gate) { e.stopPropagation(); gnGateOff(); } }, true);
+function gnConfirm(a) {
   var run = gn.run; if (!run || run.ids[run.i] !== a.id) return;   // 복사하는 사이 뒤로 갔거나 잠김
   gn.q.ok[a.id] = gnToday();
   if (run.i < run.ids.length - 1) { run.i++; gn.lock = Date.now() + GN_LOCK_MS; gnShow(true); gnKick(); }
   else { gn.run = null; gn.lock = Date.now() + 700; gnKick(); go('main'); refreshMain(); }
-  gn.toastAt = Date.now(); toast(msg, true);
 }
 $('gnGo').addEventListener('click', function () {
   var a = gnNow(); if (!a || Date.now() < gn.lock) return;   // 다음 카드가 자리 잡기 전의 두 번째 누름은 안 받는다(안 읽은 아동이 확인되지 않게)
-  if (gnPaid(a) || gn.hand) { gnConfirm(a, a.name + ' 아동을 확인했어요'); return; }
+  if (gn.gate) return;
+  if (gnPaid(a) || gn.hand) { gnConfirm(a); return; }
   gn.lock = Date.now() + 3000;   // 복사가 끝날 때까지
-  gnCopy(a.msg, function () { gn.lock = 0; gnConfirm(a, a.name + ' 아동 글을 복사했어요'); },
-    function () { gn.lock = 0; if (gnNow() !== a) return; gn.hand = true; gnBtn('확인했어요'); toast('복사하지 못했어요. 글을 끌어 고른 뒤 Ctrl+C를 눌러 주세요'); });
+  gnCopy(a.msg, function () { gn.lock = 0; if (gnNow() === a) gnGate(a); },
+    function () { gn.lock = Date.now() + GN_GATE_MS; if (gnNow() !== a) return; gn.hand = true; gnBtn('보냈어요'); toast('복사하지 못했어요. 글을 끌어 고른 뒤 Ctrl+C를 눌러 주세요'); });
 });
 $('gnGo').addEventListener('keydown', function (e) { if (e.repeat) e.preventDefault(); });   // Enter를 누르고 있어도 한 번
 ['pointerdown', 'click'].forEach(function (ev) { window.addEventListener(ev, function (e) {   // 마지막 아동을 두 번 누르면 두 번째가 같은 자리의 출퇴근 버튼에 떨어진다 → 첫 화면으로 온 직후엔 안 받음
@@ -4058,6 +4091,7 @@ function closeTopLayer() {
     return true;
   }
   if ($('idOv').classList.contains('on')) { closeIdScreen(); if (localStorage.getItem('att_locked')) loginGate(); return true; } // 본인 확인 화면(14차)
+  if (gn.gate) { gnGate(null); return true; }   // 등급 변경 아동 「보내셨나요?」 = 그것만 닫힘(확인 안 됨)
   if ($('acModal').classList.contains('on') || $('cModal').classList.contains('on')) { closeCancelModal(); return true; }
   if ($('pinOv').classList.contains('on')) {
     if (pinCtx && pinCtx.noCancel) return true; // 잠금 화면(공용 PC) — 뒤로가기로 벗겨지면 잠금이 잠금이 아니다(2026-07-25 sweep). 미기록일 시트와 같은 결: 삼키기만
