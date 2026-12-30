@@ -56,6 +56,9 @@ body.on #t{color:var(--green700)}
 body.warn #t{color:var(--warn-weak-fg)}
 #nc{position:relative;width:5px;height:5px;border-radius:50%;background:var(--g300);flex:0 0 auto;display:none}
 body.nc #nc{display:block}
+/* 등급이 바뀐 아동 수(12-30) — 초록 원 + 흰 숫자, 근무 시간 글자 옆. 문의(빨강)는 오른쪽 칸 */
+#gnN{position:relative;min-width:18px;height:18px;border-radius:9px;background:var(--green600);color:#fff;font-size:11.5px;font-weight:700;display:none;align-items:center;justify-content:center;padding:0 5px;box-sizing:border-box;flex:0 0 auto;will-change:transform}   /* 정중앙(유성 12-30) — 근무 시간 글자 폭이 소수점이라 원은 픽셀에 맞춰 끌려가고 숫자는 남아 어긋났다. 제 층으로 떼면 같이 움직인다. 숫자 폭 맞춤(tabular-nums)도 두 자리를 밀어 뺌 */
+body.gnn #gnN{display:inline-flex}
 body.dim #pill{opacity:.45}
 body.moving #pill{cursor:move;opacity:.6}
 /* ── 문의(26) — 알약 오른쪽 버튼 칸(유성 10-10 3차 「알약 오른쪽 … 버튼처럼」 + 바탕 g50 픽.
@@ -68,7 +71,7 @@ body.inq #inqw{display:flex}
 #inqw:hover{background:var(--g100)}
 #inqw:active{background:var(--g200)}
 body.inqn #inqw{color:var(--g900)}
-#inqN{min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11.5px;display:none;align-items:center;justify-content:center;padding:0 5px;box-sizing:border-box;font-variant-numeric:tabular-nums}
+#inqN{min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11.5px;display:none;align-items:center;justify-content:center;padding:0 5px;box-sizing:border-box;letter-spacing:0;will-change:transform}   /* 정중앙(유성 12-30) = 위 #gnN과 같은 까닭 + 칸의 -0.4px 자간이 숫자를 밀어서 0. 배율 125, 150%에서 1px 넘게 어긋난 칸 4, 8 → 0 */
 body.inqn #inqN{display:inline-flex}
 /* 새 문의 알림 = 문의 칸만 빨강으로 3번 반짝(10-13 유성 4방향 A 「빨강/3번/보통/끔. 단, 근태 관련인 왼쪽이 빨개지지 말고 문의 부분만」
    — prototype/19_알약_문의알림_눈에띄게_4방향_프리뷰.html). 왼쪽 근태 칸(#zl)은 그대로. 끝나면 원래 색(「읽을 때까지 남기」 끔). 시각 = inqFlash() */
@@ -175,7 +178,7 @@ body.nomini #mini{display:none}
   padding:6px 0;border-radius:8px;cursor:pointer;letter-spacing:-.3px;align-items:center;justify-content:center;gap:6px;line-height:18px}
 #aInq:hover{background:var(--g100)}
 #sAsk.inqrow #aInq{display:flex}
-#aInqN{min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;box-sizing:border-box;font-variant-numeric:tabular-nums}
+#aInqN{min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;box-sizing:border-box;letter-spacing:0}   /* 자간 0, 숫자 폭 맞춤 뺌(12-30) = 배율 150% 두 자리에서 1px 넘게 어긋난 칸 10 → 0. 자리가 안 움직여 제 층은 필요 없다 */
 /* ── 4시간 체크 + 펑(C 조각 — 원칙 §3.5 파티클 금지의 이 화면 예외, 유성 「c go. 예외」)
      체크(#ck)는 점 자리(8px) 위에 겹쳐 그린다 = 알약 폭이 안 변한다. 조각은 #fx 층(알약 안 — exe 창 = 알약 크기라 밖으로는 못 그림).
      순서 = 점 부풂 0.24초 → 펑(조각 14개) + 체크가 튀어나옴 → 0.72초 뒤 물음 창이 커짐. 움직임 줄인 PC = 바로 체크, 창은 움직임 없이. ── */
@@ -212,7 +215,7 @@ body.grown .step.on,body.grown .step.on > *{animation:none}
 </head>
 <body>
   <div id="pill">
-    <div id="zl"><div id="fill"></div><span id="dot"></span><span id="ck"><svg viewBox="0 0 10 10"><path d="M2.2 5.3l1.9 1.9 3.8-4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="t">행정</span><span id="nc" title="연결 안 됨"></span></div><span id="inqw">문의<span id="inqN">0</span></span><span id="fx"></span>
+    <div id="zl"><div id="fill"></div><span id="dot"></span><span id="ck"><svg viewBox="0 0 10 10"><path d="M2.2 5.3l1.9 1.9 3.8-4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="t">행정</span><span id="nc" title="연결 안 됨"></span><span id="gnN" title="등급 변경 아동"></span></div><span id="inqw">문의<span id="inqN">0</span></span><span id="fx"></span>
   </div>
 
   <div id="panel">
@@ -326,7 +329,7 @@ var act = null, actAt = 0;
      그래서 08-15에 배포한 알약 수정이 **그 PC에서 한 번도 실행되지 않은 채** "아직도 안 고쳐졌다"가 됐다.
      ⇒ 날짜가 바뀌면 알약이 스스로 다시 읽는다. 자정=세션 종료 규칙과 이미 같은 결이라 잃는 것도 없다
        (act가 없을 때만 = 아무도 쓰는 중이 아닐 때만). 호스트는 `ready`에 auth·앱상태를 다시 밀어준다. */
-var PILL_VER = 'v229';                    // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
+var PILL_VER = 'v235';                    // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
 function ymdLocal(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 var BOOT_DAY = ymdLocal();
 var ACT_IDLE_MS = 60 * 60 * 1000;
@@ -491,6 +494,7 @@ if (window.chrome && window.chrome.webview) {
 window.addEventListener('storage', function(e){
   if (e && e.key === 'att_bump') fetchTick();
   if (e && e.key === 'att_inq') inqPoll();   // 앱 로그인이 이 계정 서명을 막 써 줬을 때(10-10) — 다음 주기를 안 기다린다
+  if (e && e.key === 'att_gnc') gnTake();    // 앱이 등급이 바뀐 아동을 세었거나 「보기」를 눌렀을 때(12-30)
   if (e && e.key === 'att_inqk') inqKick();  // 받은함이 읽기, 맡기, 답장, 완료를 서버에 남겼을 때(10-29) — 받은함 숫자와 안 어긋나게
   // 로그인은 여기서 안 듣는다 — 앱의 `_hostAuth_`가 호스트에 밀고 호스트가 `auth`로 되돌려준다(경로 하나로 유지).
 });
@@ -1380,6 +1384,48 @@ function openInbox(){
   else if (!appOpen) toHost({ type:'open' });
 }
 
+/* ══════════ 등급이 바뀐 아동 수(12-30 유성 「보기 버튼을 누르지 않았다면, 알약에 2 표시 … 초록색 원의 흰 폰트 숫자 … 문의 빨간 원과 위치 다른곳」) ══════════
+   왼쪽 칸 근무 시간 글자 옆 초록 원. 수 = 행정앱 첫 화면 카드의 「보기」를 아직 안 누른 아동. 보이는 때 = 문의 칸과 같다(inqShown).
+   서버 = 07 gn_count(수만 온다, 이름 없음). 묻는 때 = 켜지거나 출근했을 때, 그 밖 10분마다(꺼져 있으면 30분). 앱이 목록을 받거나 「보기」를 누르면
+   앱이 쓴 att_gnc를 저장소 신호로 바로 받는다. 앱에서 누른 것이 1분 넘게 07에 안 닿았으면(앱 창을 바로 닫음) 여기서 대신 보낸다. 눌러도 하는 일은 왼쪽 칸 그대로(키패드). */
+var GN_GAS = 'https://script.google.com/macros/s/AKfycbxvWu1xR9udwKiTkZ-nk-Hvx9KPlFKyIelVCdmnVYEilmLADfZnnO2Nq4XmdpwolmG9Yg/exec';   // 07 — 앱, result/와 같은 배포
+var GN_EVERY = 600000, GN_OFF_EVERY = 1800000, GN_AGAIN = 60000;
+var gn = { n: 0, key: '', next: 0, busy: false };
+function gnGet(k){ try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+function gnKeyOf(id){ return id ? id.role + '|' + (id.emp || '') : ''; }
+function gnTake(){ var c = gnGet('att_gnc'); if (c && gn.key && c.k === gn.key) { gn.n = +c.n || 0; gn.next = Math.max(gn.next, Date.now() + GN_EVERY); render(); } }   // 앱이 방금 센 수
+function gnTick(){
+  var id = inqId(), key = id && inqShown() ? gnKeyOf(id) : '';
+  if (key !== gn.key) { gn.key = key; gn.n = 0; gn.next = 0; }   // 퇴근, 로그아웃, 계정 바뀜 = 지움
+  try { if ((!key || localStorage.getItem('att_locked') === '1') && localStorage.getItem('att_gn')) localStorage.removeItem('att_gn'); } catch (e) { }
+  if (!key) return;   // 위 줄 = 앱 창이 닫힌 채 끝나거나 잠긴 세션 = 앱이 남긴 지난 목록(아동 이름)도 여기서
+  if (gn.busy || Date.now() < gn.next) return;
+  gn.busy = true; gn.next = Date.now() + GN_AGAIN;
+  var t0 = Date.now(), qk = 'att_gnq:' + key, raw = localStorage.getItem(qk), q = gnGet(qk), late = !!q && t0 - (+q.t || 0) > 60000;
+  var oks = late ? Object.keys(q.ok || {}) : [], sees = late ? Object.keys(q.see || {}) : [];
+  gnPost(oks.length ? { action:'gn_ok', auth: id, ids: oks } : { action:'gn_count', auth: id }).then(function(r){
+    return sees.length && r && r.ok ? gnPost({ action:'gn_see', auth: id, ids: sees }) : r;
+  }).then(function(r){
+    gn.busy = false;
+    if (key !== gn.key) return;
+    if (!r || !r.ok) {   // 서명 거절, 07 옛 판 = 길게 쉼 / 그 밖(잠깐 오류) = 1분 뒤 다시, 숫자는 그대로
+      if (r && (r.error === 'auth' || r.error === 'action' || r.error === 'key')) { gn.n = 0; gn.next = Date.now() + GN_OFF_EVERY; render(); }
+      return;
+    }
+    gn.next = Date.now() + (r.on ? GN_EVERY : GN_OFF_EVERY);
+    if (late && localStorage.getItem(qk) === raw) localStorage.removeItem(qk);
+    var c = gnGet('att_gnc');
+    if ((c && c.k === key && c.t >= t0) || (!late && gnGet(qk))) return;   // 묻는 사이 앱에서 눌렀거나, 누른 것이 아직 07에 안 닿음 = 이 답은 옛 수
+    gn.n = +r.n || 0; render();
+  }).catch(function(){ gn.busy = false; });
+}
+function gnPost(body){
+  var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null, opt = { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(body) };
+  if (ctl) opt.signal = ctl.signal;
+  var timer, dead = new Promise(function(_, no){ timer = setTimeout(function(){ if (ctl) ctl.abort(); no(new Error('timeout')); }, REQ_TIMEOUT_MS); });
+  return Promise.race([fetch(GN_GAS, opt).then(function(r){ return r.json(); }), dead]).then(function(r){ clearTimeout(timer); return r; }, function(e){ clearTimeout(timer); throw e; });
+}
+
 /* ══════════ 그리기 ══════════ */
 function sendState(){
   var v = view();
@@ -1397,10 +1443,11 @@ function sendState(){
 /* 알약 폭 = 왼쪽 칸(여백 15씩 + 점 8 + 사이 9 + 글자 (+ 연결 끊김 점 9+5)) + 문의 칸(자기 여백·왼쪽 선 포함 폭). */
 function pillW(offline){
   var w = 15 + 8 + 9 + $('t').offsetWidth + (offline ? 14 : 0) + 15;
+  if (document.body.classList.contains('gnn')) w += 9 + $('gnN').offsetWidth;   // 등급이 바뀐 아동 수(사이 9 + 초록 원)
   if (document.body.classList.contains('inq')) w += $('inqw').offsetWidth;
   return w;
 }
-var lastText = null, lastGauge = null, lastInqN = null;
+var lastText = null, lastGauge = null, lastInqN = null, lastGnN = null;
 function inqShown(){ return (inq.role === 'viewer' && !!auth && !inqBye()) || (inq.role === 'staff' && !!(snap && snap.open)) || (inqFree() && !!auth && !inqBye()); }   // 끝 칸 = 면제 행정(홍길동, 10-29) — 출근 없이 한유성과 같은 판정
 function render(){
   var v = view();
@@ -1422,6 +1469,9 @@ function render(){
   b.classList.toggle('inq', showInq);
   b.classList.toggle('inqn', showInq && inq.n > 0);
   if (inq.n !== lastInqN) { lastInqN = inq.n; $('inqN').textContent = inq.n > 99 ? '99+' : String(inq.n); }
+
+  b.classList.toggle('gnn', showInq && gn.n > 0);
+  if (gn.n !== lastGnN) { lastGnN = gn.n; $('gnN').textContent = gn.n > 99 ? '99+' : String(gn.n); }
 
   if (open && step === 'act') {
     var working = !!(snap && snap.open);
@@ -1520,6 +1570,7 @@ function loop(){
   if (lastPerf && Math.abs((w-lastWall)-(p-lastPerf)) > 60000) { dayRolled = false; fetchTick(); }
   lastPerf = p; lastWall = w;
   if (snap && !dayRolled && serverSecNow() >= 24*3600) { dayRolled = true; fetchTick(); }
+  gnTick();
   render();
   tickTimer = setTimeout(loop, 1000);
 }

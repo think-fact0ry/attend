@@ -500,6 +500,49 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 .pendcard.haschip{padding-right:70px}
 .pendcard+.pendcard{margin-top:8px}
 
+/* ── 등급이 바뀐 아동 알림(12-30 유성 「b가 낫겠음」 — 휴가 카드 위 카드, 확인한 아동은 휴가 카드 밑에 흐리게). 박스 = 출근 줄(.today)과 같은 규격 + 휴가 카드 두 줄(유성 「딱 규격화」, 시안 넷 중 3번). 정본 = prototype/19_행정앱_등급바뀜알림_사전계획_프리뷰.html ── */
+.gncard{margin-top:12px;width:100%;background:#fff;border:0;box-shadow:0 2px 10px rgba(0,0,0,.07);border-radius:var(--r-md);padding:14px 16px;display:flex;align-items:center;gap:10px;font:inherit;color:var(--g800);text-align:left;cursor:pointer;transition:transform .12s}
+.gncard:active{transform:scale(.98)}
+.gncard:focus-visible{outline:2px solid var(--green600);outline-offset:2px}
+.gncard .dot{width:8px;height:8px;border-radius:50%;background:var(--green500);flex:none}
+.gncard .gt{flex:1;min-width:0}
+.gncard b{display:block;font-size:var(--fs-body);font-weight:600;line-height:18px}
+.gncard .gs{display:block;margin-top:3px;font-size:var(--fs-sm);line-height:16px;color:var(--g700);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gncard .gs i{font-style:normal;color:var(--g900);font-weight:600}
+.gncard em{font-style:normal;flex:none;margin:-7px -6px -7px 0;background:#fff;border:1px solid var(--g200);box-shadow:0 1px 3px rgba(25,31,40,.08);color:var(--green700);font-size:var(--fs-caption);font-weight:700;border-radius:99px;padding:7px 12px}   /* 휴가 카드 「취소」 칩과 같은 값, 같은 자리 */
+.gncard.sk{cursor:default}
+.gncard.sk .dot{background:var(--g200)}
+.gncard.sk .sk-b{vertical-align:top;margin-top:2px}
+#gnDone .pendcard{margin-top:8px}
+#gnDone .pendcard .pdot,#gnDone .pendcard .pt2{opacity:.35}   /* docs/1 4.23 끝낸 카드 = 내용만 흐리게, 할 수 있는 일(복사)은 진하게 */
+#gnDone .pendcard.haschip{padding-right:116px}
+#s-gn .body{overflow-x:clip}
+.gndeck{position:relative;padding-bottom:9px}
+.gnk{position:relative;background:#fff;border:1px solid var(--g200);border-radius:18px;padding:16px 18px;box-shadow:0 2px 10px rgba(25,31,40,.06);z-index:2}
+.gndeck.more::after{content:"";position:absolute;left:14px;right:14px;bottom:1px;height:40px;background:var(--g50);border:1px solid var(--g200);border-radius:18px;z-index:1}   /* 뒤에 다음 아동 카드가 남아 있다 */
+.gnk.out{position:absolute;left:0;right:0;top:0;z-index:3;pointer-events:none;animation:gnOut .3s cubic-bezier(.4,0,.8,.4) forwards}
+.gnk.in{animation:gnIn .3s cubic-bezier(.2,.8,.3,1)}
+@keyframes gnOut{to{transform:translateX(-118%) rotate(-5deg)}}
+@keyframes gnIn{from{transform:translateY(9px) scale(.95)}to{transform:none}}
+.gnk .kn{font-size:var(--fs-h3);font-weight:700;letter-spacing:-.4px}
+.gnk .kn small{color:var(--g600);font-weight:500;font-size:var(--fs-body);margin-left:5px}
+.gnk .kw{color:var(--g600);font-size:var(--fs-sm);margin-top:2px}
+.gnk .kg{display:flex;align-items:center;gap:10px;margin:16px 0 8px;font-size:26px;font-weight:700;letter-spacing:-.8px}
+.gnk .kg i{font-style:normal;color:var(--g500)}
+.gnk .kg svg{width:20px;height:20px;color:var(--g400)}
+.gnk .kr{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--g100);font-size:var(--fs-sm)}
+.gnk .kr span{color:var(--g600);flex:none}
+.gnk .kr b{font-weight:600;text-align:right}
+.gnk .kr b.ok{color:var(--green700)}
+.gnk .kr b.old,.gnk .kr b em{color:var(--danger-weak-fg);font-style:normal}   /* 바뀌기 전 금액으로 입금, 「아직 미납」의 미납(유성 12-30). 글자용 danger = 흰 바탕 대비 5.44 */
+.gnk .km{background:var(--g50);border-radius:var(--r-md);padding:12px 14px;margin-top:16px;font-size:var(--fs-sm);line-height:1.55;color:var(--g800);white-space:pre-line;user-select:text;-webkit-user-select:text}
+.gnk .kx{font-size:var(--fs-sm);line-height:1.5;color:var(--g700);margin-top:10px}
+.gnfoot{margin-top:auto;padding-top:14px}
+/* 낮은 창에서도 버튼이 안 잘리게 아래에 붙인다. 첫 화면은 이 알림 카드가 있을 때만(없으면 옛 그대로) */
+.gnfoot,#gnTop:not(:empty) ~ .punch,#gnDone:not(:empty) ~ .punch{position:sticky;bottom:0;z-index:5;background:#fff;padding-bottom:calc(20px + env(safe-area-inset-bottom));margin-bottom:calc(-20px - env(safe-area-inset-bottom))}
+.gncnt{min-width:38px;text-align:right;font-size:var(--fs-sm);font-weight:600;color:var(--g600);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.gnk.out{display:none}.gnk.in{animation:none}}
+
 /* ── OTP 문자 인증 화면 (§4.2-10 — 12차 2026-07-26: PIN 키패드 재사용 폐지, 상담일지 s-signup2 통이식) ── */
 .otpov{position:fixed;inset:0;background:#fff;display:none;flex-direction:column;z-index:855;padding:calc(64px + env(safe-area-inset-top)) 24px calc(14px + env(safe-area-inset-bottom))}
 .otpov.on{display:flex}
@@ -792,13 +835,28 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
         <div class="hs" id="heroSub"></div>
       </div>
       <div class="today" id="todayPill" style="display:none"><span class="dot"></span><span id="todayTxt"></span></div>
+      <div id="gnTop"></div><!-- 등급이 바뀐 아동(12-30) -->
       <div id="cardsWrap"></div>
+      <div id="gnDone"></div>
       <div class="viewonly" id="missInfo" style="display:none"></div>
       <div class="punch footbar" id="punchRow" style="display:none"><!-- footbar 클래스 = install.js 설치 바 겹침 방지 -->
         <button class="btn weak" id="btnIn">출근</button>
         <button class="btn fill" id="btnOut">퇴근</button>
       </div>
       <div class="viewonly" id="viewOnly" style="display:none">출근은 회사 컴퓨터에서 찍어요<br>퇴근과 휴가 신청은 여기서도 할 수 있어요</div>
+    </div>
+  </section>
+
+  <!-- 등급이 바뀐 아동(12-30) -->
+  <section class="scr" id="s-gn">
+    <div class="hd">
+      <button class="ic" id="gnBack" aria-label="뒤로"><svg class="li" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+      <div class="t">등급 변경 아동</div>
+      <div class="gncnt" id="gnCnt"></div>
+    </div>
+    <div class="body">
+      <div class="gndeck" id="gnDeck"></div>
+      <div class="gnfoot footbar"><button class="btn fill" id="gnGo">글 복사하고 확인</button></div>
     </div>
   </section>
 
@@ -1303,6 +1361,7 @@ function inqSync() {
   rsSync();   // 검사 결과 발송 = 같은 자격
   csSync();   // 상담일지 초안 = 같은 자격
   skSync();   // 스케줄표 = 보기 서명만
+  gnSync(ok); // 등급이 바뀐 아동 = 같은 자격
 }
 function inqFrameEnsure() {
   if (inqUi.frame) return;
@@ -1943,6 +2002,7 @@ function toastBottom() {
     var ab = $('applyGo').getBoundingClientRect(), ap = $('app').getBoundingClientRect();
     if (ab.height) return (Math.round(ap.bottom - ab.top) + 12) + 'px';
   }
+  if ($('s-gn').classList.contains('on')) return 'calc(' + ($('gnGo').offsetHeight + 32) + 'px + env(safe-area-inset-bottom))';   // 등급이 바뀐 아동 = 하단 버튼 위로
   if (!$('s-main').classList.contains('on')) return '';           // 메인 밖=기본 자리
   var pr = $('punchRow'), vo = $('viewOnly'), el = null;
   if (pr.style.display !== 'none') el = pr.firstElementChild;      // 버튼 자체(=.punch의 위 여백 18px은 뺀 높이)
@@ -2028,7 +2088,7 @@ function kDate(d) { var wd = '일월화수목금토'[new Date(+d.slice(0, 4), +d
 function kDateShort(d) { var wd = '일월화수목금토'[new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)).getDay()]; return (+d.slice(5, 7)) + '월 ' + (+d.slice(8, 10)) + '일 (' + wd + ')'; }
 
 /* ── 화면 전환 ── */
-var SCREENS = ['token', 'main', 'cal', 'apply', 'my', 'ledger', 'me', 'admin', 'inq', 'bk', 'rs', 'cs'];
+var SCREENS = ['token', 'main', 'cal', 'apply', 'my', 'ledger', 'me', 'admin', 'inq', 'bk', 'rs', 'cs', 'gn'];
 function go(name) {
   SCREENS.forEach(function (s) { $('s-' + s).classList.toggle('on', s === name); });
   // 07-23 유성: 창이 콘텐츠보다 넓을 때 #app 밖 흰 줄 제거 — body 배경을 화면 배경과 동기
@@ -3797,7 +3857,7 @@ function loadMe() {
 // 진입/잠금 해제 공용(2차) — PIN 4자리 → login(전 구성원 매치·emp+세션 토큰 발급). 등록코드 폐기. 취소 없음.
 function loginGate() {
   matDrop();
-  go('main'); inqUnload(); mainSkeleton();   // 문의 채팅 안 창도 내린다(학부모 글이 잠금 뒤에 남지 않게 — 10-10)
+  go('main'); inqUnload(); gnWipe(); mainSkeleton();   // 문의 채팅 안 창도 내린다(학부모 글이 잠금 뒤에 남지 않게 — 10-10)
   clearTimeout(idleTimer); idleTimer = null;   // 잠긴 동안 묵은 유휴 타이머가 터져 키패드를 다시 띄우지(입력 중인 숫자를 날리지) 않게 — 잠금 길이 lockNow만이 아니다(서버 거절·부팅·알약)
   pinPrompt({
     title: '비밀번호를 눌러주세요', digits: 4, noCancel: true, // 서브 문구 없음(§2.1) — 태블릿 게이트와 같은 제목
@@ -3817,6 +3877,171 @@ function loginGate() {
     }
   });
 }
+/* ══ 등급이 바뀐 아동 알림(12-30, 서버 = 07 등급알림.js gn_*) ══
+   · 보이는 조건 = 문의 채팅과 같은 자격(inqAllowed) — 행정은 출근 중, 대표는 로그인 중. 07이 꺼져 있으면(on:false) 아무것도 안 보인다.
+   · 첫 화면: 아직 확인 안 한 아동 = 휴가 카드 위 #gnTop 한 장 / 확인한 아동 = 휴가 카드 밑 #gnDone에 흐리게, 날짜가 바뀌면 사라짐
+     (행정은 그날 출근을 해야 이 칸이 보이므로 = 유성 「다음 출근 날에 사라지도록」).
+   · 「보기」 = 남은 아동 모두 본 것(알약 초록 숫자 0). 「글 복사하고 확인」 = 복사가 된 다음에만 확인 → 다음 아동 카드, 끝이면 바로 첫 화면.
+   · 누른 것(gn.q)은 07이 받았다고 답할 때까지 이 PC에 남겨(att_gnq:<계정>, 이름 없이 번호만 — 공용 PC라 계정마다 따로) 다시 보낸다. 07은 같은 번호를 두 번 받아도 한 줄.
+     부르기는 한 번에 하나(gn.busy) — 먼저 보낸 목록 조회의 옛 답이 방금 누른 것을 되돌리지 않게. 화면은 늘 목록 + gn.q로 그린다.
+   · 아동 이름이 든 지난 목록(att_gn)은 자격이 사라지면(퇴근, 잠금, 로그아웃, 계정 바뀜) 지운다. 남기는 것 = 수(att_gnk, 다음에 자리를 먼저 그림). */
+var GN_GAS = 'https://script.google.com/macros/s/AKfycbxvWu1xR9udwKiTkZ-nk-Hvx9KPlFKyIelVCdmnVYEilmLADfZnnO2Nq4XmdpwolmG9Yg/exec';   // 07 — result/와 같은 배포
+var GN_EVERY = 300000, GN_OFF_EVERY = 1800000, GN_AGAIN = [4000, 15000, 60000], GN_TIMEOUT = 20000, GN_LOCK_MS = 450;
+var gn = { key: '', list: [], got: false, cached: false, toastAt: 0, busy: false, next: 0, fails: 0, q: { see: {}, ok: {} }, sig: '', run: null, lock: 0, hand: false };
+function gnKeyOf(id) { return id ? id.role + '|' + (id.emp || '') : ''; }
+function gnGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+function gnPut(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+function gnToday() { return state.db && state.db.today ? state.db.today : AttEngine.ymd(new Date()); }
+function gnSeen(a) { return !!(a.seen || gn.q.see[a.id] || gnOkDay(a)); }
+function gnOkDay(a) { return a.ok || gn.q.ok[a.id] || ''; }
+function gnOpen() { return gn.list.filter(function (a) { return !gnOkDay(a); }); }
+function gnDone() { var t = gnToday(); return gn.list.filter(function (a) { var d = gnOkDay(a); return d && d >= t; }); }
+function gnQSave() { var n = Object.keys(gn.q.see).length + Object.keys(gn.q.ok).length; gnPut('att_gnq:' + gn.key, n ? { t: Date.now(), see: gn.q.see, ok: gn.q.ok } : null); }
+function gnTell() {   // 알약 초록 숫자(widget gnTick이 저장소 신호로 받는다) + 다음에 먼저 그릴 자리
+  var n = gn.list.filter(function (a) { return !gnSeen(a); }).length, c = gnGet('att_gnc');
+  if (!c || c.k !== gn.key || c.n !== n || Date.now() - c.t > 60000) gnPut('att_gnc', { k: gn.key, n: n, t: Date.now() });
+  gnPut('att_gnk', gnOpen().length ? { k: gn.key, n: gnOpen().length } : null);
+}
+function gnWipe() {
+  if (Date.now() - gn.toastAt < 3000) { gn.toastAt = 0; $('toast').classList.remove('on'); }   // 아동 이름이 든 안내가 잠금 화면 위에 남지 않게
+  if (gn.key || gn.sig) { gn.key = ''; gn.list = []; gn.got = false; gn.cached = false; gn.next = 0; gn.fails = 0; gn.q = { see: {}, ok: {} }; gn.run = null; gn.sig = ''; $('gnTop').innerHTML = ''; $('gnDone').innerHTML = ''; $('gnDeck').innerHTML = ''; }
+  try { if (localStorage.getItem('att_gn')) localStorage.removeItem('att_gn'); } catch (e) { }
+  if ($('s-gn').classList.contains('on')) { go('main'); refreshMain(); }
+}
+function gnSync(ok) {   // inqSync가 1초마다, 저장소 신호마다 부른다. ok = inqAllowed()
+  if (ok === false) { gnWipe(); return; }
+  var id = inqIdApp(), key = gnKeyOf(id); if (!key) return;
+  if (id.role === 'staff' && id.emp && id.emp !== store.emp) return;   // 근태 상태가 아직 안 왔을 때(null)도 남의 서명이면 안 그린다
+  if (key !== gn.key) {
+    if (gn.key) gnWipe();
+    gn.key = key;
+    var q = gnGet('att_gnq:' + key); if (q) gn.q = { see: q.see || {}, ok: q.ok || {} };
+  }
+  if (ok === true && !gn.cached) {   // 이름은 자격을 확인한 뒤에만(근태 상태가 오기 전 = 퇴근한 사람일 수 있다 → 수로 자리만)
+    gn.cached = true;
+    var c = gnGet('att_gn'); if (!gn.got && c && c.k === key && Array.isArray(c.list)) { gn.list = c.list; gn.got = true; }
+  }
+  gnDraw();
+  if (ok === true && !gn.busy && !document.hidden && Date.now() >= gn.next) gnAsk();
+}
+function gnPost(body) {
+  var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null, opt = { method: 'POST', body: JSON.stringify(body), cache: 'no-store' };
+  if (ctl) opt.signal = ctl.signal;
+  var t = setTimeout(function () { if (ctl) ctl.abort(); }, GN_TIMEOUT);
+  return fetch(GN_GAS, opt).then(function (r) { return r.text(); }).then(function (s) { clearTimeout(t); return JSON.parse(s); }, function (e) { clearTimeout(t); throw e; });   // 가끔 구글 HTML이 온다 = 해석 실패 = 다시
+}
+function gnAsk() {
+  var id = inqIdApp(), key = gn.key, okIds = Object.keys(gn.q.ok), seeIds = Object.keys(gn.q.see);
+  var act = okIds.length ? 'gn_ok' : seeIds.length ? 'gn_see' : 'gn_list', ids = okIds.length ? okIds : seeIds;
+  gn.busy = true;
+  var body = { action: act, auth: id }; if (act !== 'gn_list') body.ids = ids;
+  gnPost(body).then(function (r) {
+    gn.busy = false;
+    if (key !== gn.key) return;   // 그 사이 잠기거나 계정이 바뀜
+    if (!r || !r.ok) {   // 서명 거절, 07 옛 판 = 조용히 쉬었다가
+      if (r && (r.error === 'auth' || r.error === 'action' || r.error === 'key')) { gn.list = []; gn.got = true; gn.next = Date.now() + GN_OFF_EVERY; gnPut('att_gn', null); gnTell(); gnDraw(); return; }
+      throw new Error('reply');
+    }
+    gn.fails = 0; gn.got = true;
+    if (act !== 'gn_list') { ids.forEach(function (x) { delete gn.q[act === 'gn_ok' ? 'ok' : 'see'][x]; if (act === 'gn_ok') delete gn.q.see[x]; }); gnQSave(); }
+    gn.list = Array.isArray(r.list) ? r.list : [];
+    gnPut('att_gn', gn.list.length ? { k: key, list: gn.list.map(function (a) { return Object.assign({}, a, { unpaid: 0 }); }) } : null);   // 「미납」은 남겨 두지 않는다 — 그 사이 냈을 수 있다
+    gn.next = Object.keys(gn.q.see).length + Object.keys(gn.q.ok).length ? 0 : Date.now() + (r.on ? GN_EVERY : GN_OFF_EVERY);
+    gnTell(); gnDraw(); gnFresh();
+    if (!gn.next) gnAsk();
+  }).catch(function () {
+    gn.busy = false; if (key !== gn.key) return;
+    gn.got = true;   // 자리만 그린 뼈대는 걷는다
+    gn.next = Date.now() + GN_AGAIN[Math.min(gn.fails++, GN_AGAIN.length - 1)];
+    gnDraw();
+  });
+}
+function gnKick() { gnQSave(); gnTell(); gnDraw(); gn.next = 0; if (!gn.busy) gnAsk(); }
+function gnEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function gnDraw() {
+  var op = gnOpen(), dn = gnDone(), k = gnGet('att_gnk'), sk = !gn.got && k && k.k === gn.key && k.n > 0;
+  var sig = JSON.stringify([op.map(function (a) { return [a.id, a.name, a.p, a.g]; }), dn.map(function (a) { return [a.id, a.name, a.p, a.g, !!a.msg && !gnPaid(a)]; }), sk ? 1 : 0]);
+  if (sig === gn.sig) return;   // 1초마다 돌아서 바뀔 때만
+  gn.sig = sig;
+  var names = op.slice(0, 2).map(function (a) { return gnEsc(a.name) + ' <i>' + gnEsc(a.p) + ' → ' + gnEsc(a.g) + '</i>'; }).join(', ') + (op.length > 2 ? ' 외 ' + (op.length - 2) + '명' : '');
+  $('gnTop').innerHTML = op.length ? '<button type="button" class="gncard" id="gnSee"><span class="dot"></span><span class="gt"><b>등급 변경 아동 ' + op.length + '명</b><span class="gs">' + names + '</span></span><em>보기</em></button>'
+    : sk ? '<div class="gncard sk" aria-hidden="true"><span class="dot"></span><span class="gt"><b><span class="sk-b" style="width:112px;height:14px"></span></b><span class="gs"><span class="sk-b" style="width:150px;height:12px"></span></span></span></div>' : '';
+  $('gnDone').innerHTML = dn.map(function (a) {
+    var cp = a.msg && !gnPaid(a);
+    return '<div class="pendcard ok' + (cp ? ' haschip' : '') + '"><span class="pdot"></span><div class="pt2"><b>' + gnEsc(a.name) + ' ' + a.p + '등급 → ' + a.g + '등급</b><div class="ps">확인했어요</div></div>' +
+      (cp ? '<button type="button" class="cchip" data-gn="' + gnEsc(a.id) + '">글 다시 복사</button>' : '') + '</div>';
+  }).join('');
+}
+function gnPaid(a) { return !!(a.pay && a.pay.st === 'new'); }   // 이미 새 금액으로 입금 = 보낼 글이 없다
+function gnCardHtml(a) {
+  // 입금 줄 = 입금이 있거나, 07이 그달 칸을 읽어 비어 있음을 본 때만(unpaid). 못 읽었으면 줄이 없다(냈는데 「미납」이라고 하지 않게)
+  var paid = gnPaid(a), rows = '<div class="kr"><span>언제부터</span><b>' + a.m + '월 바우처</b></div>';
+  if (a.won) rows += '<div class="kr"><span>월 본인부담금</span><b>' + gnEsc(a.won[0]) + ' → ' + gnEsc(a.won[1]) + '</b></div>';
+  if (a.unpaid || a.pay) rows += '<div class="kr"><span>' + a.m + '월 입금</span><b class="' + (paid ? 'ok' : a.pay && a.pay.st === 'old' ? 'old' : '') + '">' +
+    (a.pay ? gnEsc(a.pay.txt) : '아직 <em>미납</em>') + '</b></div>';
+  return '<div class="kn">' + gnEsc(a.name) + (a.b4 ? '<small>' + gnEsc(a.b4) + '</small>' : '') + '</div><div class="kw">' + gnEsc(a.svc) + (a.tch ? ', ' + gnEsc(String(a.tch).replace(/T$/, '')) + ' 선생님' : '') + '</div>' +
+    '<div class="kg"><i>' + a.p + '등급</i><svg class="li" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg><span>' + a.g + '등급</span></div>' + rows +
+    (paid ? '<div class="km">이미 새 금액으로 입금됐어요.\n따로 안내하지 않으셔도 돼요.</div>' : '<div class="km">' + gnEsc(a.msg) + '</div>' + (a.won ? '' : '<div class="kx">글에 금액이 없어요. 보내실 때 바뀐 본인부담금을 적어 주세요.</div>'));
+}
+function gnNow() { return gn.run ? gn.run.cur : null; }   // 화면에 그린 바로 그 자료로 복사하고 확인한다
+function gnPick() { var r = gn.run; return gn.list.filter(function (a) { return a.id === r.ids[r.i]; })[0] || r.keep[r.i]; }
+function gnFresh() {   // 보고 있는 아동의 내용(입금, 바뀐 달)이 달라져 왔으면 카드를 다시 그린다. 막 누르려던 손이 못 본 내용을 확인하지 않게 잠깐 안 받음
+  var r = gn.run, face = function (a) { return JSON.stringify([a.name, a.tch, a.m, a.p, a.g, a.msg, a.won, a.pay, a.unpaid]); };
+  if (!r || !$('s-gn').classList.contains('on') || Date.now() < gn.lock || !gn.list.some(function (a) { return a.id === r.cur.id; }) || face(gnPick()) === face(r.cur)) return;
+  gnShow(false); gn.lock = Date.now() + GN_LOCK_MS;
+}
+function gnShow(next) {   // next = 앞 카드가 왼쪽으로 빠지고 다음 카드가 올라온다
+  var a = gn.run.cur = gnPick(), dk = $('gnDeck'), old = dk.querySelector('.gnk:not(.out)');
+  dk.querySelectorAll('.gnk.out').forEach(function (e) { e.remove(); });
+  var el = document.createElement('div'); el.className = 'gnk' + (next ? ' in' : ''); el.innerHTML = gnCardHtml(a);
+  if (next && old) { old.className = 'gnk out'; dk.insertBefore(el, old); setTimeout(function () { old.remove(); }, 320); } else { dk.innerHTML = ''; dk.appendChild(el); }
+  dk.classList.toggle('more', gn.run.i < gn.run.ids.length - 1);
+  gn.hand = false;
+  gnBtn(gnPaid(a) ? '확인했어요' : '글 복사하고 확인');
+  $('gnCnt').textContent = (gn.run.i + 1) + '/' + gn.run.ids.length;
+  try { dk.closest('.body').scrollTop = 0; window.scrollTo(0, 0); } catch (e) { }
+}
+function gnBtn(t) { $('gnGo').textContent = t; }
+function gnStart() {
+  var op = gnOpen(); if (!op.length) return;
+  op.forEach(function (a) { if (!gnSeen(a)) gn.q.see[a.id] = 1; });
+  gn.run = { ids: op.map(function (a) { return a.id; }), keep: op, i: 0 }; gn.lock = Date.now() + GN_LOCK_MS;
+  gnShow(false); go('gn'); gnKick();
+}
+function gnCopy(text, ok, no) {
+  var fall = function () {
+    try { var ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select(); var r = document.execCommand('copy'); ta.remove(); return r; } catch (e) { return false; }
+  };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(ok, function () { if (fall()) ok(); else no(); }); return; } } catch (e) { }
+  if (fall()) ok(); else no();
+}
+function gnConfirm(a, msg) {
+  var run = gn.run; if (!run || run.ids[run.i] !== a.id) return;   // 복사하는 사이 뒤로 갔거나 잠김
+  gn.q.ok[a.id] = gnToday();
+  if (run.i < run.ids.length - 1) { run.i++; gn.lock = Date.now() + GN_LOCK_MS; gnShow(true); gnKick(); }
+  else { gn.run = null; gn.lock = Date.now() + 700; gnKick(); go('main'); refreshMain(); }
+  gn.toastAt = Date.now(); toast(msg, true);
+}
+$('gnGo').addEventListener('click', function () {
+  var a = gnNow(); if (!a || Date.now() < gn.lock) return;   // 다음 카드가 자리 잡기 전의 두 번째 누름은 안 받는다(안 읽은 아동이 확인되지 않게)
+  if (gnPaid(a) || gn.hand) { gnConfirm(a, a.name + ' 아동을 확인했어요'); return; }
+  gn.lock = Date.now() + 3000;   // 복사가 끝날 때까지
+  gnCopy(a.msg, function () { gn.lock = 0; gnConfirm(a, a.name + ' 아동 글을 복사했어요'); },
+    function () { gn.lock = 0; if (gnNow() !== a) return; gn.hand = true; gnBtn('확인했어요'); toast('복사하지 못했어요. 글을 끌어 고른 뒤 Ctrl+C를 눌러 주세요'); });
+});
+$('gnGo').addEventListener('keydown', function (e) { if (e.repeat) e.preventDefault(); });   // Enter를 누르고 있어도 한 번
+['pointerdown', 'click'].forEach(function (ev) { window.addEventListener(ev, function (e) {   // 마지막 아동을 두 번 누르면 두 번째가 같은 자리의 출퇴근 버튼에 떨어진다 → 첫 화면으로 온 직후엔 안 받음
+  if (Date.now() < gn.lock && $('s-main').classList.contains('on') && e.target.closest('#punchRow')) { e.preventDefault(); e.stopImmediatePropagation(); }
+}, true); });
+$('gnTop').addEventListener('click', function (e) { if (e.target.closest('#gnSee')) gnStart(); });
+$('gnDone').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-gn]'); if (!b) return;
+  var a = gn.list.filter(function (x) { return x.id === b.dataset.gn; })[0]; if (!a) return;
+  gnCopy(a.msg, function () { gn.toastAt = Date.now(); toast(a.name + ' 아동 글을 복사했어요', true); }, function () { toast('복사하지 못했어요. 다시 눌러 주세요'); });
+});
+$('gnBack').addEventListener('click', function () { gn.run = null; go('main'); refreshMain(); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden && gn.key && gn.next - Date.now() > 0 && gn.next - Date.now() < GN_EVERY - 60000) gn.next = 0; });   // 다시 볼 때 1분 넘은 목록이면 바로
+
 /* ── 뒤로가기 방어 (T5 2026-07-24) ──
    설치 PWA엔 주소창이 없어 뒤로가기가 유일한 시스템 제스처인데, 구판은 방어가 0이라
    시트/모달이 열린 채로 뒤로가기를 누르면 앱 자체를 나가버렸다(작성 중이던 신청·정정이 통째로 날아감).
