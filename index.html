@@ -513,6 +513,7 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 .gncard.sk{cursor:default}
 .gncard.sk .dot{background:var(--g200)}
 .gncard.sk .sk-b{vertical-align:top;margin-top:2px}
+#gnTop:not(:empty)+#matTop .gncard{margin-top:8px}   /* 재료날 카드(12-31) = 등급 변경 카드와 같은 규격, 둘이 같이 있으면 카드 사이 8 */
 #gnDone .pendcard{margin-top:8px}
 #gnDone .pendcard .pdot,#gnDone .pendcard .pt2{opacity:.35}   /* docs/1 4.23 끝낸 카드 = 내용만 흐리게, 할 수 있는 일(복사)은 진하게 */
 #gnDone .pendcard.haschip{padding-right:116px}
@@ -843,6 +844,7 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
       </div>
       <div class="today" id="todayPill" style="display:none"><span class="dot"></span><span id="todayTxt"></span></div>
       <div id="gnTop"></div><!-- 등급이 바뀐 아동(12-30) -->
+      <div id="matTop"></div><!-- 재료준비날, 재료나눔날 아직(12-31) -->
       <div id="cardsWrap"></div>
       <div id="gnDone"></div>
       <div class="viewonly" id="missInfo" style="display:none"></div>
@@ -2214,6 +2216,7 @@ function renderMain(r) {
   else { txt.textContent = '오늘 근무는 ' + r.plan.start + ' ~ ' + r.plan.end + '이에요'; }
   renderCards(r);
   renderOverlays(r);
+  matCard();
   // 도장 버튼 — 등록 기기 + 근태 시작일 이후(10-09부터 휴일·주말도 뜸, 시작일 전만 안 뜸 — 버그: 7/24 도장됨)
   //   21차(유성 07-28): 폰에서도 **퇴근만** 열린다. 출근은 회사 PC 전용 유지 — 출근 버튼은 '근무 중'과 같은
   //   done 모양(시각 표시·disabled)이라 새 상태를 만들지 않는다. 열린 출근이 없는 폰은 기존 viewOnly.
@@ -3237,6 +3240,7 @@ function renderCal(r) {
 }
 
 /* ── 재료준비날, 재료나눔날(유성 12-02) — 근태 기록이 아니다. 부재중 카톡 「○까지 확인」이 그날을 건너뛰는 데만 쓴다.
+   12-31 유성 「4. 첫날은 창, 그다음은 카드」: 그달 첫 출근 날 시트로 한 번 묻고, 다 안 적혔으면 그 뒤로는 시트 없이 첫 화면 카드(#matTop)로 남는다(옛 판 = 적힐 때까지 날마다 시트).
    로그인 직후 닫을 수 있는 시트로 묻고(못 닫는 시트가 먼저 — 단 오늘 출근 전이면 출근 뒤에: 12-02 검수 A10, 21차 「출근 버튼을 덮지 않는다」), 나의 근태 캘린더 아래 요약 줄에서 고친다.
    한 달에 재료준비날 하루, 재료나눔날 하루. 프리뷰 사본은 기억만(실제 = 19 서버 이벤트 「재료날」). ── */
 var MAT_NAME = { prep: '재료준비날', share: '재료나눔날' };
@@ -3253,7 +3257,7 @@ function matState(ym) {
   for (var i = 0; i < evs.length; i++) { var e = evs[i]; if (e.type === '재료날' && e.val && e.val.ym === ym) out = { prep: e.val.prep || '', share: e.val.share || '' }; }
   return out;
 }
-var matLaterMem = {};                    // 로그인 시트를 그날 다시 안 띄움 — localStorage att_mat_later:<사번>(공용 PC = 계정마다, 막히면 이 창 안 기억)
+var matLaterMem = {};                    // 로그인 시트를 닫은 달 = 그달엔 다시 안 띄우고 카드로(12-31, 옛 판 = 그날만) — localStorage att_mat_later:<사번>(공용 PC = 계정마다, 막히면 이 창 안 기억)
 function matLaterKey() { return 'att_mat_later:' + (store.emp || ''); }
 function matLaterGet() { var k = matLaterKey(); try { return DEMO ? (matLaterMem[k] || '') : (localStorage.getItem(k) || matLaterMem[k] || ''); } catch (e) { return matLaterMem[k] || ''; } }
 function matLaterSet(d) { var k = matLaterKey(); matLaterMem[k] = d; if (DEMO) return; try { localStorage.setItem(k, d); } catch (e) { } }
@@ -3272,19 +3276,43 @@ function matPred(ym) { // 예측 = 셋째 주 월요일(나눔), 그 앞 금요�
   if (share && !AttEngine.dayPlan(share, db.settings, swaps).work && mons[3]) share = mons[3];
   return { share: share, prep: AttEngine.addDays(share, -3) };
 }
-function matMaybeAsk() {
-  if (ovBusy || !state.db || state.db.exempt) return;   // 근태 면제 계정(한유성, 시험 계정) = 재료날 없음
+function matNeed() {   // 아직 적을 날이 남은 이번 달('' = 없음) — 시트와 카드가 같이 본다
+  if (!state.db || state.db.exempt) return '';           // 근태 면제 계정(한유성, 시험 계정) = 재료날 없음
   var today = applyToday(), ym = today.slice(0, 7);
-  if ((ym < MAT_ASK_FROM && !(DEMO && /[?&]matask=1/.test(location.search))) || matLaterGet() === today) return;
+  if (ym < MAT_ASK_FROM && !(DEMO && /[?&]matask=1/.test(location.search))) return '';
   var m = matState(ym);
-  if (m.prep && m.share) return;                         // 둘 다 적힌 달은 안 묻는다
-  if (today > (m.share || matPred(ym).share)) return;    // 그달 재료나눔날이 지났으면 안 묻는다(다음 달 1일부터)
-  matOpen(ym, true);
+  if (m.prep && m.share) return '';                      // 둘 다 적힌 달은 안 묻는다
+  return today > (m.share || matPred(ym).share) ? '' : ym;   // 그달 재료나눔날이 지났으면 안 묻는다(다음 달 1일부터)
 }
+function matAsked(ym) { return matLaterGet().slice(0, 7) === ym; }   // 그달에 시트를 한 번 닫았나(이 PC, 이 계정)
+function matMaybeAsk() {
+  if (ovBusy) return;
+  var ym = matNeed();
+  if (ym) { if (!matAsked(ym)) matOpen(ym, true); return; }
+  // 다른 분이 이미 다 적어 물을 것이 없던 달도 「물었음」 — 나중에 누가 날을 비우면 창 대신 카드로(12-31 리뷰)
+  ym = applyToday().slice(0, 7);
+  if (state.db && !state.db.exempt && !matAsked(ym)) { var m = matState(ym); if (m.prep && m.share) matLaterSet(ym); }
+}
+var matCardOn = '';
+function matCard() {   // 첫 화면 카드 — renderMain마다(1분 폴링 포함: 다른 분이 다 적으면 사라진다). 규격 = 등급 변경 카드 .gncard
+  var ym = matNeed(), html = '';
+  if (ym && matAsked(ym)) {
+    var m = matState(ym), has = m.prep ? 'prep' : (m.share ? 'share' : ''), miss = m.prep ? 'share' : 'prep';
+    html = '<button type="button" class="gncard" id="matSee"><span class="dot"></span><span class="gt"><b>' + (+ym.slice(5, 7)) + '월 ' + (has ? MAT_NAME[miss] : '재료준비날, 재료나눔날') + '</b><span class="gs">' +
+      (has ? MAT_NAME[has] + '은 ' + matDayLab(m[has]) + '이에요' : '아직 안 적었어요') + '</span></span><em>적기</em></button>';
+  }
+  if (html !== matCardOn) { matCardOn = html; $('matTop').innerHTML = html; }
+}
+$('matTop').addEventListener('click', function (e) {
+  if (!e.target.closest('#matSee') || ovBusy) return;
+  var ym = matNeed();
+  if (ym) matOpen(ym, false); else matCard();
+});
+var matOpenAt = 0;   // 연 시각 — 두 번 누른 두 번째가 막에 떨어져 바로 닫히지 않게
 function matOpen(ym, fromLogin) {
   var saved = matState(ym);
   matCtx = { ym: ym, fromLogin: fromLogin, saved: { prep: saved.prep || '', share: saved.share || '' }, draft: { prep: saved.prep || '', share: saved.share || '' } };
-  ovBusy = true;
+  ovBusy = true; matOpenAt = Date.now();
   matRender();
   var sh = $('matSheet');
   initSheetDrag(sh, function () { matClose(true); });
@@ -3326,9 +3354,10 @@ function matClose(later) {
   var sh = $('matSheet');
   if (!sh.classList.contains('on')) return;
   sh.classList.remove('on'); $('blockDim').classList.remove('on'); ovBusy = false;
-  if (matCtx && matCtx.fromLogin) { matLaterSet(applyToday()); if (later) toast('다음 날 다시 여쭤볼게요'); }
+  if (matCtx && matCtx.fromLogin) { matLaterSet(matCtx.ym); if (later && matNeed() === matCtx.ym) toast('첫 화면에 남겨 둘게요'); }
+  matCard();
 }
-$('blockDim').addEventListener('click', function () { if ($('matSheet').classList.contains('on')) matClose(true); });
+$('blockDim').addEventListener('click', function () { if ($('matSheet').classList.contains('on') && Date.now() - matOpenAt > 450) matClose(true); });
 function matPickOpen(k) {
   ds.mat = { k: k }; ds.ym = matCtx.ym; ds.open = true;
   $('dsPrev').style.visibility = $('dsNext').style.visibility = 'hidden';   // 그달만 고른다
@@ -3409,7 +3438,7 @@ function matSave() {
   matStoreSet(c.ym, c.draft);
   matClose(false);
   var left = !c.draft.prep ? 'prep' : (!c.draft.share ? 'share' : '');
-  toast(set.join(', ') + '로 적었어요' + (left && c.fromLogin ? '\n' + MAT_NAME[left] + '은 다음 날 다시 여쭤볼게요' : ''), true);
+  toast(set.join(', ') + '로 적었어요' + (left && c.fromLogin ? '\n' + MAT_NAME[left] + '은 첫 화면에 남겨 둘게요' : ''), true);
   if ($('s-cal').classList.contains('on')) loadCal();
 }
 function matCalRow(ym) { // 캘린더 아래 요약 줄 — 보는 달 기준. 지난 달은 적힌 게 있을 때만 보이고 못 고친다
@@ -3889,7 +3918,7 @@ function loadMe() {
 }
 // 진입/잠금 해제 공용(2차) — PIN 4자리 → login(전 구성원 매치·emp+세션 토큰 발급). 등록코드 폐기. 취소 없음.
 function loginGate() {
-  matDrop();
+  matDrop(); matCardOn = ''; $('matTop').innerHTML = '';   // 잠금 뒤 다른 분이 들어올 수 있다 — 재료날 카드는 다음 renderMain이 다시 그린다
   go('main'); inqUnload(); gnWipe(); mainSkeleton();   // 문의 채팅 안 창도 내린다(학부모 글이 잠금 뒤에 남지 않게 — 10-10)
   clearTimeout(idleTimer); idleTimer = null;   // 잠긴 동안 묵은 유휴 타이머가 터져 키패드를 다시 띄우지(입력 중인 숫자를 날리지) 않게 — 잠금 길이 lockNow만이 아니다(서버 거절·부팅·알약)
   pinPrompt({
@@ -4104,7 +4133,7 @@ function mainFade() {
 (function () {
   var s = $('s-main'), t = 0, later = function () { if (!t) t = requestAnimationFrame(function () { t = 0; mainFade(); }); };
   s.addEventListener('scroll', mainFade, { passive: true }); window.addEventListener('scroll', mainFade, { passive: true }); window.addEventListener('resize', later);
-  if (window.ResizeObserver) { var o = new ResizeObserver(later); ['heroVal', 'gnTop', 'cardsWrap', 'gnDone', 'punchRow'].forEach(function (i) { o.observe($(i)); }); o.observe(s); }
+  if (window.ResizeObserver) { var o = new ResizeObserver(later); ['heroVal', 'gnTop', 'matTop', 'cardsWrap', 'gnDone', 'punchRow'].forEach(function (i) { o.observe($(i)); }); o.observe(s); }
   later();
 })();
 $('gnDone').addEventListener('click', function (e) {
