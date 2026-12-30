@@ -1,6 +1,7 @@
 // 근태 서비스워커 — 설치 가능(앱) 조건 충족 + 오프라인 폴백. tablet/sw.js 패턴.
 // 전략: network-first(항상 최신), 실패 시 캐시 폴백. 배포마다 CACHE 버전 올릴 것.
-var CACHE = 'tf-attend-v240'; // 12-31 알약 맨 오른쪽 스케줄표 칸(로그인하면, 프로그램 15판부터) + 앱 메뉴 스케줄표도 행정은 출근 전부터. 알약 바뀜 = PILL_VER v240
+var CACHE = 'tf-attend-v241'; // 12-31 신청폼 보내기 메뉴(sendform/ 안 창). 25가 꺼져 있으면 칸 없음. 알약 무변경 = PILL_VER 그대로
+// 옛 줄: var CACHE = 'tf-attend-v240'; // 12-31 알약 맨 오른쪽 스케줄표 칸(로그인하면, 프로그램 15판부터) + 앱 메뉴 스케줄표도 행정은 출근 전부터. 알약 바뀜 = PILL_VER v240
 // 옛 줄: var CACHE = 'tf-attend-v239'; // 12-31 재료날 물음(유성 「4. 첫날은 창, 그다음은 카드」): 그달 첫 출근 날만 창으로 묻고, 그 뒤로는 첫 화면 카드. 알약 무변경 = PILL_VER 그대로
 // 옛 줄: var CACHE = 'tf-attend-v238'; // 12-31 첫 화면: 연차 묶음은 제자리, 알림만 움직임, 넘치면 버튼 줄 위에만 연한 회색 띠, 출근 퇴근 버튼은 늘 아래에 + 조금 작게(알약 무변경 = PILL_VER 그대로)
 // 옛 줄: var CACHE = 'tf-attend-v237'; // 12-31 스케줄표를 행정 계정에도(출근한 동안), 퇴근과 로그아웃 때 그분 열쇠 거두기
@@ -100,6 +101,7 @@ var SHELL = [
   './case/', './case/index.html',       // 상담일지 초안(앱 창 안 — 메뉴 「상담일지 초안」, 12-20)
   './schedule/', './schedule/index.html', // 스케줄표(새 탭 — 메뉴 「스케줄표」, 12-29)
   './result/', './result/index.html',   // 검사 결과 발송(앱 창 안 — 메뉴 「검사 결과 발송」, 11-24)
+  './sendform/', './sendform/index.html', // 신청폼 보내기(앱 창 안 — 메뉴 「신청폼 보내기」, 12-31)
 
   '/attend/favicon-32x32.png',
   '/attend/android-icon-192x192.png',
@@ -146,7 +148,7 @@ self.addEventListener('fetch', function(e){
       //   그리고 폴백은 **그 창이 원래 열려던 것**이어야 한다. 구판은 알약 창에도 앱 본체(./index.html)를 줘서
       //   120×34 창에 앱이 통째로 뜨고, 상태 메시지가 영영 안 와 알약이 하얗게 굳었다(2026-08-05 검수).
       var pth = new URL(req.url).pathname;
-      var home = /\/widget\//.test(pth) ? './widget/index.html' : /\/inbox\//.test(pth) ? './inbox/index.html' : /\/booking\//.test(pth) ? './booking/index.html' : /\/result\//.test(pth) ? './result/index.html' : /\/case\//.test(pth) ? './case/index.html' : /\/schedule\//.test(pth) ? './schedule/index.html' : './index.html';
+      var home = /\/widget\//.test(pth) ? './widget/index.html' : /\/inbox\//.test(pth) ? './inbox/index.html' : /\/booking\//.test(pth) ? './booking/index.html' : /\/result\//.test(pth) ? './result/index.html' : /\/sendform\//.test(pth) ? './sendform/index.html' : /\/case\//.test(pth) ? './case/index.html' : /\/schedule\//.test(pth) ? './schedule/index.html' : './index.html';
       return caches.match(req, { ignoreSearch: true }).then(function(r){
         return r || caches.match(home, { ignoreSearch: true });
       });

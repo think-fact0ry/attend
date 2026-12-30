@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>신청폼 보내기</title>
+<!--
+  신청폼 보내기 (2026-12-31) — 통화한 보호자의 번호를 적어 신청폼을 알림톡으로 보낸다. 근태 앱 메뉴 「신청폼 보내기」 안 창(iframe)으로만 산다(result/와 같은 틀)
+  · 모양과 화면 글의 정본 = 생각공작소 prototype/25_신청폼보내기_사전계획_프리뷰.html 8판(유성 12-31 「짓자」). 화면 글 13가지는 유성 글 그대로 — 고치지 말 것
+  · 서버 = scripts/25_부재중회신/신청폼보내기.js (POST text/plain JSON: nf_open 목록과 명단, nf_send, nf_check). 켜기 = 25 속성 NF_ON
+  · 신원 = 문의 채팅 서명(att_inq, 요청마다 새로 읽음). 25가 거절(off, auth)하면 앱에 off = 메뉴 칸 없음, 10분마다 다시
+  · 명단(번호 → 이름)은 이 창의 메모리에만. 저장소에 안 쓴다. 잠기면 앱이 이 창을 뺀다
+  · 한 번 누름 = 작업번호 하나. 답을 못 받으면 같은 번호로 다시 부른다(서버가 두 번 안 보냄). 카톡이 닿았는지는 보낸 뒤 2분까지 10초마다 물어 서버가 확인하게 한다(카톡이 안 되는 분께 문자)
+  · 통화 온 번호 줄은 2단계(행정폰 시험 뒤) — 아직 없음
+  · 감시 = 생각공작소 scripts/19_근태관리/tests/신청폼보내기앱.test.js
+-->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+:root{--g50:#f9fafb;--g100:#f2f4f6;--g200:#e5e8eb;--g300:#d1d6db;--g400:#b0b8c1;--g500:#8b95a1;--g600:#6b7684;--g700:#4e5968;--g800:#333d4b;--g900:#191f28;
+  --green100:#f0f8f3;--green600:#3a8a5f;--green700:#166841;--red:#f04452;--bad:#c0392b;--warn-weak-bg:#fef4e2;--warn-weak-fg:#8a5a00;
+  --sf-bot:linear-gradient(to bottom,rgba(25,31,40,0) 0%,rgba(25,31,40,.028) 100%),linear-gradient(to bottom,rgba(25,31,40,0) 58%,rgba(25,31,40,.058) 100%);
+  --sf-top:linear-gradient(to top,rgba(25,31,40,0) 0%,rgba(25,31,40,.028) 100%),linear-gradient(to top,rgba(25,31,40,0) 58%,rgba(25,31,40,.058) 100%)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff}
+body{color:var(--g900);font-family:'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif;font-size:15px;line-height:1.5;word-break:keep-all;-webkit-font-smoothing:antialiased;user-select:none}
+button,input{font-family:inherit}
+#app{position:relative;height:100%;display:flex;flex-direction:column;overflow:hidden}
+svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:18px 24px 6px;min-height:52px;flex:none}
+.hd .lt{display:flex;align-items:center;gap:2px;min-width:0;flex:1}.hd .rt{display:flex;gap:2px;flex:none}
+.hd .t{font-size:17px;font-weight:700;letter-spacing:-.3px}
+.ic{width:38px;height:38px;border-radius:10px;background:none;border:0;display:flex;align-items:center;justify-content:center;color:var(--g900);cursor:pointer;flex:none;padding:0;transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
+.ic:active{transform:scale(.82)}.hd .ic svg{width:22px;height:22px}.hd .back{margin-left:-10px}
+#hostMin{display:none}#appMenu{position:relative}
+.mdot{position:absolute;top:7px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px #fff;display:none;pointer-events:none}.mdot.on{display:block}
+.band{display:none;margin:4px 24px 4px;background:var(--warn-weak-bg);color:var(--warn-weak-fg);border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:600;flex:none}.band.on{display:block}
+.sr{display:flex;align-items:center;gap:8px;margin:8px 24px 0;height:56px;border-bottom:2px solid var(--g900);flex:none}
+.sr:focus-within{border-color:var(--green600)}
+.sr>svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--g600);stroke-width:2.2;stroke-linecap:round}
+.sr .ic{margin-right:-8px}.sr .ic svg{width:18px;height:18px}
+.num{flex:1;width:100%;min-width:0;border:0;background:none;outline:none;padding:0;color:inherit;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;caret-color:var(--green600);letter-spacing:-.3px;user-select:text}
+.num::placeholder{color:var(--g400);opacity:1}
+.say:not(:empty){flex:none;padding:16px 24px;border-bottom:8px solid var(--g100)}
+.t1,.s1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t1{font-size:15px;font-weight:600;color:var(--g800)}.s1{font-size:13.5px;color:var(--g600);margin-top:4px}
+.new .t1,.done .t1{color:var(--green700)}.bad .t1{color:var(--bad)}
+.sw{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.sw::before,.sw::after{content:"";position:absolute;left:0;right:0;height:24px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:2}
+.sw::before{top:0;background:var(--sf-top)}.sw::after{bottom:0;background:var(--sf-bot)}
+.sw.more::after,.sw.moreTop::before{opacity:1}
+.ls{flex:1;overflow-y:auto;scrollbar-width:none;padding:4px 24px 16px}.ls::-webkit-scrollbar,.hs::-webkit-scrollbar{width:0}
+/* 한 줄 = 72px 고정 — 찾은 기록 시트 끝이 뒤 목록 선에 정확히 오게(유성 12-31) */
+.r{display:flex;align-items:flex-start;gap:12px;height:72px;padding:12px 0;cursor:pointer;border-bottom:1px solid var(--g100)}.r:last-child{border-bottom:0}
+.r:focus{outline:none}.r:focus-visible{outline:2px solid var(--green600);outline-offset:-2px;border-radius:8px}
+.r .l{flex:none;line-height:22px}.r .n{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.r .m{font-size:13.5px;color:var(--g600);margin-top:4px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+/* 보낸 분 = 색 점 하나와 보통 글자. 번호와 아이 이름보다 뒤로(유성 「너무 과해」) */
+.by{display:inline-flex;align-items:center;gap:4px;color:var(--g700);font-weight:500}.by::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--g300)}.by.h::before{background:#e39a9a}.by.j::before{background:#6fa3ab}
+.k{flex:1;min-width:0;text-align:right;line-height:22px}
+.k b,.k .sv{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k b{font-size:15px;font-weight:600}.k .sv{font-size:13.5px;color:var(--g600);margin-top:4px}.k .in{color:var(--green700);font-weight:500}
+.st{display:inline-block;margin-top:4px;padding:0 8px;line-height:20px;font-size:12px;font-weight:700;border-radius:999px;background:var(--warn-weak-bg);color:var(--warn-weak-fg);white-space:nowrap}
+.none{height:72px;display:flex;align-items:center;font-size:15px;color:var(--g700)}
+.none button{margin-left:12px;height:36px;padding:0 16px;border-radius:10px;border:1px solid var(--g200);background:#fff;color:var(--g800);font-size:14px;font-weight:600;cursor:pointer}
+.dim{position:absolute;inset:0;background:rgba(25,31,40,.32);opacity:0;pointer-events:none;transition:opacity .2s;z-index:3}
+.hits{position:absolute;left:0;right:0;top:0;background:#fff;border-radius:0 0 16px 16px;box-shadow:0 8px 20px rgba(25,31,40,.15);overflow:hidden;clip-path:inset(0 0 -40px 0);z-index:4;display:none;max-height:100%}
+.hs{padding:4px 24px 0;max-height:364px;overflow-y:auto;scrollbar-width:none}
+.hits::after{content:"";position:absolute;left:0;right:0;bottom:0;height:24px;background:var(--sf-bot);opacity:0;pointer-events:none;transition:opacity .2s}.hits.more::after{opacity:1}
+.sw.on .dim{opacity:1;pointer-events:auto}.sw.on .hits{display:block}.sw.on .ls{overflow:hidden}.sw.on::before,.sw.on::after{opacity:0}
+.foot:not(:empty){flex:none;padding:16px 24px 24px}
+.act{position:relative;width:100%;height:56px;border:0;border-radius:15px;font-size:17px;font-weight:600;background:var(--green600);color:#fff;cursor:pointer;white-space:nowrap;transition:transform .12s}
+.act:active{transform:scale(.97)}.act:disabled{cursor:default;transform:none}
+.act.weak{background:#fff;color:var(--g800);border:1px solid var(--g200);box-shadow:0 1px 3px rgba(25,31,40,.08);--dot:var(--g700)}
+.act:focus-visible,.ic:focus-visible{outline:2px solid var(--green600);outline-offset:2px}
+.busy{color:transparent!important}
+.busy::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--dot,#fff);box-shadow:-11px 0 var(--dot,#fff),11px 0 var(--dot,#fff);animation:dot 1s infinite ease-in-out}
+@keyframes dot{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-4px);opacity:1}}
+.atoast{position:absolute;left:50%;bottom:100px;transform:translateX(-50%) translateY(8px);background:var(--g800);color:#F9FBFA;font-size:14.5px;padding:12px 19px;border-radius:23px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap;z-index:60}.atoast.on{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hd">
+    <div class="lt"><button class="ic back" id="appBack" title="뒤로" aria-label="뒤로"><svg class="li" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button><div class="t">신청폼 보내기</div></div>
+    <div class="rt">
+      <button class="ic" id="hostMin" title="창 닫기" aria-label="창 닫기"><svg class="li" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+      <button class="ic" id="appMenu" title="메뉴" aria-label="메뉴"><svg class="li" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="mdot" id="menuDot"></span></button>
+    </div>
+  </div>
+  <div class="band" id="band" role="status"></div>
+  <div class="sr"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input class="num" id="num" type="text" autocomplete="off" maxlength="40" aria-label="보호자 휴대폰 번호나 아이 이름" placeholder="휴대폰 번호나 아이 이름"><button class="ic" id="clr" aria-label="지우기" hidden><svg class="li" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="say" id="say" role="status"></div>
+  <div class="sw" id="sw"><div class="ls" id="ls"></div><div class="dim" id="dim"></div><div class="hits" id="hits"><div class="hs" id="hs"></div></div></div>
+  <div class="foot" id="foot"></div>
+  <div class="atoast" id="atoast" role="status"></div>
+</div>
+<script>
+'use strict';
+var GAS25 = 'https://script.google.com/macros/s/AKfycbx2JBuI7V0Fzf-OHE8Gh939iXWWgNqw8cn2G8eX1906aV_eJD9PbhYnoc6CehvB6DVzNA/exec';   // 25 부재중회신 웹앱(행정폰에도 박힌 배포 — 주소는 열쇠가 아니다)
+var READ_MS = 30000, SEND_MS = 75000;            // 시한
+var POLL_MS = 15000, WAIT_POLL_MS = 10000;       // 보이는 동안 / 방금 보낸 것이 닿았는지 기다리는 동안(안 보여도)
+var WAIT_FOR_MS = 120000, NOW_MS = 120000;       // 닿았는지 기다리는 때, 「방금」인 때
+var OFF_RETRY_MS = 600000, FAIL_RETRY_MS = 30000, LOCK_MS = 2000, QUIET_MS = 550;
+var $ = function (i) { return document.getElementById(i); };
+
+/* ══════════ 앱 안 창으로만 산다(result/와 같은 틀) ══════════ */
+var EMBED = (function () { try { return window.parent !== window && !!window.frameElement && parent.location.origin === location.origin; } catch (e) { return false; } })();
+var HOSTED = EMBED && (function () { try { return !!(parent.chrome && parent.chrome.webview); } catch (e) { return false; } })();
+function toApp(o) { if (!EMBED) return; try { o.tf = 'nf'; parent.postMessage(o, location.origin); } catch (e) { } }
+if (EMBED) ['pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () {   // 앱 유휴 잠금의 손길(att_seen)
+  try { if (localStorage.getItem('att_locked')) return; var n = Date.now(); if (n - (+localStorage.getItem('att_seen') || 0) > 10000) localStorage.setItem('att_seen', String(n)); } catch (e) { }
+}, true); });
+if (!EMBED) {
+  document.documentElement.style.visibility = 'hidden';
+  var bounced = 0; try { bounced = +sessionStorage.getItem('nf_bounce') || 0; } catch (e) { }
+  if (Date.now() - bounced < 8000) {
+    $('app').style.display = 'none'; document.documentElement.style.visibility = '';
+    var bn = document.createElement('div'); bn.style.cssText = 'padding:60px 24px;text-align:center;color:var(--g600);font-size:15px';
+    bn.textContent = '신청폼 보내기는 행정앱 메뉴에서 열 수 있어요'; document.body.appendChild(bn);
+  } else { try { sessionStorage.setItem('nf_bounce', String(Date.now())); } catch (e) { } location.replace('../'); }
+}
+
+/* ══════════ 25 부르기 ══════════ */
+function readId() { try { var s = JSON.parse(localStorage.getItem('att_inq') || 'null'); if (s && s.sig) return s; } catch (e) { } return null; }
+function call(a, body, ms, id) {
+  id = id || readId();
+  if (!id) return Promise.resolve({ ok: false, error: 'auth' });
+  var b = { a: a, id: id }; Object.keys(body || {}).forEach(function (k) { b[k] = body[k]; });
+  var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, ms);
+  return fetch(GAS25, { method: 'POST', body: JSON.stringify(b), cache: 'no-store', signal: ctl.signal }).then(function (r) { return r.text(); })
+    .then(function (s) { clearTimeout(t); return JSON.parse(s); }, function (e) { clearTimeout(t); throw e; });   // 구글 HTML = 던짐
+}
+function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function jobId() { var a = new Uint8Array(24), s = ''; crypto.getRandomValues(a); a.forEach(function (x) { s += 'abcdefghijklmnopqrstuvwxyz0123456789'[x % 36]; }); return s; }
+
+/* ══════════ 상태 ══════════
+   log = 서버가 준 보낸 기록(최근 것부터) / mine = 방금 받은 줄(서버 목록이 따라올 때까지) / who = 번호 → [이름, 서비스, 상태, 신청 날]
+   rb = 보내는 중인 번호, lk = 보낸 뒤 2초 잠금(번호마다 — 앞 번호를 보내는 동안에도 다음 번호를 보낼 수 있다) */
+var S = { on: null, log: [], mine: {}, n: '', who: null, wv: '', whoErr: false, me: '', test: false, skew: 0, loaded: false, err: false, loading: false, again: false, at: 0,
+  raw: '', rb: {}, lk: {}, fresh: false, short: false, shut: false, vis: false, quiet: 0, ff: false, id: null, busySaid: -1 };
+function clock() { return Date.now() + S.skew; }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function fmt(p) { return p.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3'); }
+function part(d) { return d.length < 4 ? d : d.length < 8 ? d.slice(0, 3) + '-' + d.slice(3) : d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7); }
+// 82로 시작해도 나라 번호로 읽는 것은 +, 00이 앞에 있거나 11자리가 넘을 때만(뒤 네 자리 8213을 찾을 수 있게)
+function norm(v) { var d = String(v).replace(/\D/g, ''); if (/^[\s(]*(\+|00)\s*82/.test(v) || (/^82/.test(d) && d.length >= 11)) d = d.replace(/^(00)?82/, '').replace(/^0?/, '0'); return d; }
+function good(p) { return /^010\d{8}$/.test(p) || /^01[16789]\d{7,8}$/.test(p); }
+function seoul(ms) { return new Date(ms + 9 * 3600000); }
+function dayNo(ms) { return Math.floor((ms + 9 * 3600000) / 86400000); }
+function when(ms) {
+  var d = seoul(ms), h = d.getUTCHours(), g = dayNo(clock()) - dayNo(ms), y = d.getUTCFullYear();
+  var day = g === 0 ? '오늘' : g === 1 ? '어제' : (y === seoul(clock()).getUTCFullYear() ? '' : y + '년 ') + (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일';
+  return day + ' ' + (h < 12 ? '오전' : '오후') + ' ' + (h % 12 || 12) + '시' + (d.getUTCMinutes() ? ' ' + d.getUTCMinutes() + '분' : '');
+}
+function applied(s) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s); if (!m) return ''; return +m[1] === seoul(clock()).getUTCFullYear() ? +m[2] + '월 ' + +m[3] + '일' : m[1] + '년 ' + +m[2] + '월'; }
+// 한 번호 = 한 줄(가장 최근 것)
+function rows() {
+  var seen = {}, all = S.log.slice(), have = {};
+  all.forEach(function (l) { have[l.id] = 1; });
+  Object.keys(S.mine).forEach(function (id) { if (!have[id]) all.push(S.mine[id]); });
+  return all.sort(function (x, y) { return y.at - x.at; }).filter(function (l) { if (seen[l.p]) return false; seen[l.p] = 1; return true; });
+}
+function last(p) { return rows().filter(function (l) { return l.p === p; })[0]; }
+// 서버에 「여기까지 봤다」로 보내는 줄 = 못 보낸 것 말고 가장 최근
+function lastSent(p) { var all = S.log.concat(Object.keys(S.mine).map(function (k) { return S.mine[k]; })); return all.filter(function (l) { return l.p === p && l.s !== 'bad' && l.s !== 'our'; }).sort(function (x, y) { return y.at - x.at; })[0]; }
+function kin(p) { var k = S.who && S.who[p]; return k || null; }
+function known(p) { var k = kin(p); return k && (k[2] === 'u' || k[2] === 'w' || k[2] === 't') ? k : null; }   // 끝난 집, 07에만 있는 번호는 처음 보내는 번호처럼
+
+/* ══════════ 화면 글(유성 글 그대로) ══════════ */
+var RE = '다시 보내기', SEND = '신청폼 보내기', NOT = '신청은 아직 들어오지 않았어요.';
+var MARK = { bad: '보내지지 않음', our: '보내지지 않음', unk: '확인 필요', unk2: '확인 필요' };
+function say(p) {
+  if (S.rb[p]) return S.rb[p];   // 보내는 동안 = 누를 때 글 그대로(아직 안 간 것을 「보내졌어요」라고 하지 않게)
+  var l = last(p), k = known(p), s = l && l.s === 'ing' && l.by === S.me ? 'unk' : l && l.s, now = l && clock() - l.at < NOW_MS && (s === '' || s === 'ing');
+  if (s === 'our') return { c: 'bad', t: '센터 측 문제로 보내지지 않았어요', s: '행정폰 문자로 보내주세요.', b: RE, w: 1 };
+  if (s === 'bad') return { c: 'bad', t: '보내지지 않았어요', s: '번호가 맞는지 확인하고 다시 보내주세요.', b: RE };
+  if (s === 'unk') return { c: 'bad', t: '보내졌는지 확인하지 못했어요', s: '아래 버튼을 눌러주세요.', b: '보내졌는지 확인하기', chk: 1 };
+  if (s === 'unk2') return { c: 'bad', t: '보내졌는지 끝내 알 수 없었어요', s: '보호자께서 안 왔다고 하시면 다시 보내주세요.', b: RE, w: 1 };
+  if (now && l.by !== S.me && l.by !== '자동') return { c: 'know', t: (l.by === '유성' ? '대표님' : l.by + ' 선생님') + '께서 방금 보내셨어요', s: '안 누르셔도 돼요.', b: RE, w: 1 };
+  if (now && l.by !== '자동') return { c: 'done', t: '방금 보내졌어요', s: !k ? NOT : k[2] === 't' ? k[0] + ' 선생님' : k[0] + (k[2] === 'u' ? ', 이용 중' : ', 대기 중'), b: RE, w: 1 };
+  if (k && k[2] === 'w') return { c: 'know', t: k[3] ? applied(k[3]) + '에 신청하셨어요. 대기 중' : '이미 신청하셨어요. 대기 중', s: k[0] + '(' + k[1] + ')', b: l ? RE : SEND, w: 1 };
+  if (l) return { c: 'know', t: l.by === '자동' ? '이미 신청폼이 보내졌어요' : '이미 보낸 번호예요', s: k ? (k[2] === 't' ? k[0] + ' 선생님' : k[0] + '(' + k[1] + ')') : NOT, b: RE, w: 1 };
+  if (k && k[2] === 'u') return { c: 'know', t: '지금 이용 중인 집이에요', s: k[0] + '(' + k[1] + ')', b: SEND, w: 1 };
+  if (k) return { c: 'know', t: k[0] + ' 선생님 번호예요', s: '보호자 번호를 적으려던 거면 다시 확인해요.', b: SEND, w: 1 };
+  var ask = '보호자께 번호를 한 번 읽어 드리고 눌러주세요.';
+  if (!S.who) return { c: 'know', t: S.whoErr || S.err ? '누구인지 확인하지 못했어요' : '누구인지 보고 있어요', s: ask, b: SEND, w: 1 };
+  return { c: 'new', t: '처음 보내는 번호예요', s: ask, b: SEND };
+}
+function state() {
+  var d = norm(S.raw); if (good(d)) return say(d);
+  if (/^0(2|[3-6]\d|70)/.test(d) && d.length >= 9) return { c: 'bad', t: '휴대폰 번호를 여쭤봐 주세요', s: '일반 전화로는 카톡과 문자를 받으실 수 없어요.' };
+  if (d.length >= 11 || (S.short && /^01/.test(d))) return { c: 'bad', t: '번호를 다시 확인해주세요', s: '010으로 시작하는 11자리예요.' };
+  return null;
+}
+
+/* ══════════ 그리기 ══════════ */
+var BY = { '현아': 'h', '지아': 'j' };
+function row(l) {
+  var k = kin(l.p), m = MARK[l.s], sv = '';
+  if (k) sv = k[2] === 't' ? '제공인력' : esc(k[1]) + (k[2] === 'w' ? ', <span class="in">대기 중</span>' : k[2] === 'u' ? ', 이용 중' : '');
+  return '<div class="r" role="button" tabindex="0" data-pick="' + l.p + '"><div class="l"><div class="n">' + fmt(l.p) + '</div><div class="m">' + when(l.at) + '<span class="by ' + (BY[l.by] || '') + '">' + esc(l.by) + '</span></div></div>' +
+    (k || m ? '<div class="k">' + (k ? '<b>' + esc(k[0]) + '</b>' : '') + (m ? '<span class="st">' + m + '</span>' : sv ? '<span class="sv">' + sv + '</span>' : '') + '</div>' : '') + '</div>';
+}
+var NONE = '<div class="none">보낸 기록이 없어요.</div>';
+function paint() {
+  var w = state(), p = norm(S.raw), f = $('foot'), had = f.contains(document.activeElement) || S.ff, b = S.rb[p], off = b || S.lk[p];
+  var sh = w ? '<div class="t1">' + esc(w.t) + '</div><div class="s1">' + esc(w.s) + '</div>' : '';
+  S.shown = w ? p + w.t + w.b : '';   // 지금 화면에 보이는 뜻(redraw가 앞뒤를 견줌)
+  $('say').className = 'say ' + (w ? w.c : ''); if (S.sh !== sh) { S.sh = sh; $('say').innerHTML = sh; }   // 같은 글을 화면 읽기가 또 읽지 않게
+  $('clr').hidden = !S.raw;
+  f.innerHTML = w && w.b ? '<button class="act' + (w.w ? ' weak' : '') + (b ? ' busy' : '') + '"' + (off ? ' disabled' : '') + '>' + w.b + '</button>' : '';
+  var a = f.firstChild; S.ff = !!(had && a && a.disabled);
+  // 보낸 뒤 「다시 보내기」에는 초점을 안 준다 — 엔터 한 번에 또 나간다
+  if (had && a && !a.disabled && document.activeElement === document.body) { if (!w.w) a.focus({ preventScroll: true }); else if (matchMedia('(pointer:fine)').matches) $('num').focus({ preventScroll: true }); }
+}
+// keep = 내려 둔 자리와 초점을 그대로(누르거나 결과가 왔을 때). 글을 적을 때는 맨 위부터
+function list(keep) {
+  var sw = $('sw'), ls = $('ls'), hs = $('hs'), raw = S.raw.trim(), full = norm(raw), d = raw.replace(/\D/g, ''), all = rows(), hit = [], on = false;
+  if (raw && !S.shut && all.length) {
+    if (good(full)) { hit = all.filter(function (l) { return l.p === full; }); on = hit.length > 0 && !(clock() - hit[0].at < NOW_MS); }
+    else if (!state()) { on = true; hit = all.filter(function (l) { return d ? l.p.indexOf(d) >= 0 : ((kin(l.p) || [''])[0]).indexOf(raw) >= 0; }); }
+  }
+  var top = ls.getBoundingClientRect().top, an = keep && ls.scrollTop > 0 ? [].filter.call(ls.children, function (r) { return r.getBoundingClientRect().bottom > top + 1; })[0] : null, ap = an && an.dataset.pick, ay = an ? an.getBoundingClientRect().top - top : 0;
+  var hk = keep && sw.classList.contains('on') ? hs.scrollTop : 0, ae = document.activeElement, box = ls.contains(ae) || hs.contains(ae), fp = box && ae.dataset.pick, st = ls.scrollTop;
+  ls.innerHTML = all.map(row).join('') || (S.loaded ? NONE : S.err ? '<div class="none">보낸 기록을 못 불러왔어요.<button type="button" id="retry">다시</button></div>' : '<div class="none">보낸 기록을 불러오고 있어요.</div>');
+  ls.scrollTop = keep ? st : 0;
+  var ar = ap && ls.querySelector('[data-pick="' + ap + '"]'); if (ar) ls.scrollTop += ar.getBoundingClientRect().top - ls.getBoundingClientRect().top - ay;
+  hs.innerHTML = on ? hit.map(row).join('') || NONE : ''; sw.classList.toggle('on', on); ls.inert = on; if (on) hs.scrollTop = hk;
+  if (fp) { var to = (on ? hs : ls).querySelector('[data-pick="' + fp + '"]'); if (to) to.focus({ preventScroll: true }); }
+  fade();
+}
+function fade() {
+  var ls = $('ls'), hs = $('hs'), m = ls.scrollHeight - ls.clientHeight;
+  $('sw').classList.toggle('more', m > 2 && ls.scrollTop < m - 2); $('sw').classList.toggle('moreTop', m > 2 && ls.scrollTop > 2);
+  $('hits').classList.toggle('more', hs.scrollHeight - hs.clientHeight - hs.scrollTop > 2);
+}
+// 줄이나 버튼 자리가 움직였거나 버튼 뜻이 바뀌었으면(확인하기 → 다시 보내기, 그사이 다른 분이 보냄) 0.55초 동안 마우스 누름을 안 받는다(두 번 누르기의 둘째, 막 누르려던 손이 다른 분께 보내지 않게)
+function spots() { var o = { on: $('sw').classList.contains('on'), w: S.shown }; document.querySelectorAll('.ls .r,.act').forEach(function (x) { o[x.dataset.pick || 'act'] = Math.round(x.getBoundingClientRect().top); }); return o; }
+function redraw() { var a = spots(), b; paint(); list(true); b = spots(); if (Object.keys(b).some(function (x) { return a[x] !== b[x]; })) S.quiet = performance.now() + QUIET_MS; }
+function fromTyping() { paint(); list(false); }
+var toastT = 0; function toast(s) { var e = $('atoast'); e.textContent = s; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { e.classList.remove('on'); }, 2600); }
+
+/* ══════════ 목록 ══════════ */
+function goOn() { if (S.on !== true) { S.on = true; toApp({ type: 'on' }); } }
+function goOff() { if (S.on !== false) { S.on = false; toApp({ type: 'off' }); } }
+function waiting() { return rows().some(function (l) { return l.w && l.by === S.me && clock() - l.at < WAIT_FOR_MS; }); }
+function load(id) {
+  if (S.loading) { S.again = true; return; }
+  S.loading = true; S.at = Date.now();
+  call('nf_open', { n: S.n, wv: S.wv }, READ_MS, id).then(function (r) {
+    S.loading = false; S.at = Date.now();
+    if (!r || !r.ok) { if (r && (r.error === 'off' || r.error === 'auth')) goOff(); if (!S.loaded) S.err = true; redraw(); tick(); return; }
+    S.err = false; S.loaded = true; S.me = r.me || S.me; S.test = !!r.test; S.skew = r.now ? r.now - Date.now() : S.skew; goOn();
+    if (r.log) { S.log = r.log; S.n = r.n; Object.keys(S.mine).forEach(function (i) { if (S.mine[i].by === '자동') delete S.mine[i]; }); }   // 자동 줄은 서버 목록만 믿는다(나가다 실패하면 빠진다)
+    // 내가 이미 받은 결과를 늦게 온 옛 목록(보내는 중)이 덮지 않게
+    S.log = S.log.map(function (l) { var m = S.mine[l.id]; return m && l.s === 'ing' && m.s !== 'ing' ? m : l; });
+    var have = {}; S.log.forEach(function (l) { have[l.id] = 1; });
+    Object.keys(S.mine).forEach(function (i) { if (have[i]) delete S.mine[i]; });
+    if (r.who) { S.who = r.who; S.wv = r.wv; } S.whoErr = !!r.whoErr;
+    $('band').textContent = S.test ? '시험 중이에요. 대표님 번호로만 보내져요' : ''; $('band').classList.toggle('on', S.test);
+    redraw(); tick();
+    if (S.again) { S.again = false; load(id); }
+    else if (S.then) { var th = S.then; S.then = null; th(); }
+  }, function () { S.loading = false; S.at = Date.now(); if (!S.loaded) S.err = true; redraw(); tick(); });
+}
+var tickT = 0;
+function tick() {
+  clearTimeout(tickT);
+  var w = waiting(), seen = S.vis && !document.hidden, ms = S.on === false ? OFF_RETRY_MS : w ? WAIT_POLL_MS : !S.loaded ? FAIL_RETRY_MS : seen ? POLL_MS : 0;
+  var n = Object.keys(S.rb).length + (w ? 1 : 0); if (n !== S.busySaid) { S.busySaid = n; toApp({ type: 'busy', n: n }); }   // 0이 될 때까지 앱이 잠겨도 이 창을 숨겨 둔다
+  if (!ms) return;
+  tickT = setTimeout(function () { if (Date.now() - S.at >= ms - 500) load(w ? S.id : null); else tick(); }, Math.max(500, ms - (Date.now() - S.at)));
+}
+
+/* ══════════ 보내기 ══════════ */
+function keep(it) { S.mine[it.id] = it; S.log = S.log.map(function (l) { return l.id === it.id ? it : l; }); }
+function go(p) {
+  if (!good(p) || S.rb[p] || S.lk[p]) return;
+  var w = say(p), id = readId(), n = $('num'), l = lastSent(p);
+  if (!id) { toast('앱을 다시 열고 눌러 주세요'); return; }
+  S.id = id; S.rb[p] = w; if (document.activeElement === n) n.select(); redraw(); tick();
+  (w.chk ? check(last(p), id) : send(p, id, l)).then(null, function () { toast('다시 눌러 주세요'); }).then(function () {
+    delete S.rb[p]; S.lk[p] = 1; if (norm(S.raw) === p) S.fresh = true;
+    redraw(); tick(); setTimeout(function () { delete S.lk[p]; paint(); }, LOCK_MS);
+  });
+}
+// 답을 못 받으면 같은 작업번호로 다시(서버가 그 번호를 기억해 두 번 안 보낸다). 끝내 못 받으면 「확인하지 못했어요」
+function send(p, id, l) {
+  var j = jobId(), t0 = Date.now(), at = clock(), body = { j: j, p: p, seen: l ? l.id : '', seenAt: l ? l.at : 0, from: '적음' }, miss = 0;
+  function lost() { if (S.log.some(function (l) { return l.id === j && l.s !== 'ing'; })) return; keep({ id: j, p: p, at: at, by: S.me, s: 'unk' }); }
+  function once() {
+    return call('nf_send', body, SEND_MS, id).then(function (r) { return r && (r.ok || (r.error && r.error !== 'server')) ? r : null; }, function () { return null; }).then(function (r) {
+      if (!r) { if (++miss >= 3) return lost(); return wait(miss * 2000).then(once); }
+      if (!r.ok) {
+        if (r.error === 'testonly') toast('시험 중이라 대표님 번호로만 보낼 수 있어요');
+        else { toast('지금은 보낼 수 없어요. 앱을 다시 열어 주세요'); if (r.error === 'off' || r.error === 'auth') goOff(); }
+        return;
+      }
+      if (r.r === 'ing') return Date.now() - t0 > 170000 ? lost() : wait(4000).then(once);
+      if (r.r === 'taken') { if (clock() - r.it.at >= NOW_MS) toast('이미 보낸 기록이 있어서 이번에는 안 보냈어요'); }
+      else if (!S.me) S.me = r.it.by;
+      keep(r.it);
+      if (r.it.by === '자동') { S.n = ''; load(); }
+    });
+  }
+  return once();
+}
+function check(l, id) {
+  var n = 0;
+  function once() {
+    return call('nf_check', { j: l.id }, READ_MS, id).then(function (r) {
+      if (r && r.error === 'input') {   // 서버에 그 줄이 없음 = 인터넷이 끊겨 안 갔다. 줄을 거두고 목록을 새로(그사이 다른 분이 보냈으면 그 줄이 보이게)
+        delete S.mine[l.id]; S.log = S.log.filter(function (x) { return x.id !== l.id; }); S.n = '';
+        S.then = function () { if (!lastSent(l.p)) toast('보내지지 않았어요. 다시 눌러 주세요'); };   // 다른 분이 보내셨으면 누르라고 하지 않는다
+        load(); return;
+      }
+      if (r && r.error && r.error !== 'server') { toast(r.error === 'testonly' ? '시험 중이라 대표님 번호만 확인할 수 있어요' : '지금은 확인할 수 없어요. 앱을 다시 열어 주세요'); if (r.error === 'off' || r.error === 'auth') goOff(); return; }
+      if (r && r.ok) { keep(r.it); if (!r.wait) return; }
+      if (++n < 4) return wait(9000).then(once);
+    }, function () { if (++n < 3) return wait(3000).then(once); toast('확인하지 못했어요. 잠시 뒤 다시 눌러 주세요'); });
+  }
+  return once();
+}
+
+/* ══════════ 손 ══════════ */
+function setRaw(v, pick) { S.raw = v; S.fresh = false; S.shut = false; S.short = false; if (pick) { $('num').value = v; redraw(); } else fromTyping(); }
+$('app').addEventListener('click', function (e) {
+  var a = e.target.closest('.act'), r = e.target.closest('[data-pick]');
+  if ((a || (r && e.detail)) && performance.now() < S.quiet) return;
+  if (a) { if (!a.disabled) go(norm(S.raw)); }
+  else if (r) setRaw(fmt(r.dataset.pick), true);
+  else if (e.target.id === 'dim') { S.shut = true; list(true); }
+  else if (e.target.id === 'retry') { S.err = false; load(); redraw(); }
+  else if (e.target.closest('#clr')) { $('num').value = ''; setRaw(''); $('num').focus({ preventScroll: true }); }
+  else if (e.target.id === 'num') { if (S.fresh) { S.fresh = false; e.target.select(); } if (S.shut) { S.shut = false; list(true); } }
+});
+$('num').addEventListener('input', function (e) {
+  var i = e.target, v = i.value;
+  // 숫자만 적힌 칸은 하이픈을 넣어 준다. 가운데를 고치는 중이거나 한글이면 건드리지 않는다
+  if (!e.isComposing && /^[\d\s+()-]+$/.test(v) && i.selectionStart === v.length && e.inputType !== 'deleteContentBackward') { var d = norm(v); if (/^01/.test(d) && d.length <= 11) { v = part(d); i.value = v; } }
+  setRaw(v);
+});
+document.addEventListener('keydown', function (e) {
+  var t = e.target;
+  if (e.repeat && (e.key === 'Enter' || e.key === ' ') && t.closest && t.closest('.act')) { e.preventDefault(); return; }   // 꾹 누름 = 한 번
+  if (e.key === 'Escape') { if ($('sw').classList.contains('on')) { S.shut = true; list(true); e.preventDefault(); } else if (back()) e.preventDefault(); return; }
+  if ((e.key === 'Enter' || e.key === ' ') && t.matches && t.matches('.r[data-pick]')) { e.preventDefault(); if (!e.repeat) setRaw(fmt(t.dataset.pick), true); return; }
+  if (e.key !== 'Enter' || e.isComposing || e.repeat || t.id !== 'num') return;
+  var w = state(), d = norm(S.raw);
+  if (!w && /^01/.test(d) && d.length >= 8 && d.length < 11) { S.short = true; fromTyping(); return; }
+  if (w && w.b && !w.w && !w.chk && !S.rb[d] && !S.lk[d]) go(d); else if (S.fresh) { S.fresh = false; t.select(); }   // 엔터로 나가는 것은 처음 보내는 번호와 못 보낸 번호만
+});
+$('ls').addEventListener('scroll', fade); $('hs').addEventListener('scroll', fade); window.addEventListener('resize', fade);
+function back() { if (S.raw) { $('num').value = ''; setRaw(''); return true; } return false; }
+$('appBack').addEventListener('click', function () { if (!back()) toApp({ type: 'back' }); });
+$('appMenu').addEventListener('click', function () { toApp({ type: 'menu' }); });
+if (HOSTED) {   // PC 프로그램 = 창 닫기와 위 12px 잡고 옮기기(result/와 같음)
+  $('hostMin').style.display = 'flex'; $('hostMin').addEventListener('click', function () { toApp({ type: 'close' }); });
+  var cur = document.createElement('style'), curOn = false; document.documentElement.appendChild(cur);
+  var setCur = function (v) { if (v === curOn) return; curOn = v; cur.textContent = v ? '*{cursor:move !important}' : ''; };
+  document.addEventListener('mousemove', function (e) { setCur(e.clientY <= 12); }, true);
+  document.addEventListener('mouseleave', function () { setCur(false); }, true);
+  document.addEventListener('mousedown', function (e) { if (e.button !== 0 || e.clientY > 12) return; e.preventDefault(); e.stopPropagation(); toApp({ type: 'edge' }); }, true);
+}
+window.addEventListener('message', function (e) {
+  if (!EMBED || e.source !== parent || e.origin !== location.origin) return;
+  var d = e.data || {}; if (d.tf !== 'nf') return;
+  if (d.type === 'vis') { S.vis = !!d.on; if (S.vis) { redraw(); if (Date.now() - S.at > 5000) load(); else tick(); if (matchMedia('(pointer:fine)').matches) $('num').focus({ preventScroll: true }); } }
+  if (d.type === 'dot') $('menuDot').classList.toggle('on', !!d.on);
+  if (d.type === 'hwback') { if (!back()) toApp({ type: 'back' }); }
+});
+document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+if (EMBED) { fromTyping(); load(); }
+</script>
+</body>
+</html>
