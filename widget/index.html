@@ -333,7 +333,7 @@ var act = null, actAt = 0;
      그래서 08-15에 배포한 알약 수정이 **그 PC에서 한 번도 실행되지 않은 채** "아직도 안 고쳐졌다"가 됐다.
      ⇒ 날짜가 바뀌면 알약이 스스로 다시 읽는다. 자정=세션 종료 규칙과 이미 같은 결이라 잃는 것도 없다
        (act가 없을 때만 = 아무도 쓰는 중이 아닐 때만). 호스트는 `ready`에 auth·앱상태를 다시 밀어준다. */
-var PILL_VER = 'v236';                    // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
+var PILL_VER = 'v237';                    // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
 function ymdLocal(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 var BOOT_DAY = ymdLocal();
 var ACT_IDLE_MS = 60 * 60 * 1000;
@@ -396,6 +396,7 @@ function startActSession(r){
        ⚠️알약은 사무실 PC 전용이라 "폰은 영구 세션(att_day 안 찍음)" 규칙과 충돌하지 않는다. */
     localStorage.setItem('att_day', ymdLocal());
   } catch (e) { }
+  if (r.inq && r.inq.sig) skOut(r.inq, r.inq.role + '|' + (r.inq.emp || ''));   // 앞 분이 연 스케줄표가 남아 있으면 끝낸다
   toHost({ type:'auth', token: r.token, emp: r.emp });
 }
 /* 세션 종료 — 퇴근·유휴 1시간. **앱도 같이 잠근다**(다음 사람은 앱에서도 PIN부터)
@@ -405,6 +406,20 @@ function startActSession(r){
 /* 손길 기록(10-10) — 앱 유휴 잠금의 기준 att_seen을 **도장 세션이 살아 있을 때만** 같이 적는다(앱 index.html 유휴 절).
    ⚠️로그아웃 상태에서 알약을 눌러 키패드만 연 것은 안 센다 — 그러면 앞사람 세션의 1시간이 남의 손길로 늘어난다. */
 function seenNow(){ try { localStorage.setItem('att_seen', String(Date.now())); } catch (e) { } }
+/* 스케줄표(12-31): 이 PC에서 앞 분이 연 스케줄표 탭을 끝낸다 — 앱 index.html skOut, skBye와 같은 저장소 셋(att_skpc, att_skwho, att_skbye)을 쓴다. 규칙과 까닭은 거기.
+   여기서 못 전하면 att_skbye에 남아, 다음에 로그인한 앱이 전한다. 한 시간 잠금(endActSession)에서는 부르지 않는다(스케줄표에서 일하는 중일 수 있다) */
+var SK_GAS = 'https://script.google.com/macros/s/AKfycbwN0nDpTcaN3zT8LFrFN0klaBRVrOroXFXdrtIGJKZV5lYNken-Juh4LisL4sHkcDLqpg/exec';
+function skInq(){ try { var o = JSON.parse(localStorage.getItem('att_inq') || 'null'); return o && o.sig ? o : null; } catch (e) { return null; } }
+function skOut(inq, keep, only){   // keep = 이분이 연 것이면 그대로 둔다(로그인할 때) / only = 이분이 연 것만(퇴근)
+  try {
+    var pc = localStorage.getItem('att_skpc'), who = localStorage.getItem('att_skwho'); if (!pc || !who || (only && who !== only) || (keep ? who === keep : who.indexOf('staff|') !== 0)) return;
+    localStorage.setItem('att_skbye', ((localStorage.getItem('att_skbye') || '') + ' ' + pc).trim().split(' ').slice(-10).join(' ')); localStorage.removeItem('att_skpc'); localStorage.removeItem('att_skwho');
+    if (!inq) return;
+    fetch(SK_GAS, { method: 'POST', body: JSON.stringify({ a: 'sk_bye', inq: inq, pc: [pc] }) }).then(function(r){ return r.json(); }).then(function(r){
+      if (!r || !r.ok) return; var left = (localStorage.getItem('att_skbye') || '').split(' ').filter(function(x){ return x && x !== pc; }); if (left.length) localStorage.setItem('att_skbye', left.join(' ')); else localStorage.removeItem('att_skbye');
+    }).catch(function(){ });
+  } catch (e) { }
+}
 function endActSession(){
   act = null; actAt = 0;
   try { localStorage.setItem('att_locked', '1'); } catch (e) { }
@@ -468,6 +483,7 @@ if (window.chrome && window.chrome.webview) {
     // ⚠️사람이 바뀌면(공용 PC 계정 전환) 옛 사람의 화면을 들고 있지 않는다 — 다음 조회가 올 때까지
     //   남의 근무 시간이 알약에 떠 있게 된다. 도장 세션(act)도 그 사람 것이므로 같이 버린다.
     if (m.type === 'auth')    { var pe = auth && auth.emp; auth = m.token ? { token: m.token, emp: m.emp || 'hyeona' } : null;
+                                if (!auth && pe) skOut(skInq());   // 트레이 로그아웃 — 아래 inqDrop이 서명을 지우기 전에
                                 if (!auth || auth.emp !== pe) { snap = null; act = null; actAt = 0; inqDrop('att_inq'); tAuthAt = auth ? performance.now() : 0; }
                                 if (!auth && pe) signedOut();
                                 diag('auth 받음 ' + (auth ? ('O emp=' + auth.emp) : 'X(세션 없음)')); fetchTick(); }
@@ -950,7 +966,7 @@ function punch(kind, bye){
       // ⭐세션 종료는 **서버가 받았다고 답한 뒤**(07-31). 낙관적으로 먼저 끝냈더니 실패했을 때
       //   PIN 화면으로 떨어져 **이유를 보여줄 자리가 없었다**(`pErr`는 도장 화면 안에 있다).
       //   앱도 완료 인터랙션 뒤 1.5초에 잠그므로 "퇴근 도장 즉시 종료"(확정 결정 ①)와 어긋나지 않는다.
-      if (kind === 'out') { outPending = false; endActSession(); }
+      if (kind === 'out') { outPending = false; endActSession(); skOut(skInq() || (r.tick && r.tick.inq), '', 'staff|' + who); }
       // 🚀서버가 최신 상태를 함께 줬으면 **다시 물어보지 않는다**(GAS 왕복 하나 = 약 2초, 2026-08-06 실측).
       //   못 받았으면(구 서버·조립 실패) 예전처럼 한 번 더 묻는다 — 안전한 실패.
       if (r.tick && r.tick.ok) {

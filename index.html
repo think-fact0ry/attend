@@ -1560,14 +1560,18 @@ function csVis(on) {
 /* ── 스케줄표(12-29) = 새 탭(schedule/). PC 프로그램은 새 창을 바깥 브라우저로 넘기고 그 브라우저엔 이 앱의 서명이 없다 → 한 번만 쓰는 번호를 만들어
    새 탭 주소(# 뒤)에 싣고, 같은 번호를 서명과 함께 서버에 맡긴다. 새 탭이 번호를 내고 자기 열쇠를 받는다(2분, 한 번). 서명은 주소에 안 싣는다.
    칸 = 자격(문의 채팅과 같음: 보기 서명, 또는 출근 중인 행정) + 서버 답 「메뉴」. 서버가 받지 않는 분이면 칸 없음(10분마다 다시 물음)
-   행정이 퇴근하거나 로그아웃하면 서버가 그분 열쇠를 거둔다(skBye) — 같이 쓰는 PC에 남은 탭에서 다음 분이 앞 분 이름으로 적지 않게. 자리를 비워 잠긴 것은 안 거둔다(스케줄표에서 일하는 중일 수 있다) ── */
+   행정이 퇴근하거나 로그아웃하면, 또 다른 분이 이어서 로그인하면 이 PC에서 연 스케줄표를 모두 끝낸다(skOut) — 남은 탭에서 다음 분이 앞 분 이름으로 적지 않게. 자리를 비워 잠긴 것은 안 끝낸다(스케줄표에서 일하는 중일 수 있다).
+   att_skpc = 이 PC의 번호(열쇠가 여기 묶인다), att_skwho = 연 분, att_skbye = 끝내 달라고 아직 못 전한 번호들(다음에 로그인한 서명으로라도 전한다). 알약(widget)도 같은 셋을 쓴다 ── */
 var SK_GAS = 'https://script.google.com/macros/s/AKfycbwN0nDpTcaN3zT8LFrFN0klaBRVrOroXFXdrtIGJKZV5lYNken-Juh4LisL4sHkcDLqpg/exec';
-var skUi = { on: null, ask: false, at: 0, sig: '', who: '' };
+var skUi = { on: null, ask: false, at: 0, sig: '', who: '', bye: 0 };
 function skAsk(o) { return fetch(SK_GAS, { method: 'POST', body: JSON.stringify(o) }).then(function (r) { return r.json(); }); }
 function skSync() {
   if (!skUi) return;
   var ok = inqAllowed(), id = inqIdApp(), view = !!id && id.role === 'viewer', may = !!id && (ok === true || (ok === null && menuOk() === 'guess')), who = id ? id.role + '|' + (id.emp || '') : '';
-  if (who !== skUi.who) { skUi.who = who; skUi.on = null; skUi.ask = false; skUi.at = 0; }   // 다른 분이 로그인했다 = 앞 분이 받은 답은 안 쓴다
+  if (who !== skUi.who) { skUi.who = who; skUi.on = null; skUi.ask = false; skUi.at = skUi.bye = 0; }   // 다른 분이 로그인했다 = 앞 분이 받은 답은 안 쓴다
+  if (id && store.token && !localStorage.getItem('att_locked') && (view ? !!(state.db && state.db.inqViewer) : id.emp === store.emp)) {   // 출근을 누르기 전이라도 로그인했으면
+    var opened = localStorage.getItem('att_skwho'); if (opened && opened !== who) skOut(opened); skBye(id);
+  }
   if (!may) skUi.on = null;
   if (!view) skWipe();
   if (id && ok === true && skUi.on !== true && !skUi.ask && Date.now() - skUi.at > 600000) {
@@ -1588,12 +1592,20 @@ function skSeed(id) {
     try { localStorage.setItem('att_sk_see', JSON.stringify({ f: 1, w: r.w, n: r.n, rows: r.rows })); } catch (e) { }
   }, function () { });
 }
-function skBye() { var id = inqIdApp(); if (id && id.role === 'staff' && menuMem().sk) skAsk({ a: 'sk_bye', inq: id }).catch(function () { }); }   // 못 닿아도 자정에는 끝난다
+// 이 PC에서 who가 연 스케줄표를 끝낸다 = 번호를 「전할 것」으로 옮기고 새로 만들게 한다(늦게 닿아도 새로 연 것은 안 끊긴다)
+function skOut(who) { try { var pc = localStorage.getItem('att_skpc'); if (!pc || localStorage.getItem('att_skwho') !== who) return; localStorage.setItem('att_skbye', ((localStorage.getItem('att_skbye') || '') + ' ' + pc).trim().split(' ').slice(-10).join(' ')); localStorage.removeItem('att_skpc'); localStorage.removeItem('att_skwho'); skUi.bye = 0; } catch (e) { } }
+function skBye(id) {   // 전할 것이 있으면 보낸다. 못 닿으면 15초 뒤 다시(skSync가 부름), 끝내 못 닿아도 행정 열쇠는 자정에 끝난다
+  var s = localStorage.getItem('att_skbye'); if (!s || !id || Date.now() - skUi.bye < 15000) return; skUi.bye = Date.now(); var L = s.split(' ');
+  fetch(SK_GAS, { method: 'POST', keepalive: true, body: JSON.stringify({ a: 'sk_bye', inq: id, pc: L }) }).then(function (r) { return r.json(); }).then(function (r) { if (!r || !r.ok) return; var left = (localStorage.getItem('att_skbye') || '').split(' ').filter(function (x) { return x && L.indexOf(x) < 0; }); if (left.length) localStorage.setItem('att_skbye', left.join(' ')); else localStorage.removeItem('att_skbye'); }).catch(function () { });
+}
+function skLeave(id) { if (id && id.role === 'staff') { skOut('staff|' + id.emp); skBye(id); } }   // 퇴근, 로그아웃
 function skOpen() {
   var id = inqIdApp(); if (!id || inqAllowed() === false) return;
   var a = new Uint8Array(32); crypto.getRandomValues(a); var c = btoa(String.fromCharCode.apply(null, a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), n = 0;
+  var who = id.role + '|' + (id.emp || ''), was = localStorage.getItem('att_skwho'); if (was && was !== who) { skOut(was); skBye(id); }
+  var pc = localStorage.getItem('att_skpc'); if (!pc) { pc = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(8)), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); localStorage.setItem('att_skpc', pc); } localStorage.setItem('att_skwho', who);
   window.open('./schedule/#c=' + c, '_blank', 'noopener');
-  (function send() { skAsk({ a: 'sk_code', inq: id, c: c }).then(function (r) { if (!r || !r.ok) again(); }, again); function again() { if (++n < 4) setTimeout(send, 1500); } })();
+  (function send() { skAsk({ a: 'sk_code', inq: id, c: c, pc: pc }).then(function (r) { if (!r || !r.ok) again(); }, again); function again() { if (++n < 4) setTimeout(send, 1500); } })();
 }
 // 폰 등록 화면(10-18) — 「문의 채팅」 화면 안. 머리는 연차 내역과 같은 3칸(← 제목 ≡). 열쇠를 받으면 inqSync가 지우고 받은함을 띄운다
 function inqRegShow(on) {
@@ -2254,7 +2266,7 @@ function doPunch(kind, timeHm) {
   //   서버 응답(왕복 1.5~2초)을 기다리지 않고 완료 오버레이가 끝나는 타이밍(1.5s)에 바로 잠근다(낙관적 잠금).
   //   응답은 뒤에서 도착 — 성공=무시(다음 로그인 sync가 진실), 실패=잠금 화면 위 토스트로 알림.
   var lockAfter = (kind === 'out' && c && c.deviceOk && c.anyPinSet);
-  if (kind === 'out') skBye();
+  if (kind === 'out') skLeave(inqIdApp());   // 누르는 순간: 1.5초 뒤 잠기면 PC 프로그램이 이 창을 닫아 버려서, 답을 기다리면 못 보낸다. 퇴근이 실패하면 메뉴에서 스케줄표를 다시 열면 된다(적던 글은 남는다)
   if (lockAfter) setTimeout(lockNow, 1500);
   // resync=true: 서버 도달 여부가 불확실한 실패(응답 유실) — 서버에 이미 기록됐는데 화면만 되돌아가면
   //   화면과 원장이 어긋난다 → 서버를 다시 읽는다. 서버가 명시적으로 거절한 경우(!r.ok)는 기록이 없으니 로컬 롤백으로 충분.
@@ -3861,7 +3873,7 @@ function loadMe() {
     : '<div class="anote" style="margin-top:0">이 기기는 로그인 상태가 계속 유지돼요.</div>';
   if ($('lockGo')) $('lockGo').addEventListener('click', function () {
     openConfirm('로그아웃 할까요?', '다음 분은 출퇴근 비밀번호로 들어와요.', '로그아웃', function () {
-      skWipe(); skBye();
+      skWipe(); skLeave(inqIdApp());
       try { localStorage.setItem('att_bye', '1'); } catch (e) { }   // 버튼으로 나감 = 한유성 문의 알림도 멈춤(알약 inqBye — 유휴 잠금과 구별, 10-12). 로그인하면 지움
       showDone('로그아웃했어요', '다음 분은 비밀번호로 들어와요'); setTimeout(lockNow, 1400);
     });
