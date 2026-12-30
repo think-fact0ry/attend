@@ -540,6 +540,12 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 .gnfoot{margin-top:auto;padding-top:14px}
 /* 낮은 창에서도 버튼이 안 잘리게 아래에 붙인다. 첫 화면은 이 알림 카드가 있을 때만(없으면 옛 그대로) */
 .gnfoot,#gnTop:not(:empty) ~ .punch,#gnDone:not(:empty) ~ .punch{position:sticky;bottom:0;z-index:5;background:#fff;padding-bottom:calc(20px + env(safe-area-inset-bottom));margin-bottom:calc(-20px - env(safe-area-inset-bottom))}
+/* 첫 화면 스크롤 표시 = 연한 회색(12-31 유성 「스크롤 ui 연한 회색으로 걸어줘」, docs/1 §4.13-6 회색 값). 알림이 많아 넘칠 때만: 아래 = 버튼 줄 바로 위(버튼 줄이 안 붙는 날은 창 맨 아래), 위 = 이름 줄 바로 밑. 켜고 끄기 = mainFade() */
+#mFade{position:sticky;bottom:var(--mfb,0px);height:0;flex:none;z-index:4;pointer-events:none}
+#mFade::before,#s-main>.hd::after{content:'';position:absolute;height:24px;pointer-events:none;opacity:0;transition:opacity .2s}
+#mFade::before{left:-24px;right:-24px;bottom:0;background:linear-gradient(to bottom,rgba(25,31,40,0) 0%,rgba(25,31,40,.028) 100%),linear-gradient(to bottom,rgba(25,31,40,0) 58%,rgba(25,31,40,.058) 100%)}
+#s-main>.hd::after{left:0;right:0;top:100%;background:linear-gradient(to top,rgba(25,31,40,0) 0%,rgba(25,31,40,.028) 100%),linear-gradient(to top,rgba(25,31,40,0) 58%,rgba(25,31,40,.058) 100%)}
+#s-main.more #mFade::before,#s-main.moreTop>.hd::after{opacity:1}
 .gncnt{min-width:38px;text-align:right;font-size:var(--fs-sm);font-weight:600;color:var(--g600);font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.gnk.out{display:none}.gnk.in{animation:none}}
 
@@ -844,6 +850,7 @@ table.at{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
         <button class="btn fill" id="btnOut">퇴근</button>
       </div>
       <div class="viewonly" id="viewOnly" style="display:none">출근은 회사 컴퓨터에서 찍어요<br>퇴근과 휴가 신청은 여기서도 할 수 있어요</div>
+      <div id="mFade" aria-hidden="true"></div>
     </div>
   </section>
 
@@ -4083,6 +4090,22 @@ $('gnGo').addEventListener('keydown', function (e) { if (e.repeat) e.preventDefa
   if (Date.now() < gn.lock && $('s-main').classList.contains('on') && e.target.closest('#punchRow')) { e.preventDefault(); e.stopImmediatePropagation(); }
 }, true); });
 $('gnTop').addEventListener('click', function (e) { if (e.target.closest('#gnSee')) gnStart(); });
+/* ── 첫 화면 스크롤 표시(12-31) ── 넘치는 쪽이 창(폰, 좁은 창)일 수도, 화면 칸(PC 폰 목업)일 수도 있어 그때그때 고른다.
+   감시는 내용이 바뀌는 칸에만 건다(띠 클래스를 붙이는 #s-main에 걸면 스스로를 다시 깨운다) */
+function mainFade() {
+  var s = $('s-main'); if (!s.classList.contains('on')) return;
+  var inner = /auto|scroll/.test(getComputedStyle(s).overflowY), e = inner ? s : document.scrollingElement, p = $('punchRow');
+  var m = e.scrollHeight - e.clientHeight, y = e.scrollTop, stick = p.offsetHeight && getComputedStyle(p).position === 'sticky';
+  $('mFade').style.setProperty('--mfb', (stick ? p.offsetHeight : 0) + 'px');
+  s.classList.toggle('more', m > 2 && y < m - 2);
+  s.classList.toggle('moreTop', m > 2 && y > 2);
+}
+(function () {
+  var s = $('s-main'), t = 0, later = function () { if (!t) t = requestAnimationFrame(function () { t = 0; mainFade(); }); };
+  s.addEventListener('scroll', mainFade, { passive: true }); window.addEventListener('scroll', mainFade, { passive: true }); window.addEventListener('resize', later);
+  if (window.ResizeObserver) { var o = new ResizeObserver(later); ['heroVal', 'gnTop', 'cardsWrap', 'gnDone', 'punchRow'].forEach(function (i) { o.observe($(i)); }); o.observe(s); }
+  later();
+})();
 $('gnDone').addEventListener('click', function (e) {
   var b = e.target.closest('[data-gn]'); if (!b) return;
   var a = gn.list.filter(function (x) { return x.id === b.dataset.gn; })[0]; if (!a) return;
