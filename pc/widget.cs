@@ -49,7 +49,7 @@ static class Cfg {
     // ── 판 번호·자동 업데이트(2026-10-09, 문의 알리미 1-c — 유성 「업데이트해도 재설치 안 하게」) ──
     //   ⚠️이 파일을 고치면 **SHELL_VER를 올리고** `node tools/위젯배포/publish.js`로 올린다(안 올리면 스크립트가 거부).
     //   각 PC가 6시간마다 attend/pc/ver.txt를 보고, 서명이 맞는 더 높은 판이면 받아서 **그 PC에서 만들고** 쉬는 틈에 바꿔 끼운다.
-    public const int SHELL_VER = 11;   // 11 = 새 판이 기다리는데 알약이 펼쳐진 채 1분 손을 안 대면 접어 달라고 함(fold) 12-22 / 10 = 알약 비밀번호를 키보드로(keys — 눌러서 연 비밀번호 화면만 키보드를 받고, 접히면 쓰던 창으로 돌려줌) 12-22 / 9 = 최소화했다 되돌릴 때마다 앱 창이 38px씩 커지던 것 12-22 / 8 = 앱 창이 가려졌나를 알약에 알림(appwin front) + close-app — 보이면 「행정앱 닫기」, 가려졌거나 최소화면 「행정앱 열기」 = 앞으로 12-22 / 7 = 상담일지 초안 메뉴에서만 창 넓힘(wide/narrow — 왼쪽 끝 고정, 오른쪽으로, 넓힌 채 닫아도 좁은 폭으로 기억) 12-20 / 6 = 늦은 퇴근 물음이 알약 자리에서 커짐(state grow, caps grow) 11-04 / 5 = 자동 실행 바로가기 --startup(부팅 때 앱 창이 혼자 뜨던 것) 10-24 / 4 = 문의 알림(소리·두 번 흔들림·미리보기)·앱 열기(닫지 않음)·이름 「생각공작소」 10-10 / 3 = 알약 배율(125%·150% PC에서 잘림) 10-09
+    public const int SHELL_VER = 15;   // 15 = 알약의 스케줄표 칸이 스케줄표 창을 바로 엶(sched) 12-31 / 14 = 알림창 점 색(notify dot, 등급 = 초록) 12-30 / 13 = 스케줄표 창의 윈도우 제목 줄(─ □ ×)을 없앰, 화면이 못 뜨면 돌아옴 12-29 / 12 = 스케줄표는 크롬이 아니라 우리 창(SchedWin)으로 + 앱 창은 늘 최소폭으로 열림(자리와 높이만 기억 — 넓혀 둔 폭으로 다시 열리면 폰 목업으로 시작했다) 12-29 / 11 = 새 판이 기다리는데 알약이 펼쳐진 채 1분 손을 안 대면 접어 달라고 함(fold) 12-22 / 10 = 알약 비밀번호를 키보드로(keys — 눌러서 연 비밀번호 화면만 키보드를 받고, 접히면 쓰던 창으로 돌려줌) 12-22 / 9 = 최소화했다 되돌릴 때마다 앱 창이 38px씩 커지던 것 12-22 / 8 = 앱 창이 가려졌나를 알약에 알림(appwin front) + close-app — 보이면 「행정앱 닫기」, 가려졌거나 최소화면 「행정앱 열기」 = 앞으로 12-22 / 7 = 상담일지 초안 메뉴에서만 창 넓힘(wide/narrow — 왼쪽 끝 고정, 오른쪽으로, 넓힌 채 닫아도 좁은 폭으로 기억) 12-20 / 6 = 늦은 퇴근 물음이 알약 자리에서 커짐(state grow, caps grow) 11-04 / 5 = 자동 실행 바로가기 --startup(부팅 때 앱 창이 혼자 뜨던 것) 10-24 / 4 = 문의 알림(소리·두 번 흔들림·미리보기)·앱 열기(닫지 않음)·이름 「생각공작소」 10-10 / 3 = 알약 배율(125%·150% PC에서 잘림) 10-09
     public const string PC_URL = "https://think-fact0ry.github.io/attend/pc/";
     // 서명 확인용 **공개** 열쇠(RSA 3072). 비밀 열쇠는 레포 밖(유성 노트북 %USERPROFILE%\.saenggak\pc-sign.pem) —
     //   깃허브 계정만 털려서는 가짜 판을 못 만든다. 열쇠를 바꾸면 이 줄이 바뀌므로 전 PC 재설치 1회.
@@ -64,7 +64,9 @@ static class Cfg {
     //   돌려줘 위젯을 재시작해도 옛 코드가 떴다(sw network-first의 fetch도 HTTP 캐시를 탄다).
     //   URL이 매번 유니크하면 캐시 미스가 확정이라 상주 문서가 항상 신선하다.
     public static string Bust(string url) {
-        return url + (url.IndexOf('?') >= 0 ? "&" : "?") + "b=" + DateTime.Now.Ticks;
+        int h = url.IndexOf('#');   // # 뒤에 붙이면 그 값이 깨진다(스케줄표의 한 번 쓰는 번호, 12판)
+        string tail = h >= 0 ? url.Substring(h) : "", u = h >= 0 ? url.Substring(0, h) : url;
+        return u + (u.IndexOf('?') >= 0 ? "&" : "?") + "b=" + DateTime.Now.Ticks + tail;
     }
 }
 
@@ -103,6 +105,9 @@ static class Native {
     // 앱 창 가장자리 인셋(③ 08-01) — 시스템 프레임 두께를 그대로 쓴다(96dpi=8px, 그중 7px는 화면에 안 보이는 영역)
     public const int SM_CXFRAME = 32, SM_CYFRAME = 33, SM_CXPADDEDBORDER = 92;
     [DllImport("user32.dll")] public static extern int GetSystemMetrics(int i);
+    [DllImport("user32.dll")] static extern int GetSystemMetricsForDpi(int i, uint dpi);
+    public static int MetricOf(IntPtr h, int i) { try { return GetSystemMetricsForDpi(i, (uint)GetDpiForWindow(h)); } catch (EntryPointNotFoundException) { return GetSystemMetrics(i); } }   // 그 창이 있는 모니터의 배율로(모니터마다 배율이 다를 때)
+    public static bool TaskbarHides() { var d = new APPBARDATA(); d.cbSize = Marshal.SizeOf(typeof(APPBARDATA)); return (SHAppBarMessage(4, ref d).ToInt64() & 1) != 0; }   // 4 = ABM_GETSTATE, 1 = 작업 표시줄 자동 숨김
     // 마지막 입력(키보드·마우스) 시각 — 업데이트를 사람이 안 쓰는 틈에만 적용하려고(1-c)
     [StructLayout(LayoutKind.Sequential)] public struct LASTINPUTINFO { public uint cbSize; public uint dwTime; }
     [DllImport("user32.dll")] public static extern bool GetLastInputInfo(ref LASTINPUTINFO p);
@@ -117,11 +122,32 @@ static class Native {
     [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, int msg, IntPtr wp, IntPtr lp);
     public static readonly IntPtr HWND_BROADCAST = new IntPtr(0xFFFF);
 
+    // 이 창만 막는 물음(12판). WinForms MessageBox는 같은 프로그램의 창을 전부 막아, 물음이 떠 있는 동안 알약으로 퇴근도 못 한다
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int MessageBoxW(IntPtr h, string text, string title, int type);
+    // 창마다 다른 작업 표시줄 이름(12판). 안 나누면 고정해 둔 「생각공작소」 아이콘이 행정앱을 열지 않고 떠 있는 스케줄표를 올린다
+    [ComImport, Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IPropertyStore { void GetCount(out uint n); void GetAt(uint i, out PropKey k); void GetValue(ref PropKey k, out PropVar v); void SetValue(ref PropKey k, ref PropVar v); void Commit(); }
+    [StructLayout(LayoutKind.Sequential)] struct PropKey { public Guid g; public uint id; }
+    [StructLayout(LayoutKind.Sequential)] struct PropVar { public ushort type, a, b, c; public IntPtr p, q; }
+    [DllImport("shell32.dll")] static extern int SHGetPropertyStoreForWindow(IntPtr h, ref Guid g, out IPropertyStore s);
+    public static void TaskbarId(IntPtr h, string id) {
+        IPropertyStore st = null; PropVar v = new PropVar();
+        try {
+            Guid g = typeof(IPropertyStore).GUID;
+            if (SHGetPropertyStoreForWindow(h, ref g, out st) != 0) return;
+            PropKey k = new PropKey(); k.g = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"); k.id = 5;   // PKEY_AppUserModel_ID
+            v.type = 31; v.p = Marshal.StringToCoTaskMemUni(id);   // VT_LPWSTR
+            st.SetValue(ref k, ref v);
+        } catch (Exception) { }   // 못 나눠도 창은 쓸 수 있다
+        finally { if (v.p != IntPtr.Zero) Marshal.FreeCoTaskMem(v.p); if (st != null) Marshal.ReleaseComObject(st); }
+    }
+
     // 창 겹침 보기(8판 Cover)
     public const int GW_HWNDPREV = 3, GWL_EXSTYLE = -20, DWMWA_EXTENDED_FRAME_BOUNDS = 9, DWMWA_CLOAKED = 14;
     [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr h, int cmd);
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
     [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
+    [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr h);
     [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int i);
     [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
     [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, int a, out int v, int s);
@@ -140,7 +166,8 @@ static class Cover {
         if (Native.DwmGetWindowAttribute(h, Native.DWMWA_EXTENDED_FRAME_BOUNDS, out r, 16) == 0 && r.right > r.left) return true;
         return Native.GetWindowRect(h, out r);
     }
-    public static bool Covered(IntPtr app, uint ownPid) {
+    // count = 우리 창이지만 보통 창처럼 세는 것(12판 스케줄표 창 — 넓어서 앱을 덮는다. 안 세면 알약이 「닫기」로 남아, 앱을 부르려다 닫는다)
+    public static bool Covered(IntPtr app, uint ownPid, IntPtr count = default(IntPtr)) {
         Native.RECT a, r;
         if (Native.IsIconic(app)) return true;   // 최소화 = 안 보임
         int mine;
@@ -153,7 +180,7 @@ static class Cover {
             if (!Native.IsWindowVisible(h) || Native.IsIconic(h)) continue;
             if ((Native.GetWindowLong(h, Native.GWL_EXSTYLE) & SKIP) != 0) continue;
             uint pid; Native.GetWindowThreadProcessId(h, out pid);
-            if (pid == ownPid) continue;
+            if (pid == ownPid && h != count) continue;
             int cloak;
             if (Native.DwmGetWindowAttribute(h, Native.DWMWA_CLOAKED, out cloak, 4) == 0 && cloak != 0) continue;
             if (!Rect(h, out r)) continue;
@@ -236,6 +263,37 @@ static class AppPos {
     public static void Save(int x, int y, int w, int h) {
         X = x; Y = y; W = w; H = h; Has = true;
         try { File.WriteAllText(File_(), x + "," + y + "," + w + "," + h); } catch (Exception) { }
+    }
+}
+
+// ── 스케줄표 창 자리·크기(12판) ─────────────────────────────────
+//   앱 창(AppPos)과 따로 기억한다 — 앱 창은 늘 최소폭이고 이 창은 넓게 쓴다. 최대화해 두었으면 다음에도 최대화로.
+static class SchedPos {
+    static string File_() { return Path.Combine(Cfg.DataDir(), "schedwin.txt"); }
+    public static bool Load(out Rectangle r, out bool max) {
+        r = Rectangle.Empty; max = false;
+        try {
+            string[] p = File.ReadAllText(File_()).Split(',');
+            int x, y, w, h;
+            if (p.Length != 5 || !int.TryParse(p[0], out x) || !int.TryParse(p[1], out y) || !int.TryParse(p[2], out w) || !int.TryParse(p[3], out h) || w < 200 || h < 200) return false;
+            r = new Rectangle(x, y, w, h); max = p[4].Trim() == "1";
+            return true;
+        } catch (Exception) { return false; }   // 파일이 없거나 깨졌으면 처음처럼
+    }
+    public static void Save(Rectangle r, bool max) {
+        try { File.WriteAllText(File_(), r.X + "," + r.Y + "," + r.Width + "," + r.Height + "," + (max ? "1" : "0")); } catch (Exception) { }
+    }
+}
+
+// ── 바깥 링크 → 기본 브라우저 ───────────────────────────────────
+//   ⚠️http/https만 연다. 구판은 받은 주소를 그대로 실행해 file:·임의 프로토콜로 **PC 프로그램을 띄울 수 있었다**
+//   (= 깃허브 계정이 사무실 PC 열쇠 — 2026-10-09 엄격 검토). 업데이트 서명은 이 구멍이 막혀야 의미가 있다.
+static class Outside {
+    public static void Open(string uri) {
+        Uri u;
+        if (Uri.TryCreate(uri, UriKind.Absolute, out u) && (u.Scheme == Uri.UriSchemeHttps || u.Scheme == Uri.UriSchemeHttp)) {
+            try { Process.Start(u.AbsoluteUri); } catch (Exception) { }
+        } else AppWin.EdgeLog("외부 열기 거절(웹 주소 아님): " + (u != null ? u.Scheme : "형식 오류"));
     }
 }
 
@@ -997,6 +1055,11 @@ class Pill : Form {
         };
     }
 
+    void Quit() {   // 스케줄표에 적던 글이 있으면 담고 나서 끈다(12판)
+        MethodInvoker off = delegate { tray.Visible = false; Application.Exit(); };
+        if (SchedOpen) sched.CloseThen(off); else off();
+    }
+
     void BuildTray() {
         var menu = new ContextMenu();
         menu.MenuItems.Add(new MenuItem("근태 열기", delegate { OpenApp(Cfg.APP_URL); }));
@@ -1009,9 +1072,7 @@ class Pill : Form {
         menu.MenuItems.Add(new MenuItem("로그아웃", delegate {
             Session.Clear(); PushAuth();
         }));
-        menu.MenuItems.Add(new MenuItem("끝내기", delegate {
-            tray.Visible = false; Application.Exit();
-        }));
+        menu.MenuItems.Add(new MenuItem("끝내기", delegate { Quit(); }));
         // 시험판에만 — 문의가 실제로 안 와도 4판 알림을 눈·귀로 확인한다(글은 데모 문장, 판정은 진짜와 같은 OnNotify를 탄다)
         if (Cfg.Test) {
             menu.MenuItems.Add(new MenuItem("-"));
@@ -1084,6 +1145,7 @@ class Pill : Form {
         // 작업표시줄(앱 창 버튼)도 같은 상태를 따라간다 — 유성 08-01 "근무전인데 체크표시야":
         //   exe에 박힌 아이콘(정적 A)은 바로가기·설치 폴더 몫이고, 열려 있는 창의 아이콘은 여기서 실시간 교체.
         if (app != null && !app.IsDisposed) { try { app.Icon = want; } catch (Exception) { } }
+        if (SchedOpen) { try { sched.Icon = want; } catch (Exception) { } }
     }
 
     void OnWebReady(object s, CoreWebView2InitializationCompletedEventArgs e) {
@@ -1145,6 +1207,11 @@ class Pill : Form {
         if (type == "close-app") { if (AppOpen) app.FadeClose(); return; }   // 8판: 알약 「행정앱 닫기」 — 토글이 아니라 닫기만(글자가 말한 그대로)
         if (type == "keys") { TakeKeys(); return; }   // 10판
         if (type == "notify") { OnNotify(j); return; }   // 4판: 새 문의·3분 지남 → 소리·미리보기·두 번 흔들림(판정 = Alert.Decide)
+        if (type == "sched") {   // 15판: 알약 맨 오른쪽 칸 → 스케줄표 창(앱을 거치지 않음). 주소에 한 번 쓰는 번호가 있어 로그에 안 쓴다(위 일반 로그의 꼬리는 m뿐). 우리 스케줄표 주소가 아니면 버린다
+            string to = J.Str(j, "url");
+            if (to != null && SchedWin.Is(to)) { bool fresh = J.Bool(j, "fresh"); BeginInvoke((MethodInvoker)delegate { if (fresh) FreshSched(to, this); else OpenSched(to, this); }); }
+            return;
+        }
         if (type == "need-auth") { Session.Clear(); return; }
         if (type == "alert") {   // 도장이 실패했을 때 — 위젯은 이미 접혀 있으므로 트레이 풍선으로 알린다
             try { tray.ShowBalloonTip(4000, Cfg.Title, J.Str(j, "msg"), ToolTipIcon.Warning); } catch (Exception) { }
@@ -1228,7 +1295,7 @@ class Pill : Form {
     //   우리가 못 떠올린 경로(크래시·예기치 못한 Dispose)까지 1초 안에 자동 교정된다.
     //   8판: front = 앱 창이 가려지지 않고 보인다 → 알약 글자 「닫기」, 아니면 「열기」(앞으로).
     static readonly uint OwnPid = (uint)Process.GetCurrentProcess().Id;
-    bool AppSeen() { try { return AppOpen && !app.IsGone() && !Cover.Covered(app.Handle, OwnPid); } catch (Exception) { return false; } }
+    bool AppSeen() { try { return AppOpen && !app.IsGone() && !Cover.Covered(app.Handle, OwnPid, SchedOpen ? sched.Handle : IntPtr.Zero); } catch (Exception) { return false; } }
     bool appOpenLast = false, appOpenSent = false, appSeenLast = false;
     public void PushAppState() {
         if (!ready) return;                                     // 페이지가 아직 없다 — ready에서 강제로 다시 부른다
@@ -1269,6 +1336,42 @@ class Pill : Form {
         PushAppState();   // 어느 경로로 열렸든(알약·트레이·작업표시줄 고정·두 번째 인스턴스) 알약 버튼이 '닫기'가 된다
     }
 
+    // ── 스케줄표 창(12판, 2026-12-29) ──
+    //   앱 창과 남남이다: 앱을 닫거나 퇴근해도 남고, 알약 「행정앱 열기, 닫기」도 이 창은 안 건드린다. 주소에 한 번 쓰는 번호가 있어 로그에 안 쓴다.
+    SchedWin sched;
+    public bool SchedOpen { get { return sched != null && !sched.IsDisposed; } }   // 최소화도 열린 것
+    // 15판: 앞 분 것이거나 퇴근으로 끝난 창이 남아 있으면 앞으로 내지 않고 바로 숨긴 뒤, 적던 글을 담게 하고 새로 연다(알약이 fresh로 알려 줌)
+    bool swapping = false;
+    void FreshSched(string url, Form near) {
+        if (Env == null || swapping) return;
+        if (!SchedOpen) { NewSched(url, near); return; }
+        swapping = true;
+        sched.LeaveNow(delegate { swapping = false; NewSched(url, near); });
+    }
+    public void OpenSched(string url, Form near) {
+        if (Env == null || swapping) return;
+        if (SchedOpen) {
+            SchedWin old = sched;
+            old.AskAlive(delegate (bool alive) {   // 열쇠가 끝났거나 못 연 화면은 새 번호로 다시 열어야 풀린다(화면이 「다시 눌러주세요」라고 한다)
+                if (sched != old && SchedOpen) return;   // 묻는 사이 다시 열렸다
+                if (alive && SchedOpen) { old.Front(); return; }
+                if (!old.IsDisposed) old.CloseNow();
+                NewSched(url, near);
+            });
+            return;
+        }
+        NewSched(url, near);
+    }
+    void NewSched(string url, Form near) {
+        SchedWin w = new SchedWin(Env, url, near != null && !near.IsDisposed ? Screen.FromControl(near) : Screen.FromControl(this));
+        sched = w;
+        w.FormClosed += delegate { if (sched == w) sched = null; PushAppState(); };
+        Log("스케줄표 창 열림");
+        w.Show();
+        SyncTrayIcon();
+        w.Activate();
+    }
+
     // ══ 4판 문의 알림(2026-10-10) ═══════════════════════════════════
     //   정책(출근 중인가·행정인가·새 문의인가 3분 지남인가·보여 줄 글)은 **알약 페이지**가 정해 notify로 보낸다 — 웹은 push 한 번이면 바뀐다.
     //   exe는 **자기만 아는 몸 상태**(알약이 숨었나·패널을 펼쳤나·앱 창이 맨 앞인가)로만 거른다 = Alert.Decide.
@@ -1283,7 +1386,7 @@ class Pill : Form {
         Log("알림 " + kind + ": 소리 " + (sound ? "O" : "X") + " 미리보기 " + (pk ? "O" : "X") + " 흔들림 " + (sh ? "O" : "X")
             + (!Visible ? " (전체 화면이라 숨김)" : (front ? " (앱 창 맨 앞)" : (expanded ? " (패널 펼침)" : ""))));
         if (sound) Chime.Play();
-        if (pk) ShowPeek(J.Str(j, "title"), J.Str(j, "text"));   // 흔들기 전에 — 미리보기 자리는 알약의 제자리에서 잰다
+        if (pk) ShowPeek(J.Str(j, "title"), J.Str(j, "text"), J.Str(j, "dot") == "green");   // 흔들기 전에 — 미리보기 자리는 알약의 제자리에서 잰다
         if (sh) Shake();
     }
     // 사람이 지금 앱 창을 보고 있나(그 창이 실제 전경 창). 최소화·닫힘·뒤에 깔림 = 아니다
@@ -1306,7 +1409,7 @@ class Pill : Form {
     }
     // 알약이 뜰 때마다 「이 exe가 할 줄 아는 것」을 알린다 — boot는 프로세스당 한 번이라 다시 읽기·날짜 넘김 뒤의 페이지는 판을 모른다.
     //   페이지는 이걸 받은 뒤에만 notify·show-app을 쓴다(3판 exe에 보내면 show-app은 무시, open 토글이 창을 닫는 사고).
-    void SendCaps() { Send("{\"type\":\"caps\",\"v\":" + Cfg.SHELL_VER + ",\"notify\":true,\"showApp\":true,\"grow\":true}"); }   // grow = 6판(state에 grow를 실으면 알약 자리에서 커짐)
+    void SendCaps() { Send("{\"type\":\"caps\",\"v\":" + Cfg.SHELL_VER + ",\"notify\":true,\"showApp\":true,\"grow\":true,\"sched\":true}"); }   // grow = 6판(state에 grow를 실으면 알약 자리에서 커짐)
 
     // ── 두 번 흔들림(원칙 §4.18) — **창 자체를** 움직인다(알약 창은 투명 영역이 없어 웹 CSS로는 못 함, 10-09 실측) ──
     //   흔드는 동안엔 1초 자리 맞추기(OnTick)·크기 변경(state)·끌기가 끼어들지 않고, 끝나면 정확히 처음 자리로 돌아온다.
@@ -1391,14 +1494,14 @@ class Pill : Form {
         };
         warmT.Start();
     }
-    void ShowPeek(string title, string text) {
+    void ShowPeek(string title, string text, bool green) {   // green = 점 초록(등급 변경 아동, 14판). 문의 = 빨강
         if (Env == null) return;
         if (peek == null || peek.IsDisposed) peek = new PeekWin(Env, this);
         float sc = Dpi();
         Size ps = new Size((int)Math.Ceiling(Alert.PEEK_W * sc), (int)Math.Ceiling(Alert.PEEK_H * sc));
         bool above;
         Rectangle r = Alert.PeekRect(new Rectangle(shaking ? shakeBase : Location, Size), ps, Screen.FromControl(this).WorkingArea, (int)Math.Round(Cfg.GAP * sc), out above);
-        peek.Pop(r, above, string.IsNullOrEmpty(title) ? "문의" : title, text ?? "");
+        peek.Pop(r, above, string.IsNullOrEmpty(title) ? "문의" : title, text ?? "", green);
     }
     public void OnPeekClick() {
         Log("미리보기 누름 → 앱 앞으로");
@@ -1415,10 +1518,11 @@ class Pill : Form {
             } catch (Exception) { }
         }
         // 새 판이 준비돼 있고 지금 아무도 안 쓰면 바꿔 끼운다(패널 접힘·앱 창 닫힘·끄는 중 아님·손 1분 안 닿음)
-        if (Upd.Ready != null && !expanded && !dragging && !AppOpen && IdleMs() > 60000) { Upd.Apply(); return; }
+        //   스케줄표 창이 열려 있어도 미룬다(12판) — 껐다 켜면 그 창이 통째로 사라진다
+        if (Upd.Ready != null && !expanded && !dragging && !AppOpen && !SchedOpen && IdleMs() > 60000) { Upd.Apply(); return; }
         // 알약이 펼쳐진 채 자리를 비웠으면 접고 바꾼다(11판, 유성 12-22 — 펼쳐 둔 PC가 옛 판에 머물던 것). 접을지는 페이지가 정한다:
         //   찍는 중, 확인하는 중, 늦은 퇴근 물음이면 안 접고 다음 초에 다시 묻는다. 접히면 다음 틱이 위 줄로 바꿔 끼운다.
-        if (Upd.Ready != null && expanded && !dragging && !AppOpen && IdleMs() > 60000) Send("{\"type\":\"fold\"}");
+        if (Upd.Ready != null && expanded && !dragging && !AppOpen && !SchedOpen && IdleMs() > 60000) Send("{\"type\":\"fold\"}");
         // 자정을 넘겼으면 세션을 버리고 페이지에도 알린다(하루 단위 리셋 — 유성 확정)
         if (Session.RolledOver()) { Session.Clear(); PushAuth(); }
         // ⭐26차-12 백스톱: 앱 창 열림/닫힘을 **매 초 실제 상태로** 다시 맞춘다(바뀌었을 때만 보낸다).
@@ -1688,7 +1792,7 @@ class AppWin : Form {
         }
     }
     // 화면 밖 판정 — 어느 화면에도 "잡을 수 있는 만큼"(120×80) 걸쳐 있지 않으면 gone
-    static bool GoneRect(Rectangle r) {
+    public static bool GoneRect(Rectangle r) {
         foreach (Screen s in Screen.AllScreens) {
             Rectangle ix = Rectangle.Intersect(s.WorkingArea, r);
             if (ix.Width >= 120 && ix.Height >= 80) return false;
@@ -1698,16 +1802,17 @@ class AppWin : Form {
     public bool IsGone() { return GoneRect(Bounds); }
     public void PlaceOnOpen() {
         if (AppPos.Has) {
-            Rectangle r = new Rectangle(AppPos.X, AppPos.Y, AppPos.W, AppPos.H);
-            if (!GoneRect(r)) {
-                // 폭 하한·DPI 보정은 FitToScreen과 같은 규칙으로 지키되, 사용자가 만든 크기는 존중한다.
-                float scale = 1f;
-                try { using (Graphics g = CreateGraphics()) scale = g.DpiX / 96f; } catch (Exception) { }
-                int wantW = (int)Math.Round(Cfg.APP_W * scale);
-                MinimumSize = new Size(wantW + (Width - ClientSize.Width), 380);
+            float scale = 1f;
+            try { using (Graphics g = CreateGraphics()) scale = g.DpiX / 96f; } catch (Exception) { }
+            int minW = (int)Math.Round(Cfg.APP_W * scale) + (Width - ClientSize.Width);
+            // 12판(12-29 유성 「행정앱 기본 상태는 최소폭 이어야해」): 폭은 기억하지 않는다 — 자리와 높이만 그대로, 폭은 늘 최소폭.
+            //   옛 판은 넓혀 둔 폭까지 되살려서, 한 번 넓힌 PC는 켤 때마다 폰 목업(안쪽 480px부터)으로 시작했다. 쓰는 동안 넓히는 것은 그대로 된다.
+            Rectangle r = new Rectangle(AppPos.X, AppPos.Y, minW, AppPos.H);
+            if (!GoneRect(r)) {   // 좁힌 폭으로 본다(넓은 창이 왼쪽 화면 밖에 걸쳐 있던 자리면 좁히면 안 보인다 → 가운데)
+                MinimumSize = new Size(minW, 380);
                 MaximumSize = Size.Empty;
                 Bounds = r;
-                // 화면이 줄었는데(해상도 변경) gone까지는 아닌 엣지 — 세로만 작업영역에 맞춘다(위치·폭은 존중)
+                // 화면이 줄었는데(해상도 변경) gone까지는 아닌 엣지 — 세로만 작업영역에 맞춘다(위치는 존중)
                 Rectangle wa = Screen.FromRectangle(r).WorkingArea;
                 if (Height > wa.Height) Height = wa.Height - 8;
                 if (Bottom > wa.Bottom) Top = Math.Max(wa.Top, wa.Bottom - Height);
@@ -1798,12 +1903,10 @@ class AppWin : Form {
         // 앱 안에서 외부 링크를 열면 기본 브라우저로 — 앱 창이 딴 페이지로 끌려가지 않게
         c.NewWindowRequested += delegate (object o, CoreWebView2NewWindowRequestedEventArgs a) {
             a.Handled = true;
-            // ⚠️http/https만 연다. 구판은 받은 주소를 그대로 실행해 file:·임의 프로토콜로 **PC 프로그램을 띄울 수 있었다**
-            //   (= 깃허브 계정이 사무실 PC 열쇠 — 2026-10-09 엄격 검토). 업데이트 서명은 이 구멍이 막혀야 의미가 있다.
-            Uri u;
-            if (Uri.TryCreate(a.Uri, UriKind.Absolute, out u) && (u.Scheme == Uri.UriSchemeHttps || u.Scheme == Uri.UriSchemeHttp)) {
-                try { Process.Start(u.AbsoluteUri); } catch (Exception) { }
-            } else EdgeLog("외부 열기 거절(웹 주소 아님): " + (u != null ? u.Scheme : "형식 오류"));
+            string to = a.Uri;
+            // 12판(12-29 유성 「프로그램 창으로 행정앱처럼 열리는 걸 원했거든」): 스케줄표만 우리 창으로. 나머지는 전처럼 크롬.
+            if (pill != null && SchedWin.Is(to)) { BeginInvoke((MethodInvoker)delegate { pill.OpenSched(to, this); }); return; }
+            Outside.Open(to);
         };
         if (pending == null) LastUrl = Cfg.APP_URL;
         c.Navigate(Cfg.Bust(pending != null ? pending : Cfg.APP_URL));
@@ -1949,6 +2052,281 @@ class AppWin : Form {
 }
 
 // ══════════════════════════════════════════════════════════════
+// 스케줄표 창(12판, 2026-12-29 — 유성 「크롬으로 열리는 게 아닌, 프로그램 창으로 행정앱처럼」)
+//   앱 메뉴 「스케줄표」가 여는 둘째 창. 화면은 Pages의 attend/schedule/ 그대로이고, 여기는 창(자리, 닫기, 옮기기)만 맡는다.
+//   13판(12-29 유성 「화면 최상단의 - ㅁ x 행을 없앨 수 있을까? 행정앱처럼.」): 윈도우 제목 줄이 없다. 화면 위쪽 줄(.bar)이 손잡이와 「−」(닫기)를 맡고 창에 알린다(여는쪽.js).
+class SchedWin : Form {
+    const int ASK_MS = 2000;   // 화면이 이만큼 답이 없으면 기다리지 않는다
+    const int UP_MS = 12000;   // 닫은 뒤 이만큼까지 저장을 기다린다
+    // 닫기 1 = 화면에 알린다: 화면은 beforeunload에서 적던 글을 이 컴퓨터에 담고, 아직 못 올린 글이 있으면 막는다. 창을 그냥 없애면 이 신호가 안 간다
+    //   앞 = 칸에서 먼저 나가게 한다(고정 일정 칸은 나갈 때만 저장되고, 고치던 칸은 한글을 조합하던 채로 다시 그리면 화면이 계속 「적는 중」으로 안다) / 뒤 = 고치던 칸은 담으면서 저장된 것으로 끝난다. 창이 도로 남을 수 있으니 그 업무를 다시 그린다(안 그리면 고치기 칸이 껍데기로 남아, 거기 더 친 글이 사라졌다)
+    const string LEAVE_JS = "(function(){var x=false;try{var a=document.activeElement;if(a&&a.closest('#big,#note'))a.blur();x=!!(ed||ce>0);}catch(_e){}var e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);try{if(x&&sel)open(sel);}catch(_e){}return e.defaultPrevented?'left':'ok';})()";
+    // 닫기 2 = 창을 숨긴 채 저장이 끝나길 기다린다. 앞의 저장이 도는 중에 닫으면 방금 친 글은 아직 떠나지도 않았다(그대로 없애면 이 컴퓨터에만 남아, 다시 열 때까지 다른 컴퓨터에서 안 보인다)
+    //   stay = 못 올린다(인터넷 끊김, 열쇠 끝남, 저장 못 한 것)
+    const string UP_JS = "(function(){try{if(SKA.busy)return 'wait';if(!SKA.pend&&!SKA.wait&&!skAll(skLive()).length)return 'done';if(skDead||stt==='off'||nf)return 'stay';if(!SKA.fails)skPush();return 'wait';}catch(_e){return 'done';}})()";
+    // 닫기 3 = 「이 글은 내가 맡는다」는 표시를 놓는다(여는쪽.js). 창이 없어질 때 저절로 풀리는 것만 믿으면, 바로 다시 연 창이 그 글을 못 이어받을 때가 있었다(시험이 잡음)
+    const string FREE_JS = "(function(){try{SKB.free();}catch(_e){}return 'ok';})()";
+    // 살아 있나 = 여는 중이거나 저장할 수 있는 화면. boot = 여는 화면(ld가 떨어지면 못 연 것), skDead = 열쇠가 끝남. 죽었으면 바로 갈아 끼우므로 적던 글부터 담게 한다
+    const string ALIVE_JS = "(function(){var b=document.getElementById('boot'),d;if(b)d=b.className!=='ld';else{try{d=!!skDead;}catch(_e){d=true;}}if(d){try{var a=document.activeElement;if(a&&a.closest('#big,#note'))a.blur();}catch(_e){}window.dispatchEvent(new Event('beforeunload',{cancelable:true}));}return d?'dead':'live';})()";
+    WebView2 web;
+    // ── 제목 줄 ── bare = 안 그린다. 화면이 「내 줄이 있다」(bar)고 알리지 않으면(못 떴거나, 줄이 없는 옛 화면이거나, 멈췄거나) 윈도우 줄을 돌려준다 — 안 그러면 옮길 데도 닫을 데도 없는 창이 된다
+    const int BAR_MS = 3000;
+    bool bare = true, bar = false;
+    System.Windows.Forms.Timer barWait = new System.Windows.Forms.Timer();
+    static string Bare(string url) { int h = url.IndexOf('#'); string u = h >= 0 ? url.Substring(0, h) : url; return u + (u.IndexOf('?') >= 0 ? "&" : "?") + "bare=1" + (h >= 0 ? url.Substring(h) : ""); }   // 화면에 「제목 줄이 없는 창」이라고 알림(12판까지는 안 붙음 = 화면이 「−」를 안 그린다)
+    protected override void WndProc(ref Message m) {
+        if (m.Msg == 0x0083 && bare && FormBorderStyle != FormBorderStyle.None && !Native.IsIconic(Handle)) {   // WM_NCCALCSIZE. 왼쪽, 오른쪽, 아래는 틀만큼 남겨 크기 조절은 윈도우가 한다(앱 창과 같은 방식)
+            var r = (Native.RECT)Marshal.PtrToStructure(m.LParam, typeof(Native.RECT));   // wParam이 0이든 1이든 맨 앞이 창 자리다
+            int pad = Native.MetricOf(Handle, Native.SM_CXPADDEDBORDER), bx = Native.MetricOf(Handle, Native.SM_CXFRAME) + pad, by = Native.MetricOf(Handle, Native.SM_CYFRAME) + pad;
+            r.left += bx; r.right -= bx; r.bottom -= by;
+            if (Native.IsZoomed(Handle) && Native.TaskbarHides()) r.bottom -= 2;   // 화면을 빈틈없이 채우면 숨은 작업 표시줄이 안 올라온다
+            if (Native.IsZoomed(Handle)) r.top += by;   // 최대화한 창은 틀만큼 화면 밖으로 나가 있다 → 위도 들여야 줄이 안 잘린다
+            Marshal.StructureToPtr(r, m.LParam, false);
+            m.Result = IntPtr.Zero;
+            return;
+        }
+        if (m.Msg == 0x0046 && away && bare) CutBack(m.LParam);   // WM_WINDOWPOSCHANGING
+        base.WndProc(ref m);
+        if (m.Msg == 0x0047) KeepSize();   // WM_WINDOWPOSCHANGED
+    }
+    // 내렸다 올리거나 최대화를 풀면 WinForms가 없는 제목 줄 높이를 더해 창이 31px씩 자란다(앱 창의 9판 고장과 같은 뿌리) → 꼭 그만큼 자라려는 신호에서 그만큼만 던다
+    //   앞 자리로 통째로 되돌리지 않는다 — 최대화한 창을 끌어 내리거나 화면 반쪽에 붙인 자리를 망친다. 다 바뀐 뒤에 Height로 고치지도 않는다 — WinForms가 되돌리던 중이면 그 값을 잃고 가장 작은 크기로 줄어든다(시험이 잡음)
+    Size keep = Size.Empty; bool away = false, backing = false;
+    void KeepSize() {
+        if (!IsHandleCreated || FormBorderStyle == FormBorderStyle.None) return;
+        if (Native.IsIconic(Handle) || Native.IsZoomed(Handle)) { away = true; return; }
+        if (!away) { keep = Size; return; }
+        if (backing) return;
+        backing = true;
+        BeginInvoke((MethodInvoker)delegate {   // WinForms가 다 만진 다음
+            backing = false;
+            if (IsDisposed || Native.IsIconic(Handle) || Native.IsZoomed(Handle)) return;   // 그사이 또 내렸다
+            away = false;
+            keep = Size;
+        });
+    }
+    void CutBack(IntPtr wp) {   // WINDOWPOS = 창 둘, x, y, cx, cy, flags
+        int at = IntPtr.Size * 2, cx = Marshal.ReadInt32(wp, at + 8), cy = Marshal.ReadInt32(wp, at + 12);
+        int extra = SystemInformation.CaptionHeight + Native.GetSystemMetrics(Native.SM_CYFRAME) + Native.GetSystemMetrics(Native.SM_CXPADDEDBORDER);
+        if ((Marshal.ReadInt32(wp, at + 16) & Native.SWP_NOSIZE) == 0 && cx == keep.Width && cy == keep.Height + extra) Marshal.WriteInt32(wp, at + 12, keep.Height);
+    }
+    void SetBare(bool on) {
+        if (bare == on || IsDisposed || !IsHandleCreated) return;
+        bare = on;
+        AppWin.EdgeLog("스케줄표 창: 윈도우 제목 줄 " + (on ? "없앰" : "돌려줌"));
+        Native.SetWindowPos(Handle, IntPtr.Zero, 0, 0, 0, 0, 0x0037);   // 자리, 크기, 순서는 그대로, 틀만 다시 셈
+    }
+    void WaitBar() { bar = false; barWait.Stop(); barWait.Start(); }
+    void OnBar(string j) {
+        string type = J.Str(j, "type");
+        if (type == "bar") { bar = true; barWait.Stop(); SetBare(true); }
+        else if (type == "close") Close();   // 적던 글을 담고 저장을 기다리는 길 그대로
+        else if (FormBorderStyle == FormBorderStyle.None) return;   // 전체 화면에서는 안 옮긴다
+        else if (type == "max") WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized;
+        else if (type == "edge" && (Control.MouseButtons & MouseButtons.Left) != MouseButtons.None) {   // 그사이 뗐으면 안 옮긴다(창이 커서에 붙어 다닌다)
+            Point p = Cursor.Position, c = PointToClient(p);
+            int x, y;
+            if (WindowState == FormWindowState.Normal && int.TryParse(J.Str(j, "x"), out x) && int.TryParse(J.Str(j, "y"), out y)) Location = new Point(Left + c.X - x, Top + c.Y - y);   // 신호가 오는 사이 손이 간 만큼 먼저 따라붙는다(누른 자리가 커서 밑에 그대로)
+            Native.ReleaseCapture();
+            Native.SendMessage(Handle, Native.WM_NCLBUTTONDOWN, Native.HTCAPTION, (p.Y << 16) | (p.X & 0xFFFF));
+        }
+    }
+    bool came = false;   // 화면이 오기 시작했나(그 전에는 물을 데가 없다 — 물으면 올 때까지 답이 없다)
+    bool loaded = false, sure = false, asking = false, max = false;
+    DateTime crashed = DateTime.MinValue;
+    MethodInvoker after;   // 닫힌 뒤 할 일(트레이 「끝내기」)
+    bool hiding = false; int turn = 0; DateTime upTo;   // 숨긴 채 저장을 기다리는 중
+
+    static string Home() { return new Uri(new Uri(Cfg.APP_URL), "schedule/").GetLeftPart(UriPartial.Path); }
+    public static bool Is(string uri) {   // 정확히 우리 스케줄표 주소일 때만(? 와 # 뒤는 안 본다)
+        Uri u;
+        return Uri.TryCreate(uri, UriKind.Absolute, out u) && u.UserInfo == "" && u.GetLeftPart(UriPartial.Path) == Home();
+    }
+
+    public SchedWin(CoreWebView2Environment env, string url, Screen near) {
+        Text = "스케줄표" + (Cfg.Test ? " 시험판" : "");
+        BackColor = Color.White;
+        StartPosition = FormStartPosition.Manual;
+        try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { }
+        float zoom = 1f; try { using (Graphics g = Graphics.FromHwnd(IntPtr.Zero)) zoom = g.DpiX / 96f; } catch (Exception) { }
+        MinimumSize = new Size((int)(480 * zoom), (int)(400 * zoom));   // 화면을 키워 쓰는 PC에서도 위쪽 줄에 잡을 데가 남게
+        Rectangle r; bool m;
+        if (SchedPos.Load(out r, out m)) {   // 화면 밖이면 아래에서 가까운 화면 안으로 당긴다
+            Rectangle wa = Screen.FromRectangle(r).WorkingArea;
+            r.Height = Math.Min(r.Height, wa.Height + 16);
+            bool x = false;   // 닫기 버튼 자리가 어느 화면에든 있나(두 화면에 걸친 창은 그대로 둔다)
+            foreach (Screen s in Screen.AllScreens) if (s.WorkingArea.Contains(r.Right - 40, Math.Max(r.Top + 16, wa.Top))) x = true;
+            if (!x) { r.Width = Math.Min(r.Width, wa.Width); r.X = Math.Max(wa.Left, wa.Right - r.Width); }
+            if (r.Top < wa.Top || r.Top > wa.Bottom - 80) r.Y = wa.Top;   // 제목 줄은 늘 잡을 수 있게
+        } else {   // 처음 = 앱이 있는 화면의 9할
+            Rectangle wa = near.WorkingArea;
+            r = new Rectangle(wa.Left + wa.Width / 20, wa.Top + wa.Height / 20, wa.Width * 9 / 10, wa.Height * 9 / 10);
+        }
+        Bounds = r; keep = r.Size;
+        if (m) { max = true; WindowState = FormWindowState.Maximized; }
+        ResizeEnd += delegate { SavePos(); };
+        barWait.Interval = BAR_MS;
+        barWait.Tick += delegate { barWait.Stop(); if (!bar) SetBare(false); };
+        FormClosed += delegate { barWait.Dispose(); };
+        WaitBar();
+
+        web = new WebView2();
+        web.Dock = DockStyle.Fill;
+        web.DefaultBackgroundColor = Color.White;
+        Controls.Add(web);
+        web.CoreWebView2InitializationCompleted += delegate (object s, CoreWebView2InitializationCompletedEventArgs e) {
+            if (!e.IsSuccess) {   // 우리 창을 못 만들면 전처럼 크롬으로
+                AppWin.EdgeLog("스케줄표 창 준비 실패: " + e.InitializationException.Message);
+                BeginInvoke((MethodInvoker)delegate { CloseNow(); Outside.Open(url); });
+                return;
+            }
+            var c = web.CoreWebView2;
+            c.Settings.AreDevToolsEnabled = false;
+            c.Settings.IsStatusBarEnabled = false;   // 링크에 올리면 아래에 주소가 뜨는 것
+            c.NewWindowRequested += delegate (object o, CoreWebView2NewWindowRequestedEventArgs a) { a.Handled = true; Outside.Open(a.Uri); };
+            c.NavigationStarting += delegate (object o, CoreWebView2NavigationStartingEventArgs a) {   // 이 창은 스케줄표만 — 링크나 떨어뜨린 파일이 표를 밀어내지 않게
+                if (Is(a.Uri)) { WaitBar(); return; }
+                a.Cancel = true;
+                Outside.Open(a.Uri);
+            };
+            c.ProcessFailed += delegate (object o, CoreWebView2ProcessFailedEventArgs pe) {
+                if (pe.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessUnresponsive) BeginInvoke((MethodInvoker)delegate { SetBare(false); });   // 멈춘 화면의 「−」는 안 눌린다
+                if (pe.ProcessFailedKind != CoreWebView2ProcessFailedKind.RenderProcessExited) return;   // 통째로 죽은 것은 알약이 다시 켠다
+                AppWin.EdgeLog("스케줄표 창: 화면이 죽음");
+                bool again = (DateTime.Now - crashed).TotalSeconds < 30;   // 되살려도 또 죽으면 창을 닫는다(메뉴에서 새로 열면 된다)
+                crashed = DateTime.Now;
+                BeginInvoke((MethodInvoker)delegate { if (IsDisposed) return; if (again) CloseNow(); else { Back(); came = loaded = false; c.Reload(); } });
+            };
+            c.ContainsFullScreenElementChanged += delegate { SetFull(c.ContainsFullScreenElement); };   // 화면 오른쪽 위 「전체 화면」 버튼 — 크롬은 저절로 되지만 여기선 창이 직접 커져야 한다
+            c.ContentLoading += delegate { came = true; };
+            c.DOMContentLoaded += delegate { loaded = true; };   // NavigationCompleted만 보면 안 된다 — 글꼴까지 다 받아야 와서, 표가 다 떴는데도 「여는 중」으로 남는다(시험이 잡음)
+            c.NavigationCompleted += delegate (object o, CoreWebView2NavigationCompletedEventArgs a) { loaded = true; if (!a.IsSuccess && !bar) SetBare(false); };
+            c.WebMessageReceived += delegate (object o, CoreWebView2WebMessageReceivedEventArgs a) {
+                string j;
+                try { if (!Is(a.Source)) return; j = a.TryGetWebMessageAsString(); } catch (Exception) { return; }
+                if (j != null) BeginInvoke((MethodInvoker)delegate { if (!IsDisposed) OnBar(j); });   // 받는 자리에서 바로 하면 옮기는 동안 화면의 답이 막힌다
+            };
+            c.Navigate(Cfg.Bust(Bare(url)));
+        };
+        web.EnsureCoreWebView2Async(env);
+    }
+
+    protected override void OnHandleCreated(EventArgs e) {
+        base.OnHandleCreated(e);
+        Native.TaskbarId(Handle, "ThinkFactory.Schedule");
+        int round = Native.DWMWCP_ROUND, none = unchecked((int)0xFFFFFFFE);   // 앱 창과 같게: 둥근 모서리와 그림자, 테두리 선 없음
+        Native.DwmSetWindowAttribute(Handle, Native.DWMWA_WINDOW_CORNER_PREFERENCE, ref round, 4);
+        Native.DwmSetWindowAttribute(Handle, Native.DWMWA_BORDER_COLOR, ref none, 4);
+        Native.SetWindowPos(Handle, IntPtr.Zero, 0, 0, 0, 0, 0x0037);
+    }
+
+    // 화면에 묻고 답을 받는다. 답이 없으면(멈춤) null
+    void Ask(string js, Action<string> got) {
+        bool done = false;
+        var t = new System.Windows.Forms.Timer();
+        Action<string> end = delegate (string v) { if (done) return; done = true; t.Stop(); t.Dispose(); if (v == null) AppWin.EdgeLog("스케줄표 창: 화면이 답이 없음"); got(v); };
+        t.Interval = ASK_MS;
+        t.Tick += delegate { end(null); };
+        t.Start();
+        try {
+            web.CoreWebView2.ExecuteScriptAsync(js).ContinueWith(delegate (System.Threading.Tasks.Task<string> r) {
+                string v = r.IsFaulted ? "" : r.Result;
+                try { BeginInvoke((MethodInvoker)delegate { end(v); }); } catch (Exception) { }
+            });
+        } catch (Exception) { end(""); }
+    }
+    public void AskAlive(Action<bool> got) {
+        if (!loaded) { got(true); return; }   // 아직 여는 중
+        Ask(ALIVE_JS, delegate (string v) { got(v == null || v.IndexOf("live") >= 0); });
+    }
+    public void Front() {
+        Back();   // 닫는 중에 다시 불렀다 = 닫지 않는다
+        if (WindowState == FormWindowState.Minimized) WindowState = max && !full ? FormWindowState.Maximized : FormWindowState.Normal;
+        if (AppWin.GoneRect(Bounds)) { WindowState = FormWindowState.Normal; Rectangle wa = Screen.PrimaryScreen.WorkingArea; Bounds = new Rectangle(wa.Left, wa.Top, Math.Min(Width, wa.Width), Math.Min(Height, wa.Height)); }
+        Activate();
+        BringToFront();
+    }
+
+    // ── 닫기 ──
+    void Back() { if (hiding) { hiding = asking = false; after = null; Show(); } }   // 숨긴 창을 되돌린다(숨은 사이 화면이 죽었을 때도 — 되살아난 화면이 담아 둔 글을 이어서 올린다)
+    public void CloseNow() { sure = true; Close(); }
+    public void LeaveNow(MethodInvoker next) {   // 묻지도 올리길 기다리지도 않는다(열쇠가 이미 끝났다). 적던 글은 이 컴퓨터에 담긴다
+        ++turn; after = null; hiding = asking = true; Hide();
+        MethodInvoker end = delegate { if (!IsDisposed) CloseNow(); next(); };
+        if (!came) { end(); return; }
+        Ask(LEAVE_JS, delegate (string v) { if (IsDisposed) { next(); return; } Ask(FREE_JS, delegate (string v2) { end(); }); });
+    }
+    public void CloseThen(MethodInvoker next) { after = next; Close(); }
+    protected override void OnFormClosing(FormClosingEventArgs e) {
+        SavePos();
+        // loaded로 거르지 않는다 — 바깥 글꼴을 받는 동안에는 표가 다 떠서 글을 치고 있어도 loaded가 아니다(시험이 가끔 틀려서 찾음)
+        if (!sure && came) {
+            if (e.CloseReason == CloseReason.WindowsShutDown) { try { web.CoreWebView2.ExecuteScriptAsync(LEAVE_JS); } catch (Exception) { } }   // 윈도우를 끄는 중이면 알리기만 하고 붙잡지 않는다
+            else { e.Cancel = true; if (!asking) { asking = true; Ask(LEAVE_JS, OnLeave); } }
+        }
+        base.OnFormClosing(e);
+    }
+    void OnLeave(string v) {
+        if (IsDisposed) return;
+        bool ok = v != null && v.IndexOf("ok") >= 0, left = v != null && v.IndexOf("left") >= 0;
+        if (!ok && !left && (loaded || v == null)) AskClose("화면이 멈춰서 답이 없어요.\n방금 적은 글은 남지 않을 수 있어요.\n\n창을 닫을까요?");
+        else if (left) AskClose(LEFT);
+        else if (ok) { hiding = true; upTo = DateTime.Now.AddMilliseconds(UP_MS); Hide(); WaitUp(++turn); }
+        else CloseNow();
+    }
+    void WaitUp(int my) {
+        Ask(UP_JS, delegate (string v) {
+            if (IsDisposed || !hiding || my != turn) return;   // 그사이 다시 불렀다
+            if (v != null && v.IndexOf("wait") >= 0 && DateTime.Now < upTo) {
+                var t = new System.Windows.Forms.Timer(); t.Interval = 250;
+                t.Tick += delegate { t.Stop(); t.Dispose(); if (!IsDisposed && hiding && my == turn) WaitUp(my); };
+                t.Start();
+            } else if (v != null && v.IndexOf("done") >= 0 || v == "null" && !loaded) LetGo();   // null = 화면이 바뀌는 중(여는 중에 닫음)
+            else { hiding = false; Show(); AskClose(LEFT); }   // 다 올렸다는 답이 아니면 창을 되돌리고 묻는다
+        });
+    }
+    const string LEFT = "아직 올리지 못한 글이 있어요.\n글은 이 컴퓨터에 남아 있고, 스케줄표를 다시 열면 이어서 올려요.\n\n창을 닫을까요?";
+    void AskClose(string say) {
+        if (WindowState == FormWindowState.Minimized) Front();
+        if (Native.MessageBoxW(Handle, say, Text, 4) == 6) LetGo();   // 4 = 예/아니요, 6 = 예
+        else { asking = false; after = null; }
+    }
+    void LetGo() { Ask(FREE_JS, delegate { if (!IsDisposed && asking) CloseNow(); }); }
+    protected override void OnFormClosed(FormClosedEventArgs e) {
+        AppWin.EdgeLog("스케줄표 창 닫힘");
+        base.OnFormClosed(e);
+        if (after != null) { MethodInvoker f = after; after = null; f(); }
+    }
+
+    // ── 전체 화면 ── 제목 줄과 작업 표시줄까지 덮고, 끝나면 앞의 자리로. 그동안의 크기는 기억하지 않는다
+    bool full = false; Rectangle before;
+    void SetFull(bool on) {
+        if (on == full) return;
+        if (on) {
+            SavePos();
+            bool m = max;
+            before = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+            full = true;
+            Rectangle scr = Screen.FromControl(this).Bounds;
+            WindowState = FormWindowState.Normal;
+            FormBorderStyle = FormBorderStyle.None;
+            Bounds = scr;
+            max = m;
+        } else {
+            bool m = max;
+            FormBorderStyle = FormBorderStyle.Sizable;
+            Bounds = before;
+            full = false;
+            if (m) WindowState = FormWindowState.Maximized;
+        }
+    }
+
+    // ── 자리 ──
+    protected override void OnResize(EventArgs e) { base.OnResize(e); if (!full && WindowState != FormWindowState.Minimized) max = WindowState == FormWindowState.Maximized; }
+    void SavePos() { if (!full) SchedPos.Save(WindowState == FormWindowState.Normal ? Bounds : RestoreBounds, max); }
+}
+
+// ══════════════════════════════════════════════════════════════
 // 미리보기 창(4판 10-10 — 디자인 5차 M1 「알약 왼쪽 위에서 피어난다」, 원칙 §4.18)
 //   새 문의가 오면 알약 왼쪽 위에 작은 카드(CSS 260×62)가 피어났다가 4.5초 뒤 사라진다. 누르면 앱이 앞으로(갈 곳은 알약 페이지가 정함).
 //   ⚠️카드 그림은 exe 안(NavigateToString)에 둔다 — attend/widget/ 아래 파일로 두면 오프라인 때 sw가 그 주소에 **알약 페이지**를
@@ -1960,7 +2338,7 @@ class PeekWin : Form {
     WebView2 web;
     Pill pill;
     bool pageReady = false, showing = false, growing = false, queued = false;
-    string qTitle = "", qText = "";
+    string qTitle = "", qText = ""; bool qGreen = false;
     Rectangle full;
     bool above = true;
     System.Windows.Forms.Timer anim, life;
@@ -2028,7 +2406,7 @@ class PeekWin : Form {
         if (type == "ready") {
             pageReady = true;
             AppWin.EdgeLog("미리보기 준비됨");
-            if (queued) { queued = false; Pop(full, above, qTitle, qText); }
+            if (queued) { queued = false; Pop(full, above, qTitle, qText, qGreen); }
             else if (!showing) Hide();
             return;
         }
@@ -2036,16 +2414,16 @@ class PeekWin : Form {
     }
 
     // 띄운다. 이미 떠 있으면 글만 바꾸고 4.5초를 다시 센다(다시 피어나지 않음 — 5차 peek()와 같은 결)
-    public void Pop(Rectangle r, bool up, string title, string text) {
+    public void Pop(Rectangle r, bool up, string title, string text, bool green) {
         full = r; above = up;
         web.Size = r.Size;
         if (!pageReady) {   // 아직 준비 중(데우기 전 첫 문의) — 받아 두었다가 ready 때 띄운다
-            queued = true; qTitle = title; qText = text;
+            queued = true; qTitle = title; qText = text; qGreen = green;
             if (!Visible) { Bounds = new Rectangle(-32000, -32000, 1, 1); Show(); }
             return;
         }
         bool shrinking = anim.Enabled && !growing;
-        Post("{\"type\":\"show\",\"title\":" + J.Q(title) + ",\"text\":" + J.Q(text) + ",\"again\":" + (showing && !shrinking ? "true" : "false") + "}");
+        Post("{\"type\":\"show\",\"title\":" + J.Q(title) + ",\"text\":" + J.Q(text) + ",\"green\":" + (green ? "true" : "false") + ",\"again\":" + (showing && !shrinking ? "true" : "false") + "}");
         life.Stop(); life.Start();
         if (showing && !shrinking) return;
         showing = true; growing = true; sw.Reset(); sw.Start();
@@ -2091,12 +2469,12 @@ class PeekWin : Form {
       "body{font-family:'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif;word-break:keep-all;padding:11px 13px;box-sizing:border-box;cursor:pointer;-webkit-user-select:none;user-select:none}" +
       "#c{opacity:0;transition:opacity .25s}#c.on{opacity:1;transition-delay:.18s}" +
       ".s{font-size:12px;line-height:18px;color:#6b7684;display:flex;align-items:center;gap:6px}" +
-      ".s i{width:7px;height:7px;border-radius:50%;background:#f04452;flex:none}" +
+      ".s i{width:7px;height:7px;border-radius:50%;background:#f04452;flex:none}.s i.g{background:#3a8a5f}" +
       ".m{font-size:14px;font-weight:600;line-height:20px;color:#191f28;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
-      "</style></head><body><div id=\"c\"><div class=\"s\"><i></i><span id=\"t\"></span></div><div class=\"m\" id=\"x\"></div></div><script>" +
+      "</style></head><body><div id=\"c\"><div class=\"s\"><i id=\"d\"></i><span id=\"t\"></span></div><div class=\"m\" id=\"x\"></div></div><script>" +
       "var P=function(o){window.chrome.webview.postMessage(JSON.stringify(o));},c=document.getElementById('c');" +
       "window.chrome.webview.addEventListener('message',function(e){var d;try{d=JSON.parse(e.data);}catch(_e){return;}" +
-      "if(d.type==='show'){document.getElementById('t').textContent=d.title||'';document.getElementById('x').textContent=d.text||'';" +
+      "if(d.type==='show'){document.getElementById('t').textContent=d.title||'';document.getElementById('x').textContent=d.text||'';document.getElementById('d').className=d.green?'g':'';" +
       "if(!d.again){c.classList.remove('on');void c.offsetWidth;c.classList.add('on');}}" +
       "else if(d.type==='hide'){c.classList.remove('on');}});" +
       "document.addEventListener('click',function(){P({type:'click'});});P({type:'ready'});" +
