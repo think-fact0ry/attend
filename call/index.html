@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>통화 카드</title>
+<!--
+  통화 카드 (2027-01-02) — 센터에 전화가 오면 알약 위에 뜨는 카드. PC 프로그램 17판의 카드 창(CardWin)에서만 산다
+  · 모양, 글, 움직임의 정본 = 생각공작소 prototype/25_통화알림창_A안_프리뷰.html 5판(유성 01-02에 다 정함 — 고치지 말 것). 모서리와 그림자는 창이 그린다
+  · 지금 통화를 묻는 것은 알약 한 곳(widget/ callTick). 여기는 알약이 주는 것을 그리고, 보내기와 메모만 서버(25 통화알림.js, 신청폼보내기.js)에 직접 부른다
+  · 알약과는 BroadcastChannel 'att_call' 로만 잇는다 — 이름, 번호, 메모를 저장소(localStorage)에 쓰지 않는다
+      알약 → 카드: call {call, me} / press(전화 칸 누름) / stop(퇴근, 로그아웃, 꺼짐)   카드 → 알약: hi / vis {on, id} / closed {id}
+  · 창(exe)에는: card-show, card-h {h}, card-hide, card-busy {on}, keys(적는 칸을 눌렀을 때만), keys-back. 창에서는: keys-ok
+  · 적던 메모는 안 사라진다: 끊겨도 저장할 때까지 카드가 남고, 새 전화가 오거나 퇴근하면 앞 통화의 메모로 저장. 저장이 안 되면 같은 글을 계속 다시 보낸다
+  · 한 번 누름 = 작업번호 하나(답을 못 받으면 같은 번호로 다시 — 서버가 두 번 안 보낸다). 보낸 뒤 2분까지 10초마다 닿았는지 묻는다(카톡이 안 되는 분께 문자)
+  · 시험 = 생각공작소 scripts/19_근태관리/tests/통화카드.test.js
+-->
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--g50:#f9fafb;--g100:#f2f4f6;--g200:#e5e8eb;--g300:#d1d6db;--g400:#b0b8c1;--g500:#8b95a1;--g600:#6b7684;--g700:#4e5968;--g800:#333d4b;--g900:#191f28;
+  --green100:#f0f8f3;--green600:#3a8a5f;--green700:#166841;--p-disabled:#b7e0c8;--warn-bg:#fef4e2;--warn-fg:#8a5a00}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff}
+body{color:var(--g900);font-family:'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif;font-size:14px;line-height:1.45;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;user-select:none}
+button,input{font-family:inherit;color:inherit}button{cursor:pointer}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+/* 화면은 늘 같은 크기, 내용은 바닥에 붙는다. 창이 아래를 고정하고 위로 자라며 보이는 만큼만 드러낸다 */
+#dock{position:absolute;left:0;bottom:0;width:324px;background:#fff}
+#dock.in{animation:in .32s cubic-bezier(.2,.9,.25,1) backwards}@keyframes in{from{opacity:0;transform:translateY(10px)}}
+/* 점: 벨 = 흰 점에 초록 테두리, 통화 = 초록, 다른 전화 = 주황, 끊김 = 회색 */
+.dt{width:9px;height:9px;border-radius:50%;background:var(--green600);border:2px solid var(--green600);flex:none;display:block;transition:background .25s,border-color .25s}.dt.ring{background:#fff}.dt.end{background:var(--g400);border-color:var(--g400)}.dt.sec{background:#f5a623;border-color:#f5a623}
+.gate{display:flex;align-items:center;gap:10px;background:var(--green100);padding:11px 16px;color:var(--green700)}.gate b{flex:1;min-width:0;font-weight:600;white-space:nowrap;font-size:14.5px}.gate .ent{height:34px;padding:0 14px;font-size:14px;border-radius:9px}
+.slot+div .nt:first-child{padding-top:12px}
+.fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .2s ease}.fold.on{grid-template-rows:1fr}.fold>div{overflow:hidden;min-height:0;visibility:hidden;transition:visibility .2s}.fold.on>div{visibility:visible;transition:none}
+.two{font-size:13px;color:var(--warn-fg);background:var(--warn-bg);padding:8px 16px;font-variant-numeric:tabular-nums}
+.wr{margin:14px 16px 0;height:42px;display:flex;align-items:center;gap:6px;background:var(--g100);border-radius:10px;padding:0 6px 0 12px}
+.wr input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:14.5px;padding:0;height:100%;caret-color:var(--green600);font-variant-numeric:tabular-nums;user-select:text}.wr input::placeholder{color:var(--g500)}
+.ent{border:0;height:30px;border-radius:7px;padding:0 11px;background:var(--green600);color:#fff;font-size:13px;font-weight:600;transition:background .15s,transform .12s}.ent:active{transform:scale(.97);background:var(--green700)}.ent:disabled{background:var(--p-disabled);cursor:default;transform:none}
+.nt{padding:13px 16px 0;font-size:13.5px;color:var(--g800);line-height:1.5}.nt+.nt{padding-top:7px}.nt i{display:block;font-style:normal;font-size:12.5px;color:var(--g600)}.nt.bad{color:var(--warn-fg)}
+.bs{display:flex;gap:8px;padding:16px 16px 10px}
+.b{height:38px;border-radius:10px;font-size:14px;font-weight:600;padding:0 13px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;border:1px solid var(--g200);background:#fff;color:var(--g800);box-shadow:0 1px 3px rgba(25,31,40,.08);transition:opacity .18s,background .15s,color .15s,border-color .15s,transform .12s}
+.b:active{background:var(--g50);transform:scale(.97)}.b svg{width:16px;height:16px}.b.s{width:94px;padding:0}
+.b.g{color:var(--green700)}
+.b.k{background:#f2f4f6;border-color:#e5e8eb;color:#525966}
+.bs.m{padding-top:10px}.bs.m .b:not(.cur){opacity:.35}.b.cur{background:none;color:var(--green700)}.b:disabled{opacity:.35;cursor:default;transform:none}
+.b:focus-visible,.ent:focus-visible,.mn:focus-visible{outline:2px solid var(--green600);outline-offset:2px}
+.who{display:flex;align-items:center;gap:8px;border-top:1px solid var(--g100);padding:8px 8px 12px 16px}.who>div{flex:1;min-width:0}.nr{display:flex;align-items:center;gap:8px}.nr .n{min-width:0}.who .s1{padding-left:17px}
+.n{font-size:17px;font-weight:700;letter-spacing:-.3px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.s1{font-size:13.5px;color:var(--g600);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s1.ok{color:var(--green700);font-weight:500}.s1.bad{color:var(--warn-fg);font-weight:500;white-space:normal}
+.mn{width:36px;height:36px;border:0;background:none;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--g600);flex:none}.mn:hover{background:var(--g100)}.mn svg{width:18px;height:18px}
+.L{padding:12px 0 6px}.L h4{margin:0;font-size:15px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px;height:30px}
+.rows{max-height:316px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--g300) transparent}
+.rows button{width:100%;border:0;background:none;text-align:left;display:flex;justify-content:space-between;gap:10px;padding:9px 16px;font-size:13.5px;position:relative}.rows button:before{content:'';position:absolute;left:16px;right:16px;top:0;height:1px;background:var(--g100)}.rows button:hover{background:var(--g50)}.rows b{font-weight:400;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rows span{color:var(--g600);flex:none;font-variant-numeric:tabular-nums}
+.none{padding:9px 16px;font-size:13.5px;color:var(--g600)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.still *{transition:none!important}   /* 안 보이는 동안엔 움직임 없이 — 창 높이를 바로 잰다 */
+</style>
+</head>
+<body>
+<div id="dock">
+  <div class="L" id="L" hidden><h4>오늘 통화<button class="mn" data-a="shut" title="접기" aria-label="접기"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></h4><div class="rows" id="rows"></div></div>
+  <div id="card" hidden>
+    <div class="fold" id="two"><div><div class="two" id="twoT"></div></div></div>
+    <div class="fold slot" id="slot"><div><div class="gate" id="gate" hidden><b id="gq"></b><button class="ent" id="go" data-a="enter">보내기</button></div><div class="wr" id="wr"><input id="inp" autocomplete="off" spellcheck="false"><button class="ent" id="ent" data-a="enter"></button></div></div></div>
+    <div id="notes"></div>
+    <div class="bs" id="bs"><button class="b s" id="bSend" data-a="send"><svg viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>신청폼</button><button class="b" id="bMemo" data-a="memo">메모</button><button class="b" id="bNum" data-a="num">다른 번호로 보내기</button></div>
+    <div class="who"><div><div class="nr"><i class="dt" id="dt"></i><div class="n" id="n"></div></div><div class="s1" id="s1"></div></div><button class="mn" data-a="fold" title="접기" aria-label="접기"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
+  </div>
+</div>
+<script>
+'use strict';
+var GAS25 = 'https://script.google.com/macros/s/AKfycbx2JBuI7V0Fzf-OHE8Gh939iXWWgNqw8cn2G8eX1906aV_eJD9PbhYnoc6CehvB6DVzNA/exec';   // sendform/ 과 같은 배포
+var READ_MS = 30000, SEND_MS = 75000, BYE_MS = 6000, NOW_MS = 120000, DELIV_MS = 10000, DELIV_FOR = 120000;
+var $ = function (i) { return document.getElementById(i); }, inp = $('inp');
+function toHost(o) { try { if (window.chrome && chrome.webview) chrome.webview.postMessage(JSON.stringify(o)); } catch (e) { } }
+var BC = new BroadcastChannel('att_call');
+function tell(o) { o.from = 'card'; BC.postMessage(o); }
+
+/* ══════════ 서버 ══════════ */
+var ID = null;   // 서명은 퇴근, 로그아웃 때 저장소에서 먼저 지워지거나 다음 분 것으로 바뀐다 → 메모는 적기 시작할 때 쥔 것(st.id)으로 저장한다. stop 뒤엔 버린다
+function readId() { try { var s = JSON.parse(localStorage.getItem('att_inq') || 'null'); if (s && s.sig) ID = s; } catch (e) { } return ID; }
+function ask(a, body, ms, id) {
+  if (!id) return Promise.resolve({ ok: false, error: 'auth' });
+  var b = { a: a, id: id }, ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, ms);
+  Object.keys(body).forEach(function (k) { b[k] = body[k]; });
+  return fetch(GAS25, { method: 'POST', body: JSON.stringify(b), cache: 'no-store', signal: ctl.signal }).then(function (r) { return r.text(); })
+    .then(function (s) { clearTimeout(t); return JSON.parse(s); }, function (e) { clearTimeout(t); throw e; });
+}
+function rest(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function jobId() { var s = ''; crypto.getRandomValues(new Uint8Array(24)).forEach(function (x) { s += 'abcdefghijklmnopqrstuvwxyz0123456789'[x % 36]; }); return s; }
+
+/* ══════════ 누구 ══════════ */
+function dash(p) { return /^02/.test(p) ? p.replace(/^(02)(\d+)(\d{4})$/, '$1-$2-$3') : /^1\d{7}$/.test(p) ? p.slice(0, 4) + '-' + p.slice(4) : p.replace(/^(\d{3,4}?)(\d{3,4})(\d{4})$/, '$1-$2-$3'); }
+function mobile(p) { return /^(010\d{8}|01[16-9]\d{7,8})$/.test(p); }
+function teachers(s) { return s.split(', ').map(function (x) { return x + ' T'; }).join(', '); }
+// f: 0 메모만 / 1 신청폼을 보낼 만한 분(보낼 때까지 카드가 남음) / 2 이용 중 등 / 3 신청폼을 받을 수 없는 번호
+function face(c) {
+  var w = c.who, p = c.p, svc = w && w.svc ? w.svc + ' ' : '';
+  if (!p) return { n: '번호 숨김', s: '번호를 안 보여주는 전화예요', f: 3 };
+  if (w && w.st === 't') return { n: w.n + ' T', s: '제공인력', f: 0 };
+  var f = !mobile(p) ? 3 : w && w.st === 'w' ? 1 : w || c.whoErr ? 2 : 1;
+  if (!w) return { n: dash(p), s: c.whoErr ? '누구인지 확인하지 못했어요' : f === 3 ? '유선 번호예요. 기관일 수 있어요' : '이 번호로 신청한 기록이 없어요', f: f };
+  if (w.st === 'u') return { n: w.n, s: w.n.indexOf(', ') > 0 ? '형제예요. 누구 일인지 여쭤봐 주세요' : svc + '이용 중' + (w.t ? ', ' + teachers(w.t) : ''), f: f };
+  return { n: w.n, s: w.st === 'w' ? svc + '신청하고 대기 중' : w.st === 'e' ? '전에 신청하신 집이에요' : '서류철에 적힌 번호예요', f: f };
+}
+function who2(by) { return by === '유성' ? '대표님께서' : by + ' 선생님께서'; }
+function seoul(ms) { return new Date(ms + 9 * 3600000); }
+function dayNo(ms) { return Math.floor((ms + 9 * 3600000) / 86400000); }
+function hm(ms) { var d = seoul(ms), h = d.getUTCHours(); return (h < 12 ? '오전 ' : '오후 ') + (h % 12 || 12) + ':' + ('0' + d.getUTCMinutes()).slice(-2); }
+function when(ms) { var d = seoul(ms), g = dayNo(Date.now()) - dayNo(ms), y = d.getUTCFullYear(); return (g === 0 ? '오늘' : g === 1 ? '어제' : (y === seoul(Date.now()).getUTCFullYear() ? '' : y + '년 ') + (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일') + ' ' + hm(ms); }
+function hy(v) { var q = v.replace(/\D/g, '').replace(/^(00)?820?/, '0').slice(0, 11); return q.length < 4 ? q : q.length < 8 ? q.slice(0, 3) + '-' + q.slice(3) : q.slice(0, 3) + '-' + q.slice(3, q.length - 4) + '-' + q.slice(-4); }
+
+/* ══════════ 상태 ══════════
+   st.c = 그리는 통화(없으면 쉼). past = 「오늘 통화」에서 다시 연 것. m = 열린 칸(send, memo, num). memoT = 적는 중인 글, was = 적기 시작할 때 본 메모
+   st.msg = {t 글, k ok|bad} 이름 아래 한 줄. rec[번호] = 그 번호에 마지막으로 나간 것(서버에 「여기까지 봤다」로 보냄) */
+var st = idle(), me = '', shut = '', lost = [], rec = {}, jobs = {}, pend = [], L = { on: false, rows: null, err: false }, et = 0, hover = false, keyAt = 0, waitP = null;
+function idle() { return { c: null, past: false, m: '', memoT: '', was: '', num: '', msg: null, memo: null, sentN: 0, fold: false, id: null }; }
+function left() { var v = st.memoT.trim(); return st.c && v && v !== st.was ? v : ''; }
+function good(r) { return r && r.s !== 'bad' && r.s !== 'our'; }
+function mine() { return st.c && st.c.p && rec[st.c.id + st.c.p]; }
+function busy(p) { return Object.keys(jobs).some(function (j) { return jobs[j].p === p; }); }
+function need() { return face(st.c).f === 1 && !good(mine()) && !(st.msg && st.msg.k === 'ok'); }
+function open() { return !!(L.on || (st.c && !st.fold)); }
+
+/* ══════════ 알약이 주는 통화 ══════════ */
+function take(c, by) {
+  if (by) me = by;
+  if (!c || c.id === shut) { if (!c && st.c && !st.past && !left() && !st.m && !working()) close(); return; }
+  if (!st.c || st.past || st.c.id !== c.id) {
+    if (c.ph === 'end' && (!st.c || st.past)) { shut = c.id; return; }   // 이미 끝난 전화로는 안 뜬다(프로그램을 다시 켰을 때)
+    keepDraft(); var typing = st.m === 'memo' || st.m === 'num';
+    clearTimeout(et); st = idle(); st.id = readId(); L.on = false; if (typing) letGo(true);
+  }
+  var was = st.c && st.c.ph, old = st.c && st.c.sent; st.c = c;
+  if (!pend.some(function (x) { return x.c === c.id; })) st.memo = c.memo;   // 저장하는 중엔 방금 적은 글을 그대로
+  if (c.sent && (!old || old.id !== c.sent.id || old.s !== c.sent.s)) news(c.sent);
+  if (c.wait && c.ph === 'talk' && c.wait.p !== waitP) st.fold = false; waitP = c.wait ? c.wait.p : null;   // 접어 두셨어도 다른 전화가 오면 보이게
+  if (c.ph === 'end' && was !== 'end') bye();
+  draw();
+}
+// 같은 번호에 나간 신청폼(다른 분이 보냈거나, 내가 보낸 것의 결과가 바뀜)
+function news(r) { var k = st.c.id + st.c.p, had = rec[k]; if (jobs[r.id]) return; if (had && had.id !== r.id && had.at > r.at) return; if (had && had.id === r.id && had.s === r.s) return; if (good(r) || !had || had.id === r.id) rec[k] = r; st.msg = line(r, ''); }
+// to = 다른 번호로 보낸 것이면 그 번호
+function line(r, to) {
+  var t = to ? dash(to) + '로 ' : '', oth = r.by !== me;
+  if (r.s === 'our') return { k: 'bad', t: '센터 측 문제로 ' + (to ? dash(to) + '에 ' : '') + '보내지지 않았어요. 행정폰 문자로 보내주세요' };
+  if (r.s === 'bad') return { k: 'bad', t: t + '보내지지 않았어요. 번호가 맞는지 확인하고 다시 보내주세요' };
+  if (r.s === 'unk2') return { k: 'bad', t: (to ? dash(to) + '에 ' : '') + '보내졌는지 끝내 알 수 없었어요. 안 왔다고 하시면 다시 보내주세요' };
+  if (r.s === 'unk') return { k: 'bad', t: (to ? dash(to) + '에 ' : '') + '보내졌는지 확인하지 못했어요' };
+  if (r.by === '자동') return { k: 'ok', t: '이미 신청폼이 보내졌어요' };
+  if (oth && Date.now() - r.at > NOW_MS) return { k: 'ok', t: who2(r.by) + ' 신청폼을 이미 보내셨어요' };
+  if (oth) return { k: 'ok', t: who2(r.by) + ' 신청폼을 방금 보내셨어요' };
+  return { k: 'ok', t: to ? t + '신청폼을 보냈어요' : st.sentN > 1 ? '신청폼을 한 번 더 보냈어요' : '신청폼을 카톡으로 보냈어요' };
+}
+function working() { return Object.keys(jobs).length > 0 || pend.length > 0; }
+function close() { var id = st.c && st.c.id; clearTimeout(et); if (st.c && !st.past) { shut = id; tell({ t: 'closed', id: id }); } if (st.m) letGo(); st = idle(); lost = []; draw(); }
+// 끊긴 뒤 6초 — 적는 중, 안 보낸 새 번호, 저장 안 한 메모, 안 간 신청폼, 마우스가 올라가 있으면 남는다. 접어 두셨으면 메모만 지킨다
+function bye() {
+  clearTimeout(et);
+  et = setTimeout(function () {
+    if (!st.c || st.past || st.c.ph !== 'end' || left()) return;
+    if (working() || hover) return bye();
+    if (!st.fold && (st.m || need() || lost.length || (st.msg && st.msg.k === 'bad'))) return;
+    close();
+  }, BYE_MS);
+}
+
+/* ══════════ 그리기 ══════════ */
+function note(h, t, bad) { var e = document.createElement('div'), i = document.createElement('i'); e.className = 'nt' + (bad ? ' bad' : ''); i.textContent = h; e.appendChild(i); e.appendChild(document.createTextNode(t)); return e; }
+function val() { return st.m === 'send' || (st.m === 'num' ? mobile(st.num.replace(/\D/g, '')) && !busy(st.num.replace(/\D/g, '')) : !!left() || (!st.memoT.trim() && !!st.was)); }
+var noteK = '', shown = false, seenH = 0;
+function draw() {
+  var on = open(), c = st.c, fresh = on && !shown;
+  document.body.classList.toggle('still', !shown);
+  $('L').hidden = !L.on; $('card').hidden = !c || L.on;
+  if (L.on) drawList();
+  if (c) {
+    var d = face(c), gate = st.m === 'send', r = mine(), wait = c.wait && c.ph === 'talk' ? c.wait : null;
+    $('two').classList.toggle('on', !!wait); if (wait) $('twoT').textContent = '전화가 왔어요. ' + (wait.p ? dash(wait.p) : '번호 숨김');
+    $('slot').classList.toggle('on', !!st.m);
+    if (st.m) {
+      $('wr').hidden = gate; $('gate').hidden = !gate; $('gq').textContent = good(r) ? '신청폼을 한 번 더 보낼까요?' : '신청폼을 보낼까요?';
+      $('ent').textContent = st.m === 'memo' ? 'Enter' : '보내기'; $('ent').disabled = !val();
+      if (!gate) {
+        inp.placeholder = st.m === 'memo' ? '통화 내용을 한 줄로 적어 주세요' : '신청폼 받으실 휴대폰 번호'; inp.inputMode = st.m === 'num' ? 'numeric' : 'text'; inp.maxLength = st.m === 'memo' ? Math.max(60, st.was.length + 20) : 20;
+        var v = st.m === 'num' ? st.num : st.memoT; if (inp.value !== v) inp.value = v;
+      }
+    }
+    inp.tabIndex = $('ent').tabIndex = st.m && !gate ? 0 : -1; $('go').tabIndex = gate ? 0 : -1;
+    $('dt').className = 'dt' + (c.ph === 'ring' ? ' ring' : c.ph === 'end' ? ' end' : wait ? ' sec' : '');
+    var w = c.ph === 'end' && st.m !== 'memo' && left(), mm = st.memo && st.memo.t ? st.memo : null, k = JSON.stringify([c.id, st.past, mm, w, c.last, lost]);
+    if (noteK !== k) {
+      noteK = k; var N = $('notes'); N.textContent = '';
+      lost.forEach(function (x) { N.appendChild(note('앞 통화 ' + x.n, x.t, true)); });
+      if (w) N.appendChild(note('적던 메모, 아직 저장 안 됨', w));
+      if (mm) N.appendChild(note((st.past ? '적은 메모' : '방금 적은 메모') + (mm.by && mm.by !== me ? ', ' + mm.by : ''), mm.t));
+      if (c.last) N.appendChild(note(when(c.last.at) + ', ' + c.last.by, c.last.t));
+    }
+    var b = $('bSend'); b.hidden = d.f === 0 || d.f === 3; $('bNum').hidden = d.f === 0; b.disabled = !gate && busy(c.p);
+    b.className = 'b s' + (good(r) ? ' k' : ' g') + (gate ? ' cur' : '');
+    $('bs').classList.toggle('m', !!st.m); $('bMemo').classList.toggle('cur', st.m === 'memo'); $('bNum').classList.toggle('cur', st.m === 'num');
+    var s = st.msg ? st.msg.t : c.ph === 'end' && c.missed ? (c.dir === '검' ? '전화를 안 받으셨어요' : '못 받은 전화예요') : d.s;
+    $('n').textContent = d.n; $('s1').textContent = s; $('s1').title = s; $('s1').className = 's1' + (st.msg ? ' ' + st.msg.k : '');
+  }
+  if (fresh) { var k2 = $('dock'); k2.classList.remove('in'); void k2.offsetWidth; k2.classList.add('in'); }
+  if (on !== shown) { shown = on; if (on) { seenH = tall(); toHost({ type: 'card-show', h: seenH }); } else { hover = false; toHost({ type: 'card-hide' }); } }
+  if (shown) requestAnimationFrame(function () { document.body.classList.remove('still'); });
+  tell({ t: 'vis', on: on, id: c && !st.past ? c.id : '' });
+  var bz = on || !!left() || working(); if (bz !== draw.bz) { draw.bz = bz; toHost({ type: 'card-busy', on: bz }); }   // 이 동안 새 판으로 바꿔 끼우지 않게
+}
+function tall() { return Math.ceil($('dock').getBoundingClientRect().height); }
+new ResizeObserver(function () { if (!shown) return; var h = tall(); if (h !== seenH) { seenH = h; toHost({ type: 'card-h', h: h }); } }).observe($('dock'));
+
+/* ══════════ 오늘 통화 ══════════ */
+function drawList() {
+  var R = $('rows'), top = R.scrollTop; R.textContent = '';
+  if (!L.rows || !L.rows.length) { var e = document.createElement('div'); e.className = 'none'; e.textContent = L.rows ? '오늘 통화가 없어요' : L.err ? '불러오지 못했어요. 접었다가 다시 눌러 주세요' : '불러오고 있어요'; R.appendChild(e); return; }
+  L.rows.forEach(function (r, i) {
+    var b = document.createElement('button'), n = document.createElement('b'), s = document.createElement('span');
+    n.textContent = face(r).n; s.textContent = [r.res === '놓침' ? '못 받음' : r.res === '안 받음' ? '안 받으심' : '', r.sent ? '신청폼' : '', r.memo ? '메모' : '', hm(r.at)].filter(Boolean).join(', ');
+    b.dataset.i = i; b.appendChild(n); b.appendChild(s); R.appendChild(b);
+  });
+  R.scrollTop = top;
+}
+function list() {
+  L.on = true; L.err = false; draw();
+  ask('nf_calls', {}, READ_MS, readId()).then(function (r) { if (!r || !r.ok) throw 0; L.rows = r.list; if (r.me) me = r.me; if (r.whoErr) L.rows.forEach(function (x) { x.whoErr = 1; }); }).then(null, function () { L.err = true; }).then(function () { if (L.on) draw(); });
+}
+function past(r) {
+  L.on = false; st = idle(); st.past = true; st.id = readId(); st.c = { id: r.id, at: r.at, p: r.p, dir: r.dir, ph: 'end', missed: r.res === '통화' ? 0 : 1, wait: null, who: r.who, whoErr: r.whoErr, last: null, memo: r.memo, sent: null }; st.memo = r.memo;
+  if (r.sent) { rec[r.id + r.p] = r.sent; st.msg = line(r.sent, ''); }
+  draw();
+}
+
+/* ══════════ 보내기 ══════════ */
+// 답을 못 받으면 같은 작업번호로 다시. 끝내 못 받으면 서버에 「보내졌나」를 찾아 달라고 한다
+function send(p, other) {
+  var c = st.c, j = jobId(), id = readId(), key = c.id + p, had = rec[key], t0 = Date.now(), miss = 0, name = face(c).n;
+  var body = { j: j, p: p, seen: good(had) ? had.id : '', seenAt: good(had) ? had.at : c.at, from: '통화' };
+  jobs[j] = { p: p }; if (!other) st.sentN++;
+  function here() { return st.c && st.c.id === c.id; }
+  function say(m) { if (here()) { st.msg = m; if (m.k === 'bad') st.fold = false; draw(); if (st.c.ph === 'end') bye(); } else if (m && m.k === 'bad') { if (st.c) { lost = lost.concat({ n: other ? dash(p) : name, t: m.t }).slice(-2); st.fold = false; } else { L.on = false; st = idle(); st.past = true; st.id = id; st.c = Object.assign({}, c, { ph: 'end', wait: null }); st.memo = c.memo; st.msg = m; } draw(); } }   // 닫힌 뒤에 안 간 것을 알면 그 카드를 다시 연다
+  function done(r) { if (here() || good(r)) rec[key] = good(r) || !good(had) ? r : had; say(line(r, other ? p : '')); }
+  function once() {
+    return ask('nf_send', body, SEND_MS, id).then(function (r) { return r && (r.ok || (r.error && r.error !== 'server')) ? r : null; }, function () { return null; }).then(function (r) {
+      if (!r) return ++miss >= 3 ? find(0) : rest(miss * 2000).then(once);
+      if (!r.ok) { if (!other) st.sentN = Math.max(0, st.sentN - 1); return say({ k: 'bad', t: r.error === 'testonly' ? '시험 중이라 대표님 번호로만 보낼 수 있어요' : '지금은 보낼 수 없어요. 행정앱을 다시 열고 눌러 주세요' }); }
+      if (r.r === 'ing') return Date.now() - t0 > 170000 ? find(0) : rest(4000).then(once);
+      if (r.r === 'unk') return find(0);
+      done(r.it); if (r.r !== 'taken' && r.it.w) deliver(j, id, done, r.it.s);
+    });
+  }
+  function find(n) {
+    say({ k: 'bad', t: '보내졌는지 확인하고 있어요' });
+    return ask('nf_check', { j: j }, READ_MS, id).then(null, function () { return null; }).then(function (r) {
+      if (r && r.error === 'input') return say({ k: 'bad', t: '보내지지 않았어요. 다시 눌러 주세요' });   // 서버에 그 줄이 없음 = 안 갔다
+      if (r && r.ok && !r.wait && r.it.s !== 'unk' && r.it.s !== 'ing') { done(r.it); if (r.it.w) deliver(j, id, done, r.it.s); return; }
+      if (n < 4) return rest(9000).then(function () { return find(n + 1); });
+      done({ id: j, p: p, at: t0, by: me, s: 'unk' });
+    });
+  }
+  say({ k: 'ok', t: '보내고 있어요' });
+  once().then(null, function () { say({ k: 'bad', t: '보내졌는지 확인하지 못했어요' }); }).then(function () { delete jobs[j]; draw(); if (st.c && st.c.ph === 'end') bye(); });
+}
+// 카톡이 닿았나 — 10초마다, 2분까지. 카드를 접거나 닫아도 돈다. 안 닿은 것으로 바뀌면 그때 알린다
+function deliver(j, id, done, s) {
+  var t0 = Date.now();
+  (function again() {
+    rest(DELIV_MS).then(function () { return ask('nf_wait', { j: j }, READ_MS, id); }).then(null, function () { return null; }).then(function (r) {
+      if (r && r.ok && r.it.s !== s) { s = r.it.s; if (s !== 'ing') done(r.it); }
+      if ((!r || (r.ok && r.it.w)) && Date.now() - t0 < DELIV_FOR) again();
+    });
+  })();
+}
+
+/* ══════════ 메모 ══════════ */
+function keepDraft() { var v = left(); if (v) save(v); }
+function save(v) {
+  var it = { c: st.c.id, memo: v, was: st.was, id: st.id || readId(), n: face(st.c).n }; pend.push(it);
+  st.memo = v ? { t: v, by: me } : null; st.memoT = st.was = '';
+  if (pend.filter(function (x) { return x.c === it.c; }).length === 1) push(it, 0);
+}
+function push(it, n) {
+  ask('nf_memo', { c: it.c, memo: it.memo, was: it.was }, READ_MS, it.id).then(null, function () { return null; }).then(function (r) {
+    var here = st.c && st.c.id === it.c, no = r && !r.ok && (r.error === 'gone' || r.error === 'input' || ((r.error === 'auth' || r.error === 'off') && n > 2));
+    if (r && r.ok || no) {
+      pend.splice(pend.indexOf(it), 1); var nx = pend.filter(function (x) { return x.c === it.c; })[0];
+      if (no && it.memo) {   // 받을 수 없다는 답 = 글을 다시 칸에 돌려놓고 알린다
+        if (here && !nx && !st.memoT) { st.memoT = it.memo; st.was = it.was; st.memo = st.c.memo; st.msg = { k: 'bad', t: '메모가 저장되지 않았어요' }; } else if (!here) lost = lost.concat({ n: it.n, t: '저장 안 된 메모: ' + it.memo }).slice(-2);
+      } else if (nx) { if (nx.was === it.memo && r.memo) nx.was = r.memo.t; }
+      else if (here) st.memo = r.memo;
+      draw(); if (nx) push(nx, 0);
+      return;
+    }
+    rest(Math.min(30000, 2000 * (n + 1))).then(function () { push(it, n + 1); });
+  });
+}
+
+/* ══════════ 손 ══════════ */
+// 적는 칸을 누를 때만 키보드를 받는다: 창에 부탁(keys) → 창이 앞으로 나오면 keys-ok → 칸이 그려진 뒤 커서(여는 첫 순간에 넣으면 글자가 뒤집힌다)
+var wantKeys = false;
+function getKeys() { wantKeys = true; toHost({ type: 'keys' }); requestAnimationFrame(function () { requestAnimationFrame(caret); }); }
+function caret() { if (!wantKeys || (st.m !== 'memo' && st.m !== 'num')) return; if (document.activeElement !== inp) { inp.focus({ preventScroll: true }); inp.setSelectionRange(inp.value.length, inp.value.length); } }
+// 쓰던 창으로 돌려준다. soft = 저절로 닫힌 것(새 전화) — 아직 치고 계시면 그 글자가 엑셀로 들어가지 않게 손이 멈춘 뒤에
+function letGo(soft) { wantKeys = false; if (soft && Date.now() - keyAt < 1500) { setTimeout(function () { if (!wantKeys) letGo(true); }, 300); return; } inp.blur(); toHost({ type: 'keys-back' }); }
+function slot(a) {
+  var typed = st.m === 'memo' || st.m === 'num'; st.m = st.m === a ? '' : a;
+  if (st.m === 'memo') st.id = readId();
+  if (st.m === 'memo' && !left()) st.memoT = st.was = st.memo && st.memo.t || '';
+  draw(); if (st.m === 'memo' || st.m === 'num') getKeys(); else if (typed) letGo(); if (!st.m && st.c.ph === 'end') bye();
+}
+function enter() {
+  if (!st.m || !val()) return;
+  var m = st.m, p = st.num.replace(/\D/g, ''); st.m = '';
+  if (m === 'send') { draw(); if (!busy(st.c.p)) send(st.c.p, false); } else if (m === 'num') { st.num = ''; send(p, p !== st.c.p); } else { save(st.memoT.trim()); if (st.msg && st.msg.t === '메모가 저장되지 않았어요') st.msg = null; }
+  if (m !== 'send') letGo(); draw(); if (st.c.ph === 'end') bye();
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-a],[data-i]'); if (!b || b.disabled) return; var a = b.dataset.a;
+  if (b.dataset.i) return past(L.rows[+b.dataset.i]);
+  if (a === 'shut') { L.on = false; return draw(); }
+  if (a === 'fold') { if (st.m) { var t = st.m !== 'send'; st.m = ''; if (t) letGo(); } if (st.past) { keepDraft(); return close(); } st.fold = true; lost = []; draw(); if (st.c.ph === 'end') bye(); return; }
+  if (a === 'enter') return enter();
+  slot(a);
+});
+inp.addEventListener('pointerdown', function () { if (!document.hasFocus()) getKeys(); });   // 다른 창을 쓰다가 적던 칸을 다시 누름
+inp.addEventListener('input', function () {
+  keyAt = Date.now();
+  if (st.m === 'num') { var c = inp.value.slice(0, inp.selectionStart).replace(/\D/g, '').length, h = hy(inp.value), i = 0; st.num = h; if (inp.value !== h) { inp.value = h; while (i < h.length && c > 0) { if (/\d/.test(h[i])) c--; i++; } inp.setSelectionRange(i, i); } } else if (st.m === 'memo') st.memoT = inp.value;
+  $('ent').disabled = !val(); var bz = true; if (draw.bz !== bz) { draw.bz = bz; toHost({ type: 'card-busy', on: true }); }
+});
+document.addEventListener('keydown', function (e) {
+  keyAt = Date.now(); if (e.isComposing) return;
+  if (e.key === 'Enter' && e.target === inp) { e.preventDefault(); if (!e.repeat) enter(); }
+  if (e.key === 'Escape' && st.m) slot(st.m);
+});
+document.addEventListener('mousemove', function () { hover = true; }); document.documentElement.addEventListener('mouseleave', function () { hover = false; });
+['pointerdown', 'keydown'].forEach(function (v) { document.addEventListener(v, function () { try { if (localStorage.getItem('att_locked')) return; var n = Date.now(); if (n - (+localStorage.getItem('att_seen') || 0) > 10000) localStorage.setItem('att_seen', String(n)); } catch (e) { } }, true); });   // 앱 유휴 잠금의 손길
+BC.onmessage = function (e) {
+  var d = e.data || {}; if (d.from !== 'pill') return;
+  if (d.t === 'call') take(d.call, d.me);
+  if (d.t === 'press') { if (L.on) { L.on = false; draw(); } else if (st.c && !st.past) { st.fold = !st.fold; draw(); if (st.c.ph === 'end') bye(); } else { if (st.past) { keepDraft(); if (st.m) letGo(); st = idle(); } list(); } }
+  if (d.t === 'stop') { readId(); keepDraft(); L = { on: false, rows: null, err: false }; rec = {}; close(); shut = ''; me = ''; ID = null; }   // 저장하던 메모와 보내던 것은 제 서명을 들고 끝까지 간다
+};
+if (window.chrome && chrome.webview) chrome.webview.addEventListener('message', function (e) { var m; try { m = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; } if (m && m.type === 'keys-ok') caret(); });
+if (document.fonts) document.fonts.addEventListener('loadingdone', function () { if (shown) { seenH = 0; var h = tall(); seenH = h; toHost({ type: 'card-h', h: h }); } });
+draw(); tell({ t: 'hi' }); toHost({ type: 'ready' });
+</script>
+</body>
+</html>

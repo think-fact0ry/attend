@@ -93,6 +93,24 @@ body.sk #skw{display:flex}
 body.inq #skw{background:#fff}
 body.inq #skw:hover{background:var(--g50)}
 body.inq #skw:active{background:var(--g100)}
+/* ── 전화(2027-01-02) — 문의와 스케줄표 사이. 쉴 때 = 전화 그림만(누르면 오늘 통화), 전화가 오면 초록 칸에 아이 이름과 통화 시간(모르는 번호면 시간만), 끊기면 회색.
+     모양 정본 = 생각공작소 prototype/25_통화알림창_A안_프리뷰.html 5판. 카드는 call/(프로그램 17판부터 — 그 전 판엔 칸이 없다) ── */
+#clw{display:none;align-items:center;justify-content:center;gap:8px;flex:none;box-sizing:border-box;width:40px;background:#fff;border-left:1px solid var(--g200);color:var(--g700);font-size:14px;font-weight:700;letter-spacing:-.4px;white-space:nowrap;font-variant-numeric:tabular-nums;transition:background .15s}
+#clw svg{display:block;width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#clw b{font-weight:700;max-width:130px;overflow:hidden;text-overflow:ellipsis}
+#clw i{font-style:normal;font-weight:600;letter-spacing:-.2px}
+body.cl #clw{display:flex}
+#clw:hover{background:var(--g100)}
+#clw:active{background:var(--g200)}
+#clw.live{width:auto;min-width:40px;padding:0 13px;background:var(--green600);border-left-color:var(--green600);color:#fff}
+#clw.live:hover{background:var(--green700)}
+#clw.live.end{background:var(--g200);border-left-color:var(--g200);color:var(--g700)}
+#clw.ring svg{animation:clsk .9s ease-in-out infinite}
+@keyframes clsk{0%,50%,100%{transform:none}10%,30%{transform:rotate(-14deg)}20%,40%{transform:rotate(14deg)}}
+@media (prefers-reduced-motion:reduce){#clw.ring svg{animation:none}}
+body.cl.dim #pill{opacity:1}
+body.cl.dim #zl{opacity:.45}
+body.cl.moving #pill{opacity:.6}
 /* 휴무일 흐림 = 왼쪽 칸만(누를 수 있는 스케줄표 칸은 또렷하게) */
 body.sk.dim #pill{opacity:1}
 body.sk.dim #zl{opacity:.45}
@@ -235,7 +253,7 @@ body.grown .step.on,body.grown .step.on > *{animation:none}
 </head>
 <body>
   <div id="pill">
-    <div id="zl"><div id="fill"></div><span id="dot"></span><span id="ck"><svg viewBox="0 0 10 10"><path d="M2.2 5.3l1.9 1.9 3.8-4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="t">행정</span><span id="nc" title="연결 안 됨"></span><span id="gnN" title="등급 변경 아동"></span></div><span id="inqw">문의<span id="inqN">0</span></span><span id="skw" role="button" title="스케줄표" aria-label="스케줄표"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v12M15 9v12M3 15h18"/></svg></span><span id="fx"></span>
+    <div id="zl"><div id="fill"></div><span id="dot"></span><span id="ck"><svg viewBox="0 0 10 10"><path d="M2.2 5.3l1.9 1.9 3.8-4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="t">행정</span><span id="nc" title="연결 안 됨"></span><span id="gnN" title="등급 변경 아동"></span></div><span id="inqw">문의<span id="inqN">0</span></span><span id="clw" title="오늘 통화"></span><span id="skw" role="button" title="스케줄표" aria-label="스케줄표"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v12M15 9v12M3 15h18"/></svg></span><span id="fx"></span>
   </div>
 
   <div id="panel">
@@ -349,7 +367,7 @@ var act = null, actAt = 0;
      그래서 08-15에 배포한 알약 수정이 **그 PC에서 한 번도 실행되지 않은 채** "아직도 안 고쳐졌다"가 됐다.
      ⇒ 날짜가 바뀌면 알약이 스스로 다시 읽는다. 자정=세션 종료 규칙과 이미 같은 결이라 잃는 것도 없다
        (act가 없을 때만 = 아무도 쓰는 중이 아닐 때만). 호스트는 `ready`에 auth·앱상태를 다시 밀어준다. */
-var PILL_VER = 'v240';                    // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
+var PILL_VER = 'v246';                    // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
 function ymdLocal(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 var BOOT_DAY = ymdLocal();
 var ACT_IDLE_MS = 60 * 60 * 1000;
@@ -611,6 +629,7 @@ $('pill').addEventListener('click', function(e){
   if (moved) { moved = false; return; }
   if (e.target.closest && e.target.closest('#inqw')) { openInbox(); return; }
   if (e.target.closest && e.target.closest('#skw')) { openSched(); return; }
+  if (e.target.closest && e.target.closest('#clw')) { callPress(); return; }
   wantInbox = wantSk = false;   // 행정 칸 = 평소 키패드(비밀번호 뒤 도장 화면)
   setOpen(true);
 });
@@ -1457,7 +1476,7 @@ function inqNotify(kind, row){
   if (snd) inqRingS = now;
   if (shk) { inqRingK = now; inqFlash(); }
   inqPeek = { id: row.id, at: now };   // 미리보기 창은 늘 이 알림 글로 바뀐다(exe Pop) → 누르면 이 방
-  toHost({ type:'notify', kind: kind, sound: snd, peek: true, shake: shk,   // 새 글마다 소리, 미리보기, 흔들림(10-12 카톡식 — 유성 「울리지도 않고」). 2분 다시 알림만 소리 없음. 10초 안 다음 알림은 미리보기만
+  toHost({ type:'notify', kind: kind, sound: snd, peek: !cl.vis, shake: shk,   // 새 글마다 소리, 미리보기, 흔들림(10-12 카톡식 — 유성 「울리지도 않고」). 2분 다시 알림만 소리 없음. 10초 안 다음 알림은 미리보기만
            title: inqTitle(row), text: String(row.preview || '').split('\n')[0] });   // 제목 = 보낸 사람(exe는 제목·글을 로그에 안 쓴다 — widget.cs OnNotify)
 }
 function inqAlert(rows, fresh){
@@ -1574,6 +1593,72 @@ function gnPost(body){
 }
 
 /* ══════════ 그리기 ══════════ */
+/* ══════════ 전화(2027-01-02) — 센터에 온 전화를 몇 초마다 물어 이 칸과 카드(call/)에 보여 준다 ══════════
+   · 서버 = 25 nf_call(통화알림.js). 묻는 곳은 여기 하나, 카드는 받은 것을 그린다. 사이 = BroadcastChannel 'att_call'(이름과 번호를 저장소에 안 남긴다)
+   · 묻는 때 = 문의 알림과 같다(행정은 출근 중, 대표는 로그인 중 — inqDuty). 한 시간 자리 비움 잠금은 그대로 묻는다(문의 알림과 같게 — 종일 엑셀만 쓰셔도 전화는 떠야 한다).
+     프로그램이 카드 창을 가진 판(caps.card, 17판)일 때만. 꺼져 있으면(off) 칸이 없고 10분마다 한 번만 묻는다
+   · 칸이 뜨는 때 = 한 번 켜진 계정이면 서버 첫 답을 안 기다린다(att_clme, 스케줄표 칸과 같은 길) */
+var CALL_GAS = 'https://script.google.com/macros/s/AKfycbx2JBuI7V0Fzf-OHE8Gh939iXWWgNqw8cn2G8eX1906aV_eJD9PbhYnoc6CehvB6DVzNA/exec';
+var CALL_MS = 3000, CALL_ERR_MS = 10000, CALL_OFF_MS = 600000;
+var CALL_SVG = '<svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
+function callNew(k){ return { k: k || '', on: false, v: '', me: '', call: null, got: 0, first: true, busy: false, at: 0, next: 0, shut: '', vis: false, hi: 0, mk: 0, want: false }; }
+var cl = callNew(), clBC = null, clKey = null;
+try { clBC = new BroadcastChannel('att_call'); clBC.onmessage = function(e){ var d = e.data || {}; if (d.from !== 'card') return;
+  if (d.t === 'hi') { cl.hi = Date.now(); cl.vis = false; if (!cl.on) { callTell({ t:'stop' }); return; } callTell({ t:'call', call: callNow(), me: cl.me }); if (cl.want) { cl.want = false; callTell({ t:'press' }); } }
+  if (d.t === 'vis') { cl.hi = Date.now(); cl.vis = !!d.on; if (cl.want === 1) cl.want = false; if (d.id && d.id === cl.shut) { cl.shut = ''; render(); } }
+  if (d.t === 'closed') { cl.shut = d.id; render(); } }; } catch (e) { }
+function callTell(o){ if (clBC) { o.from = 'pill'; clBC.postMessage(o); } }
+function callDuty(){ return !!(clBC && caps && caps.card && inqDuty() && !outPending); }
+function callKnown(id){ try { return localStorage.getItem('att_clme') === skWho(id); } catch (e) { return false; } }
+function callNow(){ return cl.call && cl.call.id !== cl.shut ? cl.call : null; }
+function callTalking(){ var c = callNow(); return !!(c && c.ph !== 'end'); }   // 통화 중엔 퇴근 물음이 안 커진다(끝나면 그때)
+function callSec(){ var c = cl.call; return c ? c.ago + (c.ph === 'talk' ? Math.floor((performance.now() - cl.got) / 1000) : 0) : 0; }
+function callStop(){ if (cl.on || cl.call || cl.vis) callTell({ t:'stop' }); cl = callNew(); }
+function callTick(){
+  var id = inqId(), k = callDuty() ? skWho(id) : '';
+  if (k !== cl.k) { callStop(); cl.k = k; if (k && callKnown(id)) callWarm(); }
+  if (!k) return;
+  var now = Date.now();
+  if (cl.busy && now - cl.at > REQ_TIMEOUT_MS * 2) cl.busy = false;
+  if (cl.on && !cl.hi) callWarm();   // 카드가 아직 한 번도 안 떴다
+  if (cl.busy || now < cl.next) return;
+  var me = cl, t = null, ctl = new AbortController(); cl.busy = true; cl.at = now; cl.next = now + CALL_MS;
+  t = setTimeout(function(){ ctl.abort(); }, REQ_TIMEOUT_MS);
+  fetch(CALL_GAS, { method:'POST', body: JSON.stringify({ a:'nf_call', id: id, v: cl.v }), cache:'no-store', signal: ctl.signal }).then(function(r){ return r.text(); }).then(function(s){ clearTimeout(t); if (me === cl) { cl.busy = false; callTake(id, JSON.parse(s)); } })
+    .catch(function(){ clearTimeout(t); if (me === cl) { cl.busy = false; cl.next = Date.now() + CALL_ERR_MS; } });
+}
+function callTake(id, r){
+  if (!r || !r.ok) {
+    if (r && r.error === 'server') { cl.next = Date.now() + CALL_ERR_MS; return; }   // 그때만 난 탈 = 꺼진 것이 아니다
+    if (cl.on) { diag('전화 꺼짐 ' + (r && r.error)); callTell({ t:'stop' }); }
+    if (r && r.error === 'off') try { if (callKnown(id)) localStorage.removeItem('att_clme'); } catch (e) { }
+    var k = cl.k; cl = callNew(k); cl.next = Date.now() + CALL_OFF_MS; render(); return;
+  }
+  if (!cl.on) { cl.on = true; diag('전화 켜짐'); try { localStorage.setItem('att_clme', skWho(id)); } catch (e) { } callWarm(); }
+  cl.v = r.v; if (r.same) { cl.first = false; return; }
+  if (r.me) cl.me = r.me;
+  if (cl.first && r.call && r.call.ph === 'end') cl.shut = r.call.id;   // 프로그램을 막 켰을 때 이미 끝난 전화로는 안 뜬다(카드가 그 통화를 들고 있으면 vis가 되살린다)
+  cl.first = false; cl.call = r.call; cl.got = performance.now();
+  render(); callTell({ t:'call', call: callNow(), me: cl.me });
+  var me = cl, at = Date.now(); if (callNow()) setTimeout(function(){ if (me === cl && cl.hi < at) { cl.mk = 0; diag('카드가 답이 없어 다시 만듦'); toHost({ type:'card', again: true }); } }, 3000);   // 전화가 왔는데 카드 창이 죽어 있다
+}
+function callWarm(){ if (Date.now() - cl.mk < 20000) return; cl.mk = Date.now(); toHost({ type:'card' }); }   // 카드 창을 미리 만들어 둔다(숨은 채, 이미 있으면 그대로)
+function callPress(){
+  cl.want = 1; callTell({ t:'press' });
+  setTimeout(function(){ if (cl.want !== 1) return; cl.want = true; cl.mk = 0; diag('카드가 답이 없어 다시 만듦'); toHost({ type:'card', again: true }); }, 1500);   // 카드 창이 죽었거나 아직 안 떴다 → 새로 만들고, 뜨면(hi) 다시 누른다
+}
+function callName(c){ var w = c.who; return !w ? '' : w.st === 't' ? w.n + ' T' : w.s; }   // 「윤서아」, 「윤서아 외 1명」, 「이선영 T」
+function callCell(){
+  var el = $('clw'), c = callDuty() ? callNow() : null, on = callDuty() && (cl.on || callKnown(inqId()));
+  document.body.classList.toggle('cl', on); if (!on) return;
+  var nm = c ? callName(c) : '', s = callSec(), tm = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2), bare = !c || c.ph === 'ring' || c.missed;   // 안 받은 전화는 시간이 없다
+  var k = !c ? '' : c.ph + '|' + nm + '|' + (bare ? '' : tm);
+  if (k === clKey) return; clKey = k;
+  el.className = !c ? '' : 'live' + (c.ph === 'ring' ? ' ring' : c.ph === 'end' ? ' end' : ''); el.title = c ? '통화 카드 열고 접기' : '오늘 통화';
+  el.textContent = ''; if (bare) el.innerHTML = CALL_SVG;
+  if (nm) { var b = document.createElement('b'); b.textContent = nm; el.appendChild(b); }
+  if (!bare) { var i = document.createElement('i'); i.textContent = tm; el.appendChild(i); }
+}
 function sendState(){
   var v = view();
   var offline = !!auth && (performance.now() - (lastOkAt || bootAt) > OFFLINE_MARK_MS);
@@ -1592,6 +1677,7 @@ function pillW(offline){
   var w = 15 + 8 + 9 + $('t').offsetWidth + (offline ? 14 : 0) + 15;
   if (document.body.classList.contains('gnn')) w += 9 + $('gnN').offsetWidth;   // 등급이 바뀐 아동 수(사이 9 + 초록 원)
   if (document.body.classList.contains('inq')) w += $('inqw').offsetWidth;
+  if (document.body.classList.contains('cl')) w += $('clw').offsetWidth;   // 전화 칸(2027-01-02)
   if (document.body.classList.contains('sk')) w += $('skw').offsetWidth;   // 스케줄표 칸(12-31)
   return w;
 }
@@ -1617,6 +1703,7 @@ function render(){
   b.classList.toggle('inq', showInq);
   b.classList.toggle('inqn', showInq && inq.n > 0);
   b.classList.toggle('sk', skShown());   // 스케줄표 칸 = 로그인하면(12-31)
+  callCell();
   if (inq.n !== lastInqN) { lastInqN = inq.n; $('inqN').textContent = inq.n > 99 ? '99+' : String(inq.n); }
 
   var gnv = gnShow();
@@ -1712,7 +1799,7 @@ function loop(){
   if (verifying && performance.now() - verifyAt > REQ_TIMEOUT_MS * 2) { verifying = false; pinFail('연결이 안 돼요'); }
   // 4시간·반차 물음 — 채운 순간 한 번 저절로(4시간 = 펑 뒤 커짐). 열린 물음은 상황이 바뀌면 접는다(앱·폰에서 퇴근, 다른 데서 고름, 자정)
   //   반차 물음은 「띄운 적 있나」가 아니라 「아직 안 골랐나」로 — 키패드 −, 앱 잠금, 다시 켬으로 닫혀도 다시 뜬다(12-25 검토, 접기가 없는 물음)
-  if (!open && !punching && !verifying && !outPending && !askPopT && !holdT && askPending() && (askStage() === 'leave' || !askPopped())) askPop();   // holdT = 알약을 꾹 누르는(옮기는) 중
+  if (!open && !punching && !verifying && !outPending && !askPopT && !holdT && !callTalking() && askPending() && (askStage() === 'leave' || !askPopped())) askPop();   // holdT = 알약을 꾹 누르는(옮기는) 중
   if (open && step === 'ask' && !punching && !askPending()) setOpen(false);
   //   반차 물음은 꼭 고른다 — 도장 화면을 열어 둔 채 남은 소정을 채우면 그 자리에서 물음으로(12-25 리뷰: 안 바꾸면 흔들림도 없이 [퇴근]만 보임)
   if (open && step === 'act' && !punching && !outPending && askStage() === 'leave') { $('pErr').textContent = ''; setStep('ask'); render(); }
@@ -1721,6 +1808,7 @@ function loop(){
   lastPerf = p; lastWall = w;
   if (snap && !dayRolled && serverSecNow() >= 24*3600) { dayRolled = true; fetchTick(); }
   gnTick();
+  callTick();
   render();
   tickTimer = setTimeout(loop, 1000);
 }

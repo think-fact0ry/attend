@@ -1,6 +1,7 @@
 // 근태 서비스워커 — 설치 가능(앱) 조건 충족 + 오프라인 폴백. tablet/sw.js 패턴.
 // 전략: network-first(항상 최신), 실패 시 캐시 폴백. 배포마다 CACHE 버전 올릴 것.
-var CACHE = 'tf-attend-v245'; // 2027-01-01 켠 메뉴는 서버 첫 답을 안 기다리고 문의 채팅과 같은 때 뜸(MENU_LIVE, 유성 「메뉴에 늦게 반영되면 안돼」), 기억은 계정마다. 출근 확인 전에 누르면 빈 화면 대신 머리(뒤로, 메뉴)부터. 알약 무변경 = PILL_VER 그대로
+var CACHE = 'tf-attend-v246'; // 2027-01-02 통화 카드(call/)와 알약 전화 칸. 프로그램 17판부터, 25가 꺼져 있으면 아무것도 안 보임. 알약 바뀜 = PILL_VER v246
+// 옛 줄: var CACHE = 'tf-attend-v245'; // 2027-01-01 켠 메뉴는 서버 첫 답을 안 기다리고 문의 채팅과 같은 때 뜸(MENU_LIVE, 유성 「메뉴에 늦게 반영되면 안돼」), 기억은 계정마다. 출근 확인 전에 누르면 빈 화면 대신 머리(뒤로, 메뉴)부터. 알약 무변경 = PILL_VER 그대로
 // 옛 줄: var CACHE = 'tf-attend-v244'; // 01-01 재료날 창(깐깐한 검토 뒤 고침): 답이 끊겨도 기록을 다시 읽고 말함, 날짜판 물음이 지금 날을 말함, 채워질 때 칸이 안 튐, 물음이 뜬 동안 뒤는 키보드로도 안 눌림. 알약 무변경 = PILL_VER 그대로
 // 옛 줄: var CACHE = 'tf-attend-v243'; // 2027-01-01 메뉴 「예약」 → 「일반 수업 전환」(유성, 아직 꺼진 메뉴), 그림도 달력 → 오가는 화살표. 알약 무변경 = PILL_VER 그대로
 // 옛 줄: var CACHE = 'tf-attend-v242'; // 12-31 재료날을 두 분이 같이 적어도 먼저 적은 날이 안 지워짐: 남은 뒤에 창이 닫힘, 부딪히면 창 위에서 여쭘, 열린 창은 2초마다 새로. 19 서버와 짝. 알약 무변경 = PILL_VER 그대로
@@ -106,6 +107,7 @@ var SHELL = [
   './schedule/', './schedule/index.html', // 스케줄표(새 탭 — 메뉴 「스케줄표」, 12-29)
   './result/', './result/index.html',   // 검사 결과 발송(앱 창 안 — 메뉴 「검사 결과 발송」, 11-24)
   './sendform/', './sendform/index.html', // 신청폼 보내기(앱 창 안 — 메뉴 「신청폼 보내기」, 12-31)
+  './call/', './call/index.html',       // 통화 카드(프로그램의 카드 창, 2027-01-02)
 
   '/attend/favicon-32x32.png',
   '/attend/android-icon-192x192.png',
@@ -152,7 +154,7 @@ self.addEventListener('fetch', function(e){
       //   그리고 폴백은 **그 창이 원래 열려던 것**이어야 한다. 구판은 알약 창에도 앱 본체(./index.html)를 줘서
       //   120×34 창에 앱이 통째로 뜨고, 상태 메시지가 영영 안 와 알약이 하얗게 굳었다(2026-08-05 검수).
       var pth = new URL(req.url).pathname;
-      var home = /\/widget\//.test(pth) ? './widget/index.html' : /\/inbox\//.test(pth) ? './inbox/index.html' : /\/booking\//.test(pth) ? './booking/index.html' : /\/result\//.test(pth) ? './result/index.html' : /\/sendform\//.test(pth) ? './sendform/index.html' : /\/case\//.test(pth) ? './case/index.html' : /\/schedule\//.test(pth) ? './schedule/index.html' : './index.html';
+      var home = /\/widget\//.test(pth) ? './widget/index.html' : /\/inbox\//.test(pth) ? './inbox/index.html' : /\/booking\//.test(pth) ? './booking/index.html' : /\/result\//.test(pth) ? './result/index.html' : /\/sendform\//.test(pth) ? './sendform/index.html' : /\/call\//.test(pth) ? './call/index.html' : /\/case\//.test(pth) ? './case/index.html' : /\/schedule\//.test(pth) ? './schedule/index.html' : './index.html';
       return caches.match(req, { ignoreSearch: true }).then(function(r){
         return r || caches.match(home, { ignoreSearch: true });
       });
