@@ -295,6 +295,10 @@ svg.li{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
      머리(← 제목 − ≡)도 예약 페이지가 그린다. 메뉴 숫자 = 진행 중 카드 수, 초록(급한 대화가 아니라 조용히 — 36차 정한 것 10) ── */
 #bkFrame{display:block;flex:1;width:100%;min-height:0;border:0;background:#fff}
 #s-bk.on{height:100vh;height:100dvh}
+/* 안 창이 아직 없거나 뜨는 중일 때의 머리(2027-01-01) — 칸은 바로 보이는데 행정은 출근이 확인돼야 안 창이 떠서, 그 사이에 누르면 뒤로도 없는 빈 화면이었다. frWait가 넣고 뺀다 */
+#s-bk,#s-rs,#s-nf,#s-cs{position:relative}
+.frwait{position:absolute;inset:0;z-index:1;background:#fff}
+.frwait .fw-s{padding:24px;font-size:var(--fs-body);color:var(--g600)}
 .mi .nb.calm{background:var(--green700)}
 /* ── 검사 결과 발송(11-24 — 07 검사 결과지 메일 + 알림톡) = 예약과 같은 틀: result/ 페이지를 이 화면 안 창으로. 머리(← 제목 − ≡)도 그 페이지가 그린다. 메뉴 숫자 없음 ── */
 #rsFrame{display:block;flex:1;width:100%;min-height:0;border:0;background:#fff}
@@ -1341,9 +1345,22 @@ function inqCountApp(id) {
 }
 /* 12-20 메뉴 칸 기억(유성 「메뉴 눌렀을 때 즉시 나오지 않고 조금 기다렸다가 나오네 … 휴가신청처럼 즉시」): 앱은 열 때마다 근태 상태를 서버에서 받아 와서(약 2초)
    그 전엔 inqAllowed()가 null = 문의 채팅, 검사 결과 발송, 상담일지 초안 칸이 숨어 있다가 늦게 떴다. 이 계정의 지난 판정을 기억했다가 null 동안은 그 값으로 보인다.
-   진짜 답이 오면 그 값이 이기고 다시 기억한다(퇴근, 잠금이면 false). 상담일지 초안은 29 답(on)도 기억(cs) — 끄면(off) 지운다 */
-function menuMem() { try { var m = JSON.parse(localStorage.getItem('att_menuk') || 'null'); return m && m.emp === store.emp ? m : {}; } catch (e) { return {}; } }
-function menuKeep(k, v) { try { var m = menuMem(); if (!!m[k] === !!v && m.emp) return; m.emp = store.emp; m[k] = v ? 1 : 0; localStorage.setItem('att_menuk', JSON.stringify(m)); } catch (e) { } }
+   진짜 답이 오면 그 값이 이기고 다시 기억한다(퇴근, 잠금이면 false) */
+// 기억은 계정마다 따로(by) — 한 PC를 둘이 쓰면 다른 분이 로그인할 때마다 지워져 또 늦게 떴다(2027-01-01). 옛 꼴({emp, …} 하나)도 읽는다
+function menuAll() { try { return JSON.parse(localStorage.getItem('att_menuk') || 'null') || {}; } catch (e) { return {}; } }
+function menuMem() { var a = menuAll(), k = store.emp || ''; return (a.by && a.by[k]) || (a.emp === store.emp ? a : {}); }
+function menuKeep(k, v) { try { var m = menuMem(); if (k in m && !!m[k] === !!v) return; var a = menuAll(), by = a.by || {}, n = {}; ['inq', 'sk'].forEach(function (x) { if (x in m) n[x] = m[x]; }); n[k] = v ? 1 : 0; by[store.emp || ''] = n; localStorage.setItem('att_menuk', JSON.stringify({ by: by })); } catch (e) { } }
+/* ★ 메뉴 칸이 뜨는 때 = 규칙 하나(2027-01-01 유성 「메뉴에 어떤 시스템을 이식하면 같은 문제가 계속 반복되는데」, 「메뉴에 늦게 반영되면 안돼」)
+   켠 메뉴는 그 시스템 서버의 첫 답을 기다리지 않는다 = 「문의 채팅」과 같은 순간에 뜬다. 서버가 거절하면 그때 숨긴다.
+   새 메뉴를 지으면 여기에 한 줄: 0 = 아직 안 켬(서버가 켜졌다고 답한 뒤에만 보임) → **켜는 날 1로 바꿔 올린다**.
+   거절은 기억하지 않는다(서명이 잠깐 낡아 거절된 것까지 기억하면 다음에 또 늦게 뜬다). 예외 = 사람마다 다른 스케줄표(sk)만 지난 답을 기억
+   감시 = 생각공작소 tests/메뉴즉시.test.js(숨은 채 시작하는 칸이 여기 없거나, 문의 채팅보다 늦게 뜨면 틀림) */
+var MENU_LIVE = { bk: 1, rs: 1, nf: 1, sk: 1, cs: 1 };
+function menuShow(k, on) {   // on = 이번에 서버가 한 답(null = 아직)
+  if (on !== null) return on === true;
+  var m = menuMem();
+  return k === 'sk' && k in m ? !!m[k] : MENU_LIVE[k] === 1;   // 옛 판이 남긴 다른 메뉴 기억은 안 본다
+}
 function menuOk() { var ok = inqAllowed(); if (ok !== null) { menuKeep('inq', ok === true); return ok; } return menuMem().inq ? 'guess' : null; }   // true / false / 'guess'(지난 판정으로 보임) / null
 // 메뉴 구분선 = 앞에도 뒤에도 보이는 칸이 있을 때만, 두 줄이 겹치지 않게(12-30)
 function menuLines() {
@@ -1420,34 +1437,49 @@ function inqVis(on) {
 }
 /* ══ 예약(11-07 38차 — 07 종료 안내 「네, 여쭤봐 주세요」 다음 흐름. 정본 = 생각공작소 prototype/07_종료안내_여쭤봐주세요다음_흐름대안_프리뷰.html 36~38차, 서버 = 06 예약.js) ══
    · 자격 = 문의 채팅과 같은 규칙(inqAllowed — PC 프로그램 안 + 이 계정 서명 + 행정 출근 중 / 한유성 보기 서명 / 폰은 한유성 열쇠) = 36차 정한 것 5.
-   · 06이 예약 서명을 받아야(06 스크립트 속성 INQ_KEY) 메뉴 칸이 보인다. 자격이 생기면 안 창을 미리 띄우고(문의 받은함 뒤 3초),
-     그 창이 목록을 받으면 count, 서명을 거절당하면 off를 보낸다. 꺼진 동안 안 창은 남아 10분마다 다시 묻는다 → 06에 키를 넣으면 저절로 칸이 생긴다.
+   · 메뉴 칸은 문의 채팅과 같은 때 보인다(MENU_LIVE — 2027-01-01 켬. 옛 판은 3초 + 06 첫 답을 기다려 늦게 생겼다). 자격이 생기면 안 창을 미리 띄우고,
+     그 창이 목록을 받으면 count, 서명을 거절당하면 off(칸 숨김)를 보낸다. 꺼진 동안 안 창은 남아 10분마다 다시 묻는다.
    · 숫자 = 진행 중 카드 수(초록, 메뉴 칸에만 — 빨간 점은 문의만. 36차 정한 것 10 「메뉴 숫자만 조용히」).
    · 잠기면(퇴근 도장, 유휴, 자정, 로그아웃 = inqAllowed false) 안 창을 뺀다 — 보호자 이름, 번호가 잠금 뒤에 남지 않게(받은함과 같은 이유).
    · 창 신호(← − ≡, 위 12px 이동)는 받은함처럼 이 부모를 거쳐 호스트로. */
-var bkUi = { frame: null, ready: false, preT: null, on: false, n: 0, sig: '' };
+var bkUi = { frame: null, ready: false, preT: null, on: null, n: 0, sig: '' };
+function bkMay() { var ok = inqAllowed(); return ok === true || (ok === null && menuOk() === 'guess' && (inqIdApp() || {}).role === 'viewer' && menuShow('bk', bkUi.on)); }   // 근태 상태 전(약 2초)에 미리 띄우기 = 대표만(rsMay와 같은 규칙 — 행정은 출근 중일 때만 이름이 보인다)
 function bkSync() {
   if (!bkUi) return;   // 스크립트가 아직 이 줄까지 안 온 부팅 순간
-  var ok = inqAllowed();
-  if (ok === true) {
-    if (!bkUi.frame && !bkUi.preT) bkUi.preT = setTimeout(function () { bkUi.preT = null; if (inqAllowed() === true) bkFrameEnsure(); }, 3000);
+  var ok = inqAllowed(), mo = menuOk();
+  if (bkMay()) {
+    if (!bkUi.frame && !bkUi.preT) bkUi.preT = setTimeout(function () { bkUi.preT = null; if (bkMay()) bkFrameEnsure(); }, 900);   // 칸이 바로 보이니 눌렀을 때 안 창이 이미 떠 있게(옛 3초)
   } else if (ok === false) {
     if ($('s-bk').classList.contains('on')) { go('main'); refreshMain(); }   // 퇴근 등으로 자격이 사라졌다
     bkUnload();
   }
-  var show = ok === true && bkUi.on, sig = (show ? 1 : 0) + '|' + bkUi.n;
+  if (bkMay() && $('s-bk').classList.contains('on') && !bkUi.frame) bkFrameEnsure();   // 근태 상태 전에 칸을 눌렀으면 상태가 온 그 자리에서
+  var show = (ok === true || mo === 'guess') && menuShow('bk', bkUi.on), sig = (show ? 1 : 0) + '|' + bkUi.n;
   if (sig !== bkUi.sig) {
     bkUi.sig = sig;
     $('miBk').style.display = show ? '' : 'none'; menuLines();
     $('miBkN').textContent = bkUi.n > 99 ? '99+' : String(bkUi.n); $('miBkN').classList.toggle('show', show && bkUi.n > 0);
   }
 }
+/* 안 창 화면 넷의 기다리는 머리(← 제목 ≡). 화면이 켜져 있고 안 창이 아직 안 떴을 때만 있다. 새 안 창 메뉴를 지으면 여기에도 한 줄 */
+function frWait() {
+  [['bk', bkUi, '일반 수업 전환'], ['rs', rsUi, '검사 결과 발송'], ['nf', nfUi, '신청폼 보내기'], ['cs', csUi, '상담일지 초안']].forEach(function (a) {
+    var scr = $('s-' + a[0]), el = scr.querySelector('.frwait'), need = scr.classList.contains('on') && !(a[1] && a[1].frame && a[1].ready);
+    if (!need) { if (el) el.remove(); return; }
+    if (el) return;
+    el = document.createElement('div'); el.className = 'frwait';
+    el.innerHTML = '<div class="hd"><button class="ic fw-b" title="뒤로" aria-label="뒤로"><svg class="li" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>'
+      + '<div class="t">' + a[2] + '</div><div style="display:flex;gap:2px"><button class="ic goMenu" title="메뉴" aria-label="메뉴"><svg class="li" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button></div></div><div class="fw-s">불러오고 있어요</div>';
+    el.querySelector('.fw-b').addEventListener('click', function () { go('main'); refreshMain(); });
+    scr.appendChild(el);
+  });
+}
 function bkFrameEnsure() {
   if (!bkUi || bkUi.frame) return;
   var f = document.createElement('iframe');
   f.id = 'bkFrame'; f.title = '일반 수업 전환'; f.src = './booking/';
   f.addEventListener('load', function () {
-    bkUi.ready = true;
+    bkUi.ready = true; frWait();
     bkPost({ type: 'dot', on: +(String(inqUi.sig).split('|')[1] || 0) > 0 });   // 막 뜬 창에도 지금 문의 점
     if ($('s-bk').classList.contains('on')) bkPost({ type: 'vis', on: true });
   });
@@ -1457,7 +1489,7 @@ function bkFrameEnsure() {
 function bkUnload() {
   if (!bkUi) return;
   clearTimeout(bkUi.preT); bkUi.preT = null;
-  bkUi.ready = false; bkUi.on = false; bkUi.n = 0;
+  bkUi.ready = false; bkUi.on = null; bkUi.n = 0;
   if (!bkUi.frame) return;
   try { bkUi.frame.remove(); } catch (e) { }
   bkUi.frame = null;
@@ -1465,21 +1497,19 @@ function bkUnload() {
 function bkPost(o) { if (!bkUi) return; o.tf = 'bk'; try { if (bkUi.frame && bkUi.frame.contentWindow) bkUi.frame.contentWindow.postMessage(o, location.origin); } catch (e) { } }
 function bkVis(on) {
   if (!bkUi) return;
-  if (on && inqAllowed() === true) bkFrameEnsure();
+  if (on && bkMay()) bkFrameEnsure();
   bkPost({ type: 'vis', on: !!on });
 }
 /* 검사 결과 발송(11-24) — 예약과 같은 틀. 자격 = inqAllowed(문의 채팅과 같음) + 07이 서명을 받음(안 창이 on/off로 알림).
    · 메뉴 칸은 문의 채팅과 같은 때 보인다(11-27 v162, 유성 「바로 있었으면 해」 — 옛 판은 4.5초 미리 부르기 + 07 첫 답을 기다려 문의 채팅보다 6.4초 늦게 생김, 실측).
-     07이 거절(off)한 기기만 숨긴 채 시작 = 마지막 답을 att_rs_off에 기억(07 열쇠를 뺐거나 옛 배포). 거절 뒤 안 창이 다시 물어 on이면 다시 보임
+     07이 거절(off)하면 그때 숨기고, 안 창이 다시 물어 on이면 다시 보임. 거절은 기억하지 않는다(2027-01-01 — 옛 att_rs_off는 잠깐 서명이 낡아 거절된 것까지 기억해 다음에 늦게 뜨게 했다)
    · 잠기면 안 창을 뺀다 — 아이 이름, 보호자 메일 주소가 잠금 뒤에 남지 않게. 보내는 중에 잠겨도 07은 끝까지 한다(장부에 남음).
      ⚠️예외(12-02 검수 R1, 유성 「창을 숨겨 끝까지 보냄」): 안 창이 보내는 중(busy = 대기열 + 보내는 중 수)이면 빼지 않고 숨겨 둔다(display none, 메시지 무시)
      → 대기열이 비면(busy 0) 그때 빼고, 3분(RS_DYING_MS)이 지나면 그냥 뺀다. 옛 판 = 4명 이상 고르고 바로 퇴근하면 동시 3을 넘는 아이가 말없이 안 나갔다
    · 메뉴 숫자 없음(할 일 목록이 아니라 찾기 화면). 화면 = result/(정본 주석은 그 파일 머리) */
 var RS_DYING_MS = 180000;
-var rsUi = { frame: null, ready: false, preT: null, on: null, sig: '', busy: 0, dying: [] };   // on = 이번에 07이 한 답(null = 아직 안 물음 → 마지막 답 att_rs_off)
-function rsLastOff() { try { return localStorage.getItem('att_rs_off') === '1'; } catch (e) { return false; } }
-function rsKeepOff(off) { try { if (off) localStorage.setItem('att_rs_off', '1'); else localStorage.removeItem('att_rs_off'); } catch (e) { } }
-function rsMay() { var ok = inqAllowed(); var id = inqIdApp(); return ok === true || (ok === null && !!id && id.role === 'viewer' && menuOk() === 'guess' && !rsLastOff()); }   // 미리 띄우기 = 대표(보기 서명)만 — 행정은 출근 중일 때만 이름이 보인다는 규칙을 근태 상태 전 2초에도 지킴   // 12-20 밤 목표 10: 노트북 실측 결과 발송 준비 = 앱 열고 13~16초(근태 상태 2초 + 4.5초 기다림 + 07 목록 6.5초) → 지난 판정 「됨」이면 근태 상태 전에 띄움. 목록은 아이 이름, 연락처라 저장소에 안 남기고 미리 받아만 둠
+var rsUi = { frame: null, ready: false, preT: null, on: null, sig: '', busy: 0, dying: [] };   // on = 이번에 07이 한 답(null = 아직)
+function rsMay() { var ok = inqAllowed(); var id = inqIdApp(); return ok === true || (ok === null && !!id && id.role === 'viewer' && menuOk() === 'guess' && menuShow('rs', rsUi.on)); }   // 미리 띄우기 = 대표(보기 서명)만 — 행정은 출근 중일 때만 이름이 보인다는 규칙을 근태 상태 전 2초에도 지킴   // 12-20 밤 목표 10: 노트북 실측 결과 발송 준비 = 앱 열고 13~16초(근태 상태 2초 + 4.5초 기다림 + 07 목록 6.5초) → 지난 판정 「됨」이면 근태 상태 전에 띄움. 목록은 아이 이름, 연락처라 저장소에 안 남기고 미리 받아만 둠
 function rsSync() {
   if (!rsUi) return;
   var ok = inqAllowed();
@@ -1490,7 +1520,7 @@ function rsSync() {
     rsUnload();
   }
   if (rsMay() && $('s-rs').classList.contains('on') && !rsUi.frame) rsFrameEnsure();   // 근태 상태 전에 칸을 눌렀으면 상태가 온 그 자리에서
-  var mo = menuOk(), show = (ok === true || mo === 'guess') && (rsUi.on === true || (rsUi.on === null && !rsLastOff())), sig = show ? '1' : '0';
+  var mo = menuOk(), show = (ok === true || mo === 'guess') && menuShow('rs', rsUi.on), sig = show ? '1' : '0';
   if (sig !== rsUi.sig) { rsUi.sig = sig; $('miRs').style.display = show ? '' : 'none'; menuLines(); }
 }
 function rsFrameEnsure() {
@@ -1498,7 +1528,7 @@ function rsFrameEnsure() {
   var f = document.createElement('iframe');
   f.id = 'rsFrame'; f.title = '검사 결과 발송'; f.src = './result/';
   f.addEventListener('load', function () {
-    rsUi.ready = true;
+    rsUi.ready = true; frWait();
     rsPost({ type: 'dot', on: +(String(inqUi.sig).split('|')[1] || 0) > 0 });
     if ($('s-rs').classList.contains('on')) rsPost({ type: 'vis', on: true });
   });
@@ -1527,11 +1557,11 @@ function rsVis(on) {
   if (on && rsMay()) rsFrameEnsure();
   rsPost({ type: 'vis', on: !!on });
 }
-/* ── 신청폼 보내기(12-31) = 검사 결과 발송과 같은 틀(sendform/ 안 창). 메뉴 칸 = 문의 채팅 자격 + 안 창이 25 답을 받아 on을 보냈을 때만. 지난 답(att_menuk nf)을 기억해 바로 보인다.
+/* ── 신청폼 보내기(12-31) = 검사 결과 발송과 같은 틀(sendform/ 안 창). 메뉴 칸 = 문의 채팅과 같은 때(MENU_LIVE), 25가 거절하면 숨김.
    잠기면 안 창을 뺀다(번호와 이름이 남지 않게). 단 보내는 중이거나 방금 보낸 것이 닿았는지 기다리는 중(busy)이면 숨겨서 끝까지, 6분이 지나면 뺀다(rs R1과 같은 까닭 — 카톡이 안 되는 분께 문자로 바꿔 보내는 일이 그 안에 난다) */
 var nfUi = { frame: null, ready: false, preT: null, on: null, sig: '', busy: 0, dying: [] };
 var NF_DYING_MS = 360000;   // 한 통이 가장 오래 걸릴 때(75초씩 세 번) + 닿았나 2분
-function nfMay() { var ok = inqAllowed(); return ok === true || (ok === null && menuOk() === 'guess' && !!menuMem().nf && ((inqIdApp() || {}).role === 'viewer')); }   // 행정은 출근을 확인한 뒤에만(rsMay와 같음)
+function nfMay() { var ok = inqAllowed(); return ok === true || (ok === null && menuOk() === 'guess' && menuShow('nf', nfUi.on) && ((inqIdApp() || {}).role === 'viewer')); }   // 행정은 출근을 확인한 뒤에만(rsMay와 같음)
 function nfSync() {
   if (!nfUi) return;
   var ok = inqAllowed();
@@ -1542,7 +1572,7 @@ function nfSync() {
     nfUnload();
   }
   if (nfMay() && $('s-nf').classList.contains('on') && !nfUi.frame) nfFrameEnsure();
-  var mo = menuOk(), show = (ok === true || mo === 'guess') && (nfUi.on === true || (nfUi.on === null && !!menuMem().nf)), sig = show ? '1' : '0';
+  var mo = menuOk(), show = (ok === true || mo === 'guess') && menuShow('nf', nfUi.on), sig = show ? '1' : '0';
   if (sig !== nfUi.sig) { nfUi.sig = sig; $('miNf').style.display = show ? '' : 'none'; menuLines(); }
 }
 function nfFrameEnsure() {
@@ -1550,7 +1580,7 @@ function nfFrameEnsure() {
   var f = document.createElement('iframe');
   f.id = 'nfFrame'; f.title = '신청폼 보내기'; f.src = './sendform/';
   f.addEventListener('load', function () {
-    nfUi.ready = true;
+    nfUi.ready = true; frWait();
     nfMsg({ type: 'dot', on: +(String(inqUi.sig).split('|')[1] || 0) > 0 });
     if ($('s-nf').classList.contains('on')) nfMsg({ type: 'vis', on: true });
   });
@@ -1572,11 +1602,11 @@ function nfUnload() {
 function nfDyingDrop(f) { nfUi.dying = nfUi.dying.filter(function (d) { if (d.f !== f) return true; clearTimeout(d.t); try { f.remove(); } catch (e) { } return false; }); }
 function nfMsg(o) { if (!nfUi) return; o.tf = 'nf'; try { if (nfUi.frame && nfUi.frame.contentWindow) nfUi.frame.contentWindow.postMessage(o, location.origin); } catch (e) { } }
 function nfVis(on) { if (!nfUi) return; if (on && nfMay()) nfFrameEnsure(); nfMsg({ type: 'vis', on: !!on }); }
-/* ── 상담일지 초안(12-20) = 검사 결과 발송과 같은 틀(case/ 안 창). 메뉴 칸 = 문의 채팅 자격 + 안 창이 29 hello를 받아 on을 보냈을 때만
-   (29 「메뉴」 거짓 = off → 칸 없음, 안 창이 10분마다 다시 물음). 폰(PC 프로그램 밖) = 칸 없음(두 칸이 안 들어감). 칸은 지난 답(att_menuk cs)을 기억해 바로 보이고, 29가 off를 주면 지운다(12-20 유성 「즉시」).
+/* ── 상담일지 초안(12-20) = 검사 결과 발송과 같은 틀(case/ 안 창). 메뉴 칸 = 문의 채팅과 같은 때(MENU_LIVE), 29가 off를 주면 숨김
+   (29 「메뉴」 거짓 = off → 칸 없음, 안 창이 10분마다 다시 물음). 폰(PC 프로그램 밖) = 칸 없음(두 칸이 안 들어감). (12-20 유성 「즉시」)
    창 넓힘 = 이 화면이 보일 때 호스트에 {type:'wide', on} — 모르는 옛 PC 프로그램은 그냥 지난다(안 창이 900px 미만이면 「행정앱 업데이트가 필요해요」). 화면 = case/(정본 주석은 그 파일 머리) */
 var csUi = { frame: null, ready: false, preT: null, on: null, sig: '', wide: null };   // wide null = 아직 안 알림 → 첫 화면 그리기에서 narrow 한 번(넓힌 채 페이지가 다시 읽혀도 창이 460으로)
-function csMay() { var ok = inqAllowed(); return ok === true || (ok === null && IS_HOST && menuOk() === 'guess' && !!menuMem().cs); }   // 12-20 밤 목표 2: 근태 상태(실측 1.6~2.4초) 전에도 지난 판정이 「됨」이면 안 창을 띄움 — 옛 판은 그 전에 칸을 누르면 빈 화면으로 상태를 기다렸다
+function csMay() { var ok = inqAllowed(); return ok === true || (ok === null && IS_HOST && menuOk() === 'guess' && menuShow('cs', csUi.on)); }   // 12-20 밤 목표 2: 근태 상태(실측 1.6~2.4초) 전에도 지난 판정이 「됨」이면 안 창을 띄움 — 옛 판은 그 전에 칸을 누르면 빈 화면으로 상태를 기다렸다
 function csSync() {
   if (!csUi) return;
   var ok = inqAllowed();
@@ -1587,7 +1617,7 @@ function csSync() {
     csUnload();
   }
   if (csMay() && $('s-cs').classList.contains('on') && !csUi.frame) csFrameEnsure();
-  var mo = menuOk(), show = (ok === true || mo === 'guess') && IS_HOST && (csUi.on === true || (csUi.on === null && !!menuMem().cs)), sig = show ? '1' : '0';
+  var mo = menuOk(), show = (ok === true || mo === 'guess') && IS_HOST && menuShow('cs', csUi.on), sig = show ? '1' : '0';
   if (sig !== csUi.sig) { csUi.sig = sig; $('miCs').style.display = show ? '' : 'none'; menuLines(); }
 }
 function csFrameEnsure() {
@@ -1595,7 +1625,7 @@ function csFrameEnsure() {
   var f = document.createElement('iframe');
   f.id = 'csFrame'; f.title = '상담일지 초안'; f.src = './case/';
   f.addEventListener('load', function () {
-    csUi.ready = true;
+    csUi.ready = true; frWait();
     csPost({ type: 'dot', on: +(String(inqUi.sig).split('|')[1] || 0) > 0 });
     if ($('s-cs').classList.contains('on')) csPost({ type: 'vis', on: true });
   });
@@ -1647,7 +1677,7 @@ function skSync() {
     skUi.ask = true; skUi.at = Date.now();
     skAsk({ a: 'sk_hello', inq: id }).then(function (r) { if (skUi.who !== who) return; skUi.ask = false; skUi.on = !!(r && r.ok && r['메뉴']); menuKeep('sk', skUi.on); skSync(); if (skUi.on && view) skSeed(id); }, function () { if (skUi.who !== who) return; skUi.ask = false; skUi.at = Date.now() - 540000; });   // 못 물었으면 1분 뒤 다시
   }
-  var show = may && (skUi.on === true || (skUi.on === null && !!menuMem().sk)), sig = show ? '1' : '0';
+  var show = may && menuShow('sk', skUi.on), sig = show ? '1' : '0';
   if (sig !== skUi.sig) { skUi.sig = sig; $('miSk').style.display = show ? '' : 'none'; menuLines(); }
 }
 // 스케줄표 창이 서버를 안 기다리고 바로 열리게, 지난번 표를 이 컴퓨터에 둔다(att_sk_see — 꺼내 쓰는 것과 새로 적는 것은 schedule/). 여기서는 아직 없을 때 미리 받아 둔다(PC 프로그램만)
@@ -1816,8 +1846,8 @@ function takeInqGo() {
     else if (d.type === 'menu') openDrawer();
     else if (d.type === 'close') { try { window.chrome.webview.postMessage(JSON.stringify({ type: 'close' })); } catch (x) { } }
     else if (d.type === 'edge') { try { window.chrome.webview.postMessage(JSON.stringify({ type: 'edge', dir: 't' })); } catch (x) { } }
-    else if (d.type === 'on') { rsUi.on = true; rsKeepOff(false); rsSync(); }
-    else if (d.type === 'off') { rsUi.on = false; rsKeepOff(true); rsSync(); }
+    else if (d.type === 'on') { rsUi.on = true; rsSync(); }
+    else if (d.type === 'off') { rsUi.on = false; rsSync(); }
   });
   window.addEventListener('message', function (e) {   // 신청폼 보내기 안 창
     if (e.origin !== location.origin) return;
@@ -1830,8 +1860,8 @@ function takeInqGo() {
     else if (d.type === 'menu') openDrawer();
     else if (d.type === 'close') { try { window.chrome.webview.postMessage(JSON.stringify({ type: 'close' })); } catch (x) { } }
     else if (d.type === 'edge') { try { window.chrome.webview.postMessage(JSON.stringify({ type: 'edge', dir: 't' })); } catch (x) { } }
-    else if (d.type === 'on') { nfUi.on = true; menuKeep('nf', true); nfSync(); }
-    else if (d.type === 'off') { nfUi.on = false; menuKeep('nf', false); nfSync(); }
+    else if (d.type === 'on') { nfUi.on = true; nfSync(); }
+    else if (d.type === 'off') { nfUi.on = false; nfSync(); }
   });
   window.addEventListener('message', function (e) {   // 상담일지 초안 안 창
     if (e.origin !== location.origin || !csUi.frame || e.source !== csUi.frame.contentWindow) return;
@@ -1840,8 +1870,8 @@ function takeInqGo() {
     else if (d.type === 'menu') openDrawer();
     else if (d.type === 'close') { try { window.chrome.webview.postMessage(JSON.stringify({ type: 'close' })); } catch (x) { } }
     else if (d.type === 'edge') { try { window.chrome.webview.postMessage(JSON.stringify({ type: 'edge', dir: 't' })); } catch (x) { } }
-    else if (d.type === 'on') { csUi.on = true; menuKeep('cs', true); csSync(); }
-    else if (d.type === 'off') { csUi.on = false; menuKeep('cs', false); csSync(); }
+    else if (d.type === 'on') { csUi.on = true; csSync(); }
+    else if (d.type === 'off') { csUi.on = false; csSync(); }
   });
   // 메뉴 아이콘 빨간 점 — 메뉴 버튼 6곳(메인, 캘린더, 신청, 나의 근태, 연차 내역, 내 정보)에 한 번 심는다. 켜고 끄기는 inqSync
   document.querySelectorAll('#menuBtnMain,#menuBtn,.hd .goMenu').forEach(function (b) { var d = document.createElement('span'); d.className = 'mdot'; b.appendChild(d); });
@@ -2219,6 +2249,7 @@ function go(name) {
   rsVis(name === 'rs');     // 검사 결과 발송 안 창(보일 때 찾기 칸에 커서, PC만)
   nfVis(name === 'nf');     // 신청폼 보내기 안 창
   csVis(name === 'cs');     // 상담일지 초안 안 창(보일 때 창 넓힘)
+  frWait();                 // 안 창이 아직 없으면 머리(뒤로, 메뉴)부터
   inqViewport(name);        // 폰 키패드 = 문의 채팅, 예약에서만 화면을 줄인다(10-18)
 }
 /* 12-20 키보드: 안 보이는 화면, 닫힌 메뉴, 시트, 확인 창은 inert(Tab이 숨은 버튼으로 새지 않게 — 12-18 검수에서 실측).
@@ -3078,7 +3109,7 @@ function pollTick(immediate) {
   if (document.hidden) return;
   if (state.punching || state.applying) return; // 낙관 쓰기 비행 중 — 서버 원장엔 아직 없어 되돌아가 보인다(07-24·12차)
   if (localStorage.getItem('att_locked') && !DEMO) return; // 잠금 중 폴링이 state.db를 도로 채우면 잠금 화면 뒤에서 앱이 살아난다(2026-07-25 sweep)
-  if (!store.token || !$('s-main').classList.contains('on')) return;
+  if (!store.token || !($('s-main').classList.contains('on') || (!state.db && ['bk', 'rs', 'nf', 'cs'].some(function (k) { return $('s-' + k).classList.contains('on'); })))) return;   // 안 창 화면에서 첫 상태를 못 받았으면 거기서도 다시 묻는다(안 그러면 「불러오고 있어요」에 갇힘)
   var prev = pollKey;
   var prevCards = state.status ? (state.status.cards || []) : [];
   var prevRejN = state.status ? (state.status.rejections || []).length : 0;
