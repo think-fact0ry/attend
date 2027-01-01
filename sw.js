@@ -1,6 +1,7 @@
 // 근태 서비스워커 — 설치 가능(앱) 조건 충족 + 오프라인 폴백. tablet/sw.js 패턴.
 // 전략: network-first(항상 최신), 실패 시 캐시 폴백. 배포마다 CACHE 버전 올릴 것.
-var CACHE = 'tf-attend-v242'; // 12-31 재료날을 두 분이 같이 적어도 먼저 적은 날이 안 지워짐: 남은 뒤에 창이 닫힘, 부딪히면 창 위에서 여쭘, 열린 창은 2초마다 새로. 19 서버와 짝. 알약 무변경 = PILL_VER 그대로
+var CACHE = 'tf-attend-v243'; // 2027-01-01 메뉴 「예약」 → 「일반 수업 전환」(유성, 아직 꺼진 메뉴), 그림도 달력 → 오가는 화살표. 알약 무변경 = PILL_VER 그대로
+// 옛 줄: var CACHE = 'tf-attend-v242'; // 12-31 재료날을 두 분이 같이 적어도 먼저 적은 날이 안 지워짐: 남은 뒤에 창이 닫힘, 부딪히면 창 위에서 여쭘, 열린 창은 2초마다 새로. 19 서버와 짝. 알약 무변경 = PILL_VER 그대로
 // 옛 줄: var CACHE = 'tf-attend-v241'; // 12-31 신청폼 보내기 메뉴(sendform/ 안 창). 25가 꺼져 있으면 칸 없음. 알약 무변경 = PILL_VER 그대로
 // 옛 줄: var CACHE = 'tf-attend-v240'; // 12-31 알약 맨 오른쪽 스케줄표 칸(로그인하면, 프로그램 15판부터) + 앱 메뉴 스케줄표도 행정은 출근 전부터. 알약 바뀜 = PILL_VER v240
 // 옛 줄: var CACHE = 'tf-attend-v239'; // 12-31 재료날 물음(유성 「4. 첫날은 창, 그다음은 카드」): 그달 첫 출근 날만 창으로 묻고, 그 뒤로는 첫 화면 카드. 알약 무변경 = PILL_VER 그대로
@@ -98,7 +99,7 @@ var SHELL = [
   './', './index.html', './approve.html', './근태엔진.js', './install.js', './manifest.json',
   './widget/', './widget/index.html',   // 데스크톱 위젯(exe가 로드) — 캐시에 있어야 오프라인에도 알약이 뜬다
   './inbox/', './inbox/index.html',     // 문의 받은함(앱 창 안 — 알약 「문의 N」이 연다, 10-09)
-  './booking/', './booking/index.html', // 예약(앱 창 안 — 메뉴 「예약」, 11-07)
+  './booking/', './booking/index.html', // 일반 수업 전환(앱 창 안, 옛 이름 「예약」, 11-07)
   './case/', './case/index.html',       // 상담일지 초안(앱 창 안 — 메뉴 「상담일지 초안」, 12-20)
   './schedule/', './schedule/index.html', // 스케줄표(새 탭 — 메뉴 「스케줄표」, 12-29)
   './result/', './result/index.html',   // 검사 결과 발송(앱 창 안 — 메뉴 「검사 결과 발송」, 11-24)

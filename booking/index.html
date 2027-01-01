@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>예약</title>
+<title>일반 수업 전환</title>
 <!--
   예약 (2026-11-07 38차, 07 종료 안내 「네, 여쭤봐 주세요」 다음 흐름 — 유성 11-07 「①로 GO」 → 「Go」)
   · 무엇 = 보호자가 먼저 요청하고 답을 기다리는 일(범위 ① = 이어 가기 먼저 → 문의 채팅에서 여쭙는 대기 아이)을 카드로.
     카드 하나 = 집 하나(형제면 카드 안에 아이 둘). 카드는 지금 단계의 버튼 하나만 보여 새 행정인력도 카드만 보고 한다
     (메모리 requester-waiting-goes-to-admin-card). 새 신청 배정은 지금처럼 지도.
   · 정본 = 생각공작소 레포 prototype/07_종료안내_여쭤봐주세요다음_흐름대안_프리뷰.html 36~38차 「지금」 · 서버 = scripts/06_신청배정/예약.js(bk_list, bk_step, bk_ok).
-  · 근태 앱(attend/index.html)의 「예약」 화면 안 창(iframe)으로만 산다 — 받은함(inbox/)과 같은 틀(창 신호는 부모를 거침, 따로 열리면 앱으로 돌려보냄).
+  · 근태 앱(attend/index.html)의 「일반 수업 전환」(옛 이름 「예약」, 2027-01-01) 화면 안 창(iframe)으로만 산다 — 받은함(inbox/)과 같은 틀(창 신호는 부모를 거침, 따로 열리면 앱으로 돌려보냄).
   · 신원 = 문의 채팅과 같은 서명(att_inq — 19가 등록 PC에서만 준다, 한유성 = 보기 서명). 06이 같은 키(INQ_KEY)로 확인한다(26을 거치지 않음).
     06에 INQ_KEY가 아직 없으면 bk_list = Unauthorized → 앱에 off를 알려 메뉴 칸을 숨긴다(꺼진 채 = 메뉴 없음). 10분마다 다시 물어 켜지면 저절로 보인다.
   · 읽기 = GET + 4초 헤지(GAS가 가끔 구글 HTML, 수십 초 — 메모리 gas-webapp-reply-can-be-google-html).
@@ -43,7 +43,7 @@ body{color:var(--g900);font-family:'Pretendard Variable',Pretendard,'Malgun Goth
 button,input,select{font-family:inherit}
 #app{position:relative;height:100%;display:flex;flex-direction:column;overflow:hidden}
 
-/* 머리 = 받은함 .hd 그대로(= 근태 앱 .hd 실값). 순서 = [←] 예약 [− ≡], −는 PC 프로그램 안에서만 */
+/* 머리 = 받은함 .hd 그대로(= 근태 앱 .hd 실값). 순서 = [←] 일반 수업 전환 [− ≡], −는 PC 프로그램 안에서만 */
 .hd{display:flex;align-items:center;justify-content:space-between;padding:18px 24px 6px;min-height:52px;flex:none;background:#fff}
 .hd .rt{display:flex;gap:2px}
 .hd .t{font-size:var(--fs-title);font-weight:700;letter-spacing:-.3px;line-height:normal}
@@ -200,7 +200,7 @@ select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.
 <div id="app">
   <div class="hd">
     <button class="ic" id="appBack" title="뒤로" aria-label="뒤로"><svg class="li" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
-    <div class="t">예약</div>
+    <div class="t">일반 수업 전환</div>
     <div class="rt">
       <button class="ic" id="hostMin" title="창 닫기" aria-label="창 닫기"><svg class="li" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
       <button class="ic" id="appMenu" title="메뉴" aria-label="메뉴"><svg class="li" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="mdot" id="menuDot"></span></button>
@@ -295,7 +295,7 @@ if (!EMBED) {
   if (Date.now() - bounced < 8000) {
     $('app').style.display = 'none'; document.documentElement.style.visibility = '';
     var bn = document.createElement('div'); bn.style.cssText = 'padding:60px 24px;text-align:center;color:var(--g600);font-size:15px';
-    bn.textContent = '예약은 행정앱 메뉴의 예약에서 볼 수 있어요'; document.body.appendChild(bn);
+    bn.textContent = '일반 수업 전환은 행정앱 메뉴에서 볼 수 있어요'; document.body.appendChild(bn);
   } else {
     try { sessionStorage.setItem('bk_bounce', String(Date.now())); } catch (e) { }
     location.replace('../');
@@ -550,7 +550,7 @@ function render(){
   $('nOpen').textContent = n > 99 ? '99+' : String(n); $('nOpen').classList.toggle('show', S.loaded && n > 0);
   var el = $('list');
   if (!S.loaded) {
-    if (S.off) el.innerHTML = '<div class="empty"><b>예약을 아직 열 수 없어요</b>잠시 뒤 다시 불러올게요</div>';
+    if (S.off) el.innerHTML = '<div class="empty"><b>일반 수업 전환을 아직 열 수 없어요</b>잠시 뒤 다시 불러올게요</div>';
     else if (S.slow) el.innerHTML = '<div class="empty"><b>아직 못 불러왔어요</b>계속 불러오고 있어요</div>';
     else el.innerHTML = skeleton();
     return;
