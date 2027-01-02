@@ -39,12 +39,14 @@ body{transition:background 0s .2s}body.tg,body.tw{transition:none}body.tg{backgr
 .gate{display:flex;align-items:center;gap:10px;background:var(--green100);padding:11px 16px;color:var(--green700)}.gate b{flex:1;min-width:0;font-weight:600;white-space:nowrap;font-size:14.5px}.gate .ent{height:34px;padding:0 14px;font-size:14px;border-radius:9px}
 .slot+div .nt:first-child{padding-top:12px}
 .fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .2s ease}.fold.on{grid-template-rows:1fr}.fold>div{overflow:hidden;min-height:0;visibility:hidden;transition:visibility .2s}.fold.on>div{visibility:visible;transition:none}
-.two{font-size:13px;color:var(--warn-fg);background:var(--warn-bg);padding:8px 16px;font-variant-numeric:tabular-nums}
+/* 통화 중에 온 다른 전화 = 아래 이름 줄과 같은 크기, 같은 자리의 줄 하나 더(유성 01-02 「2번으로 go」, 네 방향 가운데). 글 아래 8px, 버튼 위 8px */
+.two{background:var(--warn-bg);padding:11px 16px 8px}.two .n{flex:1}.two .tg{font-size:13px;font-weight:600;color:var(--warn-fg);white-space:nowrap}.two .s1{padding-left:17px;color:var(--g700);line-height:normal}
 .wr{margin:14px 16px 0;height:42px;display:flex;align-items:center;gap:6px;background:var(--g100);border-radius:10px;padding:0 6px 0 12px}
 .wr input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:14.5px;padding:0;height:100%;caret-color:var(--green600);font-variant-numeric:tabular-nums;user-select:text}.wr input::placeholder{color:var(--g500)}
 .ent{border:0;height:30px;border-radius:7px;padding:0 11px;background:var(--green600);color:#fff;font-size:13px;font-weight:600;transition:background .15s,transform .12s}.ent:active{transform:scale(.97);background:var(--green700)}.ent:disabled{background:var(--p-disabled);cursor:default;transform:none}
 .nt{padding:13px 16px 0;font-size:13.5px;color:var(--g800);line-height:1.5}.nt+.nt{padding-top:7px}.nt i{display:block;font-style:normal;font-size:12.5px;color:var(--g600)}.nt.bad{color:var(--warn-fg)}
 .bs{display:flex;gap:8px;padding:16px 16px 10px}
+.bs{transition:padding .2s}body.tw #notes:empty+.bs:not(.m){padding-top:8px}
 .b{height:38px;border-radius:10px;font-size:14px;font-weight:600;padding:0 13px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;border:1px solid var(--g200);background:#fff;color:var(--g800);box-shadow:0 1px 3px rgba(25,31,40,.08);transition:opacity .18s,background .15s,color .15s,border-color .15s,transform .12s}
 .b:active{background:var(--g50);transform:scale(.97)}.b svg{width:16px;height:16px}.b.s{width:94px;padding:0}
 .b.g{color:var(--green700)}
@@ -80,7 +82,7 @@ body.glide.edge.tw .two::after,body.glide.edge.tg .gate::after{border-top-width:
   <div class="fk" id="fk" hidden>가짜 전화 <button data-f="ring">벨</button><button data-f="talk">받음</button><button data-f="two">또 전화</button><button data-f="end">끊김</button></div>
   <div class="L" id="L" hidden><h4>오늘 통화<button class="mn" data-a="shut" title="접기" aria-label="접기"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></h4><div class="rows" id="rows"></div></div>
   <div id="card" hidden>
-    <div class="fold" id="two"><div><div class="two" id="twoT"></div></div></div>
+    <div class="fold" id="two"><div><div class="two" id="twoT"><div class="nr"><i class="dt sec"></i><div class="n" id="wn"></div><span class="tg">전화가 왔어요</span></div><div class="s1" id="ws"></div></div></div></div>
     <div class="fold slot" id="slot"><div><div class="gate" id="gate" hidden><b id="gq"></b><button class="ent" id="go" data-a="enter">보내기</button></div><div class="wr" id="wr"><input id="inp" autocomplete="off" spellcheck="false"><button class="ent" id="ent" data-a="enter"></button></div></div></div>
     <div id="notes"></div>
     <div class="bs" id="bs"><button class="b s" id="bSend" data-a="send"><svg viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>신청폼</button><button class="b" id="bMemo" data-a="memo">메모</button><button class="b" id="bNum" data-a="num">다른 번호로 보내기</button></div>
@@ -204,8 +206,8 @@ function draw() {
   if (L.on) drawList();
   var top = '';   // 맨 위에 온 띠(창의 맨 윗줄과 가장자리 색)
   if (c) {
-    var d = face(c), gate = st.m === 'send', r = mine(), wait = c.wait && c.ph === 'talk' ? c.wait : null, band = held ? face(held).n : wait ? wait.p ? dash(wait.p) : '번호 숨김' : '';
-    $('two').classList.toggle('on', !!band); if (band) $('twoT').textContent = '전화가 왔어요. ' + band;
+    var d = face(c), gate = st.m === 'send', r = mine(), wait = c.wait && c.ph === 'talk' ? c.wait : null, band = held || wait ? face(held || wait) : null;
+    $('two').classList.toggle('on', !!band); if (band) { var bs = held || 'who' in wait || !wait.p ? band.s : ''; $('wn').textContent = band.n; $('ws').textContent = $('ws').title = bs; $('ws').hidden = !bs; }   // 서버가 누구인지 안 주면(옛 판) 번호만 — 「기록이 없어요」라고 하지 않는다
     $('slot').classList.toggle('on', !!st.m); top = band ? 'tw' : gate ? 'tg' : '';
     if (st.m) {
       $('wr').hidden = gate; $('gate').hidden = !gate; $('gq').textContent = good(r) ? '신청폼을 한 번 더 보낼까요?' : '신청폼을 보낼까요?';
@@ -216,7 +218,7 @@ function draw() {
       }
     }
     inp.tabIndex = $('ent').tabIndex = st.m && !gate ? 0 : -1; $('go').tabIndex = gate ? 0 : -1;
-    $('dt').className = 'dt' + (c.ph === 'ring' ? ' ring' : c.ph === 'end' ? ' end' : wait ? ' sec' : '');
+    $('dt').className = 'dt' + (c.ph === 'ring' ? ' ring' : c.ph === 'end' ? ' end' : '');   // 통화 중인 분은 늘 초록, 주황 = 위의 새 전화
     var w = c.ph === 'end' && st.m !== 'memo' && left(), mm = st.memo && st.memo.t ? st.memo : null, k = JSON.stringify([c.id, st.past, mm, w, c.last, lost]);
     if (noteK !== k) {
       noteK = k; var N = $('notes'); N.textContent = '';
