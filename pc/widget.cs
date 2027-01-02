@@ -50,7 +50,7 @@ static class Cfg {
     // ── 판 번호·자동 업데이트(2026-10-09, 문의 알리미 1-c — 유성 「업데이트해도 재설치 안 하게」) ──
     //   ⚠️이 파일을 고치면 **SHELL_VER를 올리고** `node tools/위젯배포/publish.js`로 올린다(안 올리면 스크립트가 거부).
     //   각 PC가 6시간마다 attend/pc/ver.txt를 보고, 서명이 맞는 더 높은 판이면 받아서 **그 PC에서 만들고** 쉬는 틈에 바꿔 끼운다.
-    public const int SHELL_VER = 19;   // 19 = 알약과 카드가 늘고 줄 때 프로그램이 모니터 갱신에 맞춰 움직임(Glide — 두 번에 나눠 튀고 0.3초씩 멈추던 것) 2027-01-02 / 18 = 알약과 카드의 윈도우 테두리를 끄고 화면이 가장자리까지 그림(edge) + 카드와 미리보기가 알약 아래(그림자가 알약 색을 안 물들임) 2027-01-02 / 17 = 전화가 오면 알약 위에 뜨는 카드 창(CardWin, caps card) + 알약 폭 한도 420 → 560 2027-01-02, 아직 안 올림 / 16 = 스케줄표 창이 행정 채팅만큼 오른쪽으로 늘어남(side) 2027-01-02, 아직 안 올림 / 15 = 알약의 스케줄표 칸이 스케줄표 창을 바로 엶(sched) 12-31 / 14 = 알림창 점 색(notify dot, 등급 = 초록) 12-30 / 13 = 스케줄표 창의 윈도우 제목 줄(─ □ ×)을 없앰, 화면이 못 뜨면 돌아옴 12-29 / 12 = 스케줄표는 크롬이 아니라 우리 창(SchedWin)으로 + 앱 창은 늘 최소폭으로 열림(자리와 높이만 기억 — 넓혀 둔 폭으로 다시 열리면 폰 목업으로 시작했다) 12-29 / 11 = 새 판이 기다리는데 알약이 펼쳐진 채 1분 손을 안 대면 접어 달라고 함(fold) 12-22 / 10 = 알약 비밀번호를 키보드로(keys — 눌러서 연 비밀번호 화면만 키보드를 받고, 접히면 쓰던 창으로 돌려줌) 12-22 / 9 = 최소화했다 되돌릴 때마다 앱 창이 38px씩 커지던 것 12-22 / 8 = 앱 창이 가려졌나를 알약에 알림(appwin front) + close-app — 보이면 「행정앱 닫기」, 가려졌거나 최소화면 「행정앱 열기」 = 앞으로 12-22 / 7 = 상담일지 초안 메뉴에서만 창 넓힘(wide/narrow — 왼쪽 끝 고정, 오른쪽으로, 넓힌 채 닫아도 좁은 폭으로 기억) 12-20 / 6 = 늦은 퇴근 물음이 알약 자리에서 커짐(state grow, caps grow) 11-04 / 5 = 자동 실행 바로가기 --startup(부팅 때 앱 창이 혼자 뜨던 것) 10-24 / 4 = 문의 알림(소리·두 번 흔들림·미리보기)·앱 열기(닫지 않음)·이름 「생각공작소」 10-10 / 3 = 알약 배율(125%·150% PC에서 잘림) 10-09
+    public const int SHELL_VER = 20;   // 19 = 알약과 카드가 늘고 줄 때 프로그램이 모니터 갱신에 맞춰 움직임(Glide — 두 번에 나눠 튀고 0.3초씩 멈추던 것) 2027-01-02 / 18 = 알약과 카드의 윈도우 테두리를 끄고 화면이 가장자리까지 그림(edge) + 카드와 미리보기가 알약 아래(그림자가 알약 색을 안 물들임) 2027-01-02 / 17 = 전화가 오면 알약 위에 뜨는 카드 창(CardWin, caps card) + 알약 폭 한도 420 → 560 2027-01-02, 아직 안 올림 / 16 = 스케줄표 창이 행정 채팅만큼 오른쪽으로 늘어남(side) 2027-01-02, 아직 안 올림 / 15 = 알약의 스케줄표 칸이 스케줄표 창을 바로 엶(sched) 12-31 / 14 = 알림창 점 색(notify dot, 등급 = 초록) 12-30 / 13 = 스케줄표 창의 윈도우 제목 줄(─ □ ×)을 없앰, 화면이 못 뜨면 돌아옴 12-29 / 12 = 스케줄표는 크롬이 아니라 우리 창(SchedWin)으로 + 앱 창은 늘 최소폭으로 열림(자리와 높이만 기억 — 넓혀 둔 폭으로 다시 열리면 폰 목업으로 시작했다) 12-29 / 11 = 새 판이 기다리는데 알약이 펼쳐진 채 1분 손을 안 대면 접어 달라고 함(fold) 12-22 / 10 = 알약 비밀번호를 키보드로(keys — 눌러서 연 비밀번호 화면만 키보드를 받고, 접히면 쓰던 창으로 돌려줌) 12-22 / 9 = 최소화했다 되돌릴 때마다 앱 창이 38px씩 커지던 것 12-22 / 8 = 앱 창이 가려졌나를 알약에 알림(appwin front) + close-app — 보이면 「행정앱 닫기」, 가려졌거나 최소화면 「행정앱 열기」 = 앞으로 12-22 / 7 = 상담일지 초안 메뉴에서만 창 넓힘(wide/narrow — 왼쪽 끝 고정, 오른쪽으로, 넓힌 채 닫아도 좁은 폭으로 기억) 12-20 / 6 = 늦은 퇴근 물음이 알약 자리에서 커짐(state grow, caps grow) 11-04 / 5 = 자동 실행 바로가기 --startup(부팅 때 앱 창이 혼자 뜨던 것) 10-24 / 4 = 문의 알림(소리·두 번 흔들림·미리보기)·앱 열기(닫지 않음)·이름 「생각공작소」 10-10 / 3 = 알약 배율(125%·150% PC에서 잘림) 10-09
     public const string PC_URL = "https://think-fact0ry.github.io/attend/pc/";
     // 서명 확인용 **공개** 열쇠(RSA 3072). 비밀 열쇠는 레포 밖(유성 노트북 %USERPROFILE%\.saenggak\pc-sign.pem) —
     //   깃허브 계정만 털려서는 가짜 판을 못 만든다. 열쇠를 바꾸면 이 줄이 바뀌므로 전 PC 재설치 1회.
@@ -864,7 +864,7 @@ class Pill : Form {
     System.Windows.Forms.Timer updTimer, confirmT;   // 업데이트 확인(6시간) · 새 판 확정 마감(3분)
     bool dragging = false;   // 끄는 중엔 1초 틱이 자리를 되돌리지 못하게 막는다(안 그러면 손과 싸운다)
     bool userDrag = false;   // **3초 꾹 눌러 시작한 끌기**일 때만 true — 시스템이 옮긴 것과 구분한다
-    int baseW = 0;           // 화면이 처음 알려 준 폭 — 저절로 자리를 잡을 때 왼쪽 끝은 늘 이 폭으로 정한다(유성 2027-01-02 「왼쪽은 항상 고정이야. 오른쪽으로 길어져야지」)
+    int baseW = 0;           // 화면이 알려 준 평소 폭(전화 칸 빼고, 20판 `base`. 0 = 옛 화면이라 모름 → 18판처럼 오른쪽 끝을 맞춘다) — 저절로 자리를 잡을 때 왼쪽 끝은 늘 이 폭으로 정한다(유성 2027-01-02 「왼쪽은 항상 고정이야. 오른쪽으로 길어져야지」)
     bool placed = false;     // 자동 배치를 한 번이라도 했나
     bool expanded = false;   // 패널이 펼쳐져 있나 — 그동안엔 자동 배치가 끼어들지 않는다
     int lastX = -99999, lastY = -99999;   // 마지막으로 계산한 자리 — 같으면 손대지 않는다(알트탭·F11 흔들림 차단)
@@ -1071,7 +1071,7 @@ class Pill : Form {
         menu.MenuItems.Add(new MenuItem("근태 닫기", delegate { if (app != null && !app.IsDisposed) app.FadeClose(); }));   // 다른 닫는 길(퇴근·알약)과 같은 페이드
         menu.MenuItems.Add(new MenuItem("관리자", delegate { OpenApp(Cfg.APP_ADMIN_URL); }));
         menu.MenuItems.Add(new MenuItem("-"));
-        menu.MenuItems.Add(new MenuItem("제자리로", delegate { Pos.Clear(); Reposition(); }));   // 옮긴 자리를 잊고 트레이 옆으로
+        menu.MenuItems.Add(new MenuItem("제자리로", delegate { Pos.Clear(); placed = false; Reposition(); }));   // 옮긴 자리를 잊고 트레이 옆으로
         menu.MenuItems.Add(new MenuItem("다시 읽기", delegate { if (web.CoreWebView2 != null) web.CoreWebView2.Navigate(Cfg.Bust(Cfg.PILL_URL)); }));   // Reload는 같은 URL이라 HTTP 캐시를 탈 수 있다 — 새 buster로 확정 신선
         menu.MenuItems.Add(new MenuItem("-"));
         menu.MenuItems.Add(new MenuItem("로그아웃", delegate {
@@ -1238,8 +1238,8 @@ class Pill : Form {
             int h = J.Int(j, "h", Cfg.PILL_H);
             bool nOn = J.Bool(j, "on"), nWarn = J.Bool(j, "warn"), nDim = J.Bool(j, "dim");
             bool borderChanged = (nOn != on || nWarn != warn || nDim != dim);
-            bool first = baseW == 0;
-            pillW = Math.Max(60, Math.Min(560, w)); if (first) baseW = pillW;   // 17판: 전화 칸(아이 이름과 시간)까지
+            int bw = J.Int(j, "base", 0);
+            pillW = Math.Max(60, Math.Min(560, w)); baseW = bw > 0 ? Math.Max(60, Math.Min(560, bw)) : 0;   // 17판: 전화 칸(아이 이름과 시간)까지
             int newH = Math.Max(Cfg.PILL_H, Math.Min(420, h));
             on = nOn; warn = nWarn; dim = nDim;
             if (borderChanged) SyncTrayIcon();   // 트레이도 상태로 말한다(출근=A 초록 체크 / 아니면 회색 링)
@@ -1398,6 +1398,7 @@ class Pill : Form {
         Log("알림 " + kind + ": 소리 " + (sound ? "O" : "X") + " 미리보기 " + (pk ? "O" : "X") + " 흔들림 " + (sh ? "O" : "X")
             + (!Visible ? " (전체 화면이라 숨김)" : (front ? " (앱 창 맨 앞)" : (expanded ? " (패널 펼침)" : ""))));
         if (sound) Chime.Play();
+        if (pk) peekTalk = kind == "talk";
         if (pk) ShowPeek(J.Str(j, "title"), J.Str(j, "text"), J.Str(j, "dot") == "green");   // 흔들기 전에 — 미리보기 자리는 알약의 제자리에서 잰다
         if (sh) Shake();
     }
@@ -1571,10 +1572,11 @@ class Pill : Form {
         Rectangle r = Alert.PeekRect(new Rectangle(shaking ? shakeBase : Location, Size), ps, Screen.FromControl(this).WorkingArea, (int)Math.Round(Cfg.GAP * sc), out above);
         peek.Pop(r, above, string.IsNullOrEmpty(title) ? "문의" : title, text ?? "", green);
     }
+    bool peekTalk;   // 떠 있는 미리보기가 행정 채팅 것 — 누르면 화면이 스케줄표를 연다. 행정앱까지 같이 뜨지 않게
     public void OnPeekClick() {
         Log("미리보기 누름 → 앱 앞으로");
         Send("{\"type\":\"peek-click\"}");   // 갈 곳(받은함 등)은 알약 페이지가 정한다 — 페이지가 att_go를 남기고 show-app을 또 보내도 같은 결과
-        ShowApp();
+        if (!peekTalk) ShowApp();
     }
 
     void OnTick(object s, EventArgs e) {
@@ -1663,7 +1665,7 @@ class Pill : Form {
                 at = new Point(Pos.X + PhysSize(baseW > 0 ? baseW : pillW, Cfg.PILL_H).Width <= b0.Right ? Math.Min(Pos.X, b0.Right - Width) : Pos.X, Pos.Y);   // 오른쪽으로 길어지다 화면 밖으로 나가면 그만큼만 안으로(줄면 제자리)
                 return true;
             }
-            Pos.Clear();
+            Pos.Clear(); placed = false;   // 셈한 자리가 전과 같아도 지금은 거기 없다
         }
         var abd = new Native.APPBARDATA();
         abd.cbSize = Marshal.SizeOf(typeof(Native.APPBARDATA));
