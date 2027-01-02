@@ -63,6 +63,7 @@ body.wide.edge #pill::after{content:'';position:absolute;inset:0 var(--pr,0px) 0
 body.wide.warn #pill::after{border-color:var(--warn)}body.wide.on #pill::after{border-color:var(--green600)}body.wide.dim #pill::after{border-color:var(--g200)}
 body.wide.edge.inq #inqw.hot::after,body.wide.edge #clw.live::after{position:absolute;inset:0 var(--cr,0px) 0 calc(var(--cl,0px) - 1px);border-width:1px 0;border-radius:0}   /* -1px = 칸의 왼쪽 경계선(같은 색)까지 덮는다, --cl · --cr = 바탕과 같은 점(edgeSnap) */
 body.wide.edge:not(.sk) #clw.live::after,body.wide.edge.inq:not(.sk):not(.cl) #inqw.hot::after{border-right-width:1px;border-radius:0 8px 8px 0}
+body.wide.edge.cl.sk #clw.live::after{right:calc(var(--cr,0px) - 1px)}   /* 다음 칸의 왼쪽 선도 이 칸의 색이다 → 그 1px의 위아래까지 */
 body.wide.inq #inqw.hot,body.wide #clw.live{clip-path:none!important;box-shadow:none!important}
 /* 미끄러지는 동안 창 끝과 칸 끝이 몇 px 어긋날 수 있다(시계가 둘) → 그동안만 마지막 칸과 위아래 선을 오른쪽으로 더 그려 틈이 안 보이게 */
 body.wide.edge.mvg #pill::after{right:-60px}
@@ -409,7 +410,7 @@ var act = null, actAt = 0;
      그래서 08-15에 배포한 알약 수정이 **그 PC에서 한 번도 실행되지 않은 채** "아직도 안 고쳐졌다"가 됐다.
      ⇒ 날짜가 바뀌면 알약이 스스로 다시 읽는다. 자정=세션 종료 규칙과 이미 같은 결이라 잃는 것도 없다
        (act가 없을 때만 = 아무도 쓰는 중이 아닐 때만). 호스트는 `ready`에 auth·앱상태를 다시 밀어준다. */
-var PILL_VER = 'v251';                    // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
+var PILL_VER = 'v252';                    // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
 function ymdLocal(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 var BOOT_DAY = ymdLocal();
 var ACT_IDLE_MS = 60 * 60 * 1000;
@@ -1768,11 +1769,11 @@ function sendState(){
   var offline = !!auth && (performance.now() - (lastOkAt || bootAt) > OFFLINE_MARK_MS);
   var w = open ? 236 : pillW(offline);
   var h = open ? panelH() : H_PILL;
-  var sig = Math.ceil(w) + 'x' + h + '|' + (v.on?1:0) + '|' + (v.warn?1:0) + '|' + (v.dim?1:0);
+  var hm = home(offline), sig = hm + '/' + Math.ceil(w) + 'x' + h + '|' + (v.on?1:0) + '|' + (v.warn?1:0) + '|' + (v.dim?1:0);
   var grow = !!(growNext && open && caps && caps.grow); growNext = false;   // 늦은 퇴근 물음이 저절로 열릴 때 한 번만 — exe 6판이 알약 자리에서 키운다
   if (sig === lastSent) return;
   lastSent = sig;
-  var st = { type:'state', w:Math.ceil(w), h:h, on:v.on, warn:v.warn, dim:v.dim };
+  var st = { type:'state', w:Math.ceil(w), base:hm, h:h, on:v.on, warn:v.warn, dim:v.dim };
   if (grow) st.grow = true;
   if (document.body.classList.contains('mvg')) st.follow = true;   // 지금 칸이 움직이는 중 → 창은 glide 를 따라온다
   if (reduceMotion()) st.calm = true;   // 윈도우에서 움직임을 꺼 둔 분께는 프로그램도 바로 바꾼다
@@ -1787,6 +1788,11 @@ function pillW(offline){
   if (document.body.classList.contains('sk')) w += $('skw').offsetWidth;   // 스케줄표 칸(12-31)
   return w;
 }
+/* 전화가 없을 때(전화 그림 칸 40)의 평소 폭 — 프로그램(20판)은 이 폭으로 알약의 왼쪽 끝을 정하고, 더 길어지는 만큼은 오른쪽으로(유성 01-02 「왼쪽은 항상 고정이야」).
+   칸이 생기거나 없어질 때(로그인, 출근)만 다시 잰다: 시간 글자와 새 글 숫자가 바뀔 때마다 다시 재면 왼쪽 끝이 움직인다. 19판은 처음 온 폭(로그인 전 70px)으로 정해 평소에도 오른쪽으로 밀려 앉았다 */
+var homeW = 0, homeK = '';
+function home(offline){ if (open) return homeW; var c = document.body.classList, k = [!!auth, c.contains('on'), c.contains('inq'), c.contains('sk'), c.contains('cl')].join(); if (k === homeK && homeW) return homeW;
+  homeK = k; return homeW = Math.ceil(pillW(offline) - (c.contains('cl') ? ($('clw').classList.contains('mv') ? clwW : $('clw').offsetWidth) - 40 : 0)); }
 var lastText = null, lastGauge = null, lastInqN = null, lastGnN = null;
 function inqShown(){ return (inq.role === 'viewer' && !!auth && !inqBye()) || (inq.role === 'staff' && !!(snap && snap.open)) || (inqFree() && !!auth && !inqBye()); }   // 끝 칸 = 면제 행정(홍길동, 10-29) — 출근 없이 한유성과 같은 판정
 function render(){

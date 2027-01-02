@@ -36,35 +36,36 @@ body.edge .two::after,body.edge .gate::after{content:'';box-sizing:border-box;po
 body{transition:background 0s .2s}body.tg,body.tw{transition:none}body.tg{background:var(--green100)}body.tw{background:var(--warn-bg)}body.tg #edge{border-top-color:#dae1dd}body.tw #edge{border-top-color:#e7decd}
 /* 점: 벨 = 흰 점에 초록 테두리, 통화 = 초록, 다른 전화 = 주황, 끊김 = 회색 */
 .dt{width:9px;height:9px;border-radius:50%;background:var(--green600);border:2px solid var(--green600);flex:none;display:block;transition:background .25s,border-color .25s}.dt.ring{background:#fff}.dt.end{background:var(--g400);border-color:var(--g400)}.dt.sec{background:#f5a623;border-color:#f5a623}
-.gate{display:flex;align-items:center;gap:10px;background:var(--green100);padding:11px 16px;color:var(--green700)}.gate b{flex:1;min-width:0;font-weight:600;white-space:nowrap;font-size:14.5px}.gate .ent{height:34px;padding:0 14px;font-size:14px;border-radius:9px}
+.gate{display:flex;align-items:center;gap:10px;background:var(--green100);padding:11px 16px;color:var(--green700)}.gate b{flex:1;min-width:0;font-weight:600;font-size:14.5px;line-height:21px}.gate .ent{height:34px;padding:0 14px;font-size:14px;border-radius:9px}
 .slot+div .nt:first-child{padding-top:12px}
-.fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .2s ease}.fold.on{grid-template-rows:1fr}.fold>div{overflow:hidden;min-height:0;visibility:hidden;transition:visibility .2s}.fold.on>div{visibility:visible;transition:none}
+.fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .2s ease}.fold.on{grid-template-rows:1fr}.fold.cut,.fold.cut>div{transition:none!important}.fold>div{overflow:hidden;min-height:0;visibility:hidden;transition:visibility .2s}.fold.on>div{visibility:visible;transition:none}
 /* 통화 중에 온 다른 전화 = 아래 이름 줄과 같은 크기, 같은 자리의 줄 하나 더(유성 01-02 「2번으로 go」, 네 방향 가운데). 글 아래 8px, 버튼 위 8px */
 .two{background:var(--warn-bg);padding:11px 16px 8px}.two .n{flex:1}.two .tg{font-size:13px;font-weight:600;color:var(--warn-fg);white-space:nowrap}.two .s1{padding-left:17px;color:var(--g700);line-height:normal}
 .wr{margin:14px 16px 0;height:42px;display:flex;align-items:center;gap:6px;background:var(--g100);border-radius:10px;padding:0 6px 0 12px}
-.wr input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:14.5px;padding:0;height:100%;caret-color:var(--green600);font-variant-numeric:tabular-nums;user-select:text}.wr input::placeholder{color:var(--g500)}
+.wr input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:14.5px;padding:0;height:100%;caret-color:var(--green600);font-variant-numeric:tabular-nums;user-select:text}.wr input::placeholder{color:var(--g700)}.wr:focus-within{box-shadow:inset 0 0 0 2px var(--green600)}
 .ent{border:0;height:30px;border-radius:7px;padding:0 11px;background:var(--green600);color:#fff;font-size:13px;font-weight:600;transition:background .15s,transform .12s}.ent:active{transform:scale(.97);background:var(--green700)}.ent:disabled{background:var(--p-disabled);cursor:default;transform:none}
 .nt{padding:13px 16px 0;font-size:13.5px;color:var(--g800);line-height:1.5}.nt+.nt{padding-top:7px}.nt i{display:block;font-style:normal;font-size:12.5px;color:var(--g600)}.nt.bad{color:var(--warn-fg)}
 .bs{display:flex;gap:8px;padding:16px 16px 10px}
 /* 「전화가 왔어요」가 떠 있는 동안은 그 아래 칸 사이가 모두 8px(유성 01-02 「사이사이 간격이라면 px 조정 해야해」): 적는 칸, 신청폼 물음, 지난 메모, 버튼 */
-.bs,.nt,.gate{transition:padding .2s}.wr{transition:margin .2s}body.tw .bs{padding-top:8px}body.tw .wr{margin-top:8px}body.tw .gate{padding-top:8px;padding-bottom:8px}body.tw .slot+div .nt:first-child{padding-top:8px}
+.bs,.nt,.gate{transition:padding .2s}.wr{transition:margin .2s}body.tw .bs{padding-top:8px}body.tw .wr{margin-top:8px}body.tw .gate{padding-top:8px;padding-bottom:8px}body.tw .nt+.nt{padding-top:8px}body.tw .slot+div .nt:first-child{padding-top:8px}
 .b{height:38px;border-radius:10px;font-size:14px;font-weight:600;padding:0 13px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;border:1px solid var(--g200);background:#fff;color:var(--g800);box-shadow:0 1px 3px rgba(25,31,40,.08);transition:opacity .18s,background .15s,color .15s,border-color .15s,transform .12s}
 .b:active{background:var(--g50);transform:scale(.97)}.b svg{width:16px;height:16px}.b.s{width:94px;padding:0}
 .b.g{color:var(--green700)}
 .b.k{background:#f2f4f6;border-color:#e5e8eb;color:#525966}
-.bs.m{padding-top:10px}.bs.m .b:not(.cur){opacity:.35}.b.cur{background:none;color:var(--green700)}.b:disabled{opacity:.35;cursor:default;transform:none}
+.bs.m{padding-top:10px}.bs.m .b:not(.cur):not(:disabled){opacity:.65}.b.cur{background:none;color:var(--green700)}.b:disabled{opacity:.35;cursor:default;transform:none}
 .b:focus-visible,.ent:focus-visible,.mn:focus-visible{outline:2px solid var(--green600);outline-offset:2px}
 .who{display:flex;align-items:center;gap:8px;border-top:1px solid var(--g100);padding:8px 8px 12px 16px}.who>div{flex:1;min-width:0}.nr{display:flex;align-items:center;gap:8px}.nr .n{min-width:0}.who .s1{padding-left:17px}
 .n{font-size:17px;font-weight:700;letter-spacing:-.3px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-.s1{font-size:13.5px;color:var(--g600);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s1.ok{color:var(--green700);font-weight:500}.s1.bad{color:var(--warn-fg);font-weight:500;white-space:normal}
+.s1{font-size:13.5px;color:var(--g600);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s1.ok{color:var(--green700);font-weight:500;white-space:normal}.s1.ing::after{content:'';display:inline-block;width:1.2em;text-align:left;animation:dots 1.2s steps(1) infinite}@keyframes dots{0%{content:'.'}33%{content:'..'}66%{content:'...'}}.s1.bad{color:var(--warn-fg);font-weight:500;white-space:normal}
 .mn{width:36px;height:36px;border:0;background:none;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--g600);flex:none}.mn:hover{background:var(--g100)}.mn svg{width:18px;height:18px}
 .L{padding:12px 0 6px}.L h4{margin:0;font-size:15px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px;height:30px}
-.rows{max-height:316px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--g300) transparent}
+.rows{max-height:316px;overflow-y:auto;scrollbar-width:none}.rows::-webkit-scrollbar{width:0}.L{position:relative}.L::after{content:'';position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(rgba(58,138,95,0),rgba(58,138,95,.2));pointer-events:none;opacity:0;transition:opacity .2s}.L.more::after{opacity:1}   /* 막대는 안 그리고, 아래에 더 있으면 초록 띠(docs/1 4.13-6) */
 .rows button{width:100%;border:0;background:none;text-align:left;display:flex;justify-content:space-between;gap:10px;padding:9px 16px;font-size:13.5px;position:relative}.rows button:before{content:'';position:absolute;left:16px;right:16px;top:0;height:1px;background:var(--g100)}.rows button:hover{background:var(--g50)}.rows b{font-weight:400;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rows span{color:var(--g600);flex:none;font-variant-numeric:tabular-nums}
 .fk{padding:8px 16px;font-size:12.5px;color:var(--g600);border-bottom:1px solid var(--g100)}.fk button{border:1px solid var(--g200);background:#fff;border-radius:8px;font-size:12.5px;padding:3px 9px;margin-left:5px}   /* 대표가 시험 중일 때만(NF_CALL_ON = test) */
 .none{padding:9px 16px;font-size:13.5px;color:var(--g600)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#card.sw .who,#card.sw .bs{animation:in .3s cubic-bezier(.2,.9,.25,1)}
 .still *{transition:none!important}   /* 안 보이는 동안엔 움직임 없이 — 창 높이를 바로 잰다 */
 /* ── 프로그램 19판부터: 창은 크기가 안 바뀌는 투명한 판이고, 카드의 모양과 움직임을 전부 여기서 그린다(유성 2027-01-02 「부드럽지 않고 뚝뚝 끊기는지도」) ──
    창을 키우며 따라가면 한 걸음에 3 ~ 38ms가 걸려 글이 떨렸다. 20, 24 = 그림자가 번질 자리(프로그램 CardWin SIDE, UNDER 와 같은 값) */
@@ -137,16 +138,16 @@ function hy(v) { var q = v.replace(/\D/g, '').replace(/^(00)?820?/, '0').slice(0
 /* ══════════ 상태 ══════════
    st.c = 그리는 통화(없으면 쉼). past = 「오늘 통화」에서 다시 연 것. m = 열린 칸(send, memo, num). memoT = 적는 중인 글, was = 적기 시작할 때 본 메모
    st.msg = {t 글, k ok|bad} 이름 아래 한 줄. rec[번호] = 그 번호에 마지막으로 나간 것(서버에 「여기까지 봤다」로 보냄) */
-var st = idle(), me = '', shut = '', lost = [], rec = {}, jobs = {}, pend = [], L = { on: false, rows: null, err: false }, et = 0, hover = false, keyAt = 0, waitP = null, held = null, heldT = 0, gen = 0, up = false;
+var st = idle(), me = '', shut = '', lost = [], rec = {}, jobs = {}, pend = [], L = { on: false, rows: null, err: false }, et = 0, hover = false, keyAt = 0, waitP = null, held = null, heldT = 0, swapAt = 0, gen = 0, up = false;
 function idle() { return { c: null, past: false, m: '', memoT: '', was: '', num: '', msg: null, memo: null, sentN: 0, fold: false, id: null }; }
 function left() { var v = st.memoT.trim(); return st.c && v && v !== st.was ? v : ''; }
 function good(r) { return r && r.s !== 'bad' && r.s !== 'our'; }
 function mine() { return st.c && st.c.p && rec[st.c.id + st.c.p]; }
 function busy(p) { return Object.keys(jobs).some(function (j) { return jobs[j].p === p; }); }
-function need() { return face(st.c).f === 1 && !good(mine()) && !(st.msg && st.msg.k === 'ok'); }
+function need() { return face(st.c).f === 1 && !good(mine()) && !(st.msg && (st.msg.k === 'ok' || st.msg.k === 'ing')); }
 function open() { return !!(L.on || (st.c && !st.fold)); }
 
-function typing() { return !!st.m && Date.now() - keyAt < 5000; }   // 칸을 열어 둔 채 5초 안에 손을 대셨다 — 새 전화가 와도 카드를 안 바꾼다
+function typing() { var w = st.m === 'memo' ? left() : st.m === 'num' ? st.num : ''; return !!st.m && Date.now() - keyAt < (w ? 30000 : 5000); }   // 칸을 열어 둔 채 5초 안에 손을 대셨다, 적던 글이 있으면 30초(듣느라 멈추신 사이 카드가 바뀌면 이어 친 글이 쓰던 창으로 들어간다) — 새 전화가 와도 카드를 안 바꾼다. Enter, Esc, 접기면 바로
 function settle() { clearTimeout(heldT); if (!held) return; if (typing()) { heldT = setTimeout(settle, 400); return; } var c = held; held = null; take(c, '', true); }
 function badMsg() { return !!(st.msg && st.msg.k === 'bad'); }
 
@@ -159,6 +160,7 @@ function take(c, by, force) {
     if (typing()) { held = c; if (!st.past) st.c.ph = 'end'; draw(); clearTimeout(heldT); heldT = setTimeout(settle, 400); return; }
     held = null; keepDraft(); var typed = st.m === 'memo' || st.m === 'num';
     if (st.c && badMsg()) lost = lost.concat({ n: face(st.c).n, t: st.msg.t }).slice(-2);   // 안 간 것을 못 보신 채 새 전화가 오면 그 카드에 이어서
+    if (st.c && open()) { swapAt = Date.now(); var k3 = $('card'); k3.classList.remove('sw'); void k3.offsetWidth; k3.classList.add('sw'); }   // 보고 계시던 카드가 다른 분으로 바뀐다 → 아래 줄과 버튼이 다시 들어오고, 잠깐은 누름을 안 받는다(앞 분께 누르려던 버튼)
     clearTimeout(et); st = idle(); st.id = readId(); L.on = false; if (typed) letGo(true);
   }
   var was = st.c && st.c.ph, old = st.c && st.c.sent; st.c = c;
@@ -211,7 +213,7 @@ function draw() {
     $('two').classList.toggle('on', !!band); if (band) { var bs = held || 'who' in wait || !wait.p ? band.s : ''; $('wn').textContent = band.n; $('ws').textContent = $('ws').title = bs; $('ws').hidden = !bs; }   // 서버가 누구인지 안 주면(옛 판) 번호만 — 「기록이 없어요」라고 하지 않는다
     $('slot').classList.toggle('on', !!st.m); top = band ? 'tw' : gate ? 'tg' : '';
     if (st.m) {
-      $('wr').hidden = gate; $('gate').hidden = !gate; $('gq').textContent = good(r) ? '신청폼을 한 번 더 보낼까요?' : '신청폼을 보낼까요?';
+      $('wr').hidden = gate; $('gate').hidden = !gate; $('gq').textContent = (band ? d.n + (c.who ? ' 보호자께 ' : '로 ') : '신청폼을 ') + (good(r) ? '한 번 더 ' : '') + '보낼까요?';   // 위에 새 전화가 떠 있으면 누구께 가는지 이름으로(그 번호 바로 아래라 헷갈린다)
       $('ent').textContent = st.m === 'memo' ? 'Enter' : '보내기'; $('ent').disabled = !val();
       if (!gate) {
         inp.placeholder = st.m === 'memo' ? '통화 내용을 한 줄로 적어 주세요' : '신청폼 받으실 휴대폰 번호'; inp.inputMode = st.m === 'num' ? 'numeric' : 'text'; inp.maxLength = st.m === 'memo' ? Math.max(60, st.was.length + 20) : 20;
@@ -220,7 +222,7 @@ function draw() {
     }
     inp.tabIndex = $('ent').tabIndex = st.m && !gate ? 0 : -1; $('go').tabIndex = gate ? 0 : -1;
     $('dt').className = 'dt' + (c.ph === 'ring' ? ' ring' : c.ph === 'end' ? ' end' : '');   // 통화 중인 분은 늘 초록, 주황 = 위의 새 전화
-    var w = c.ph === 'end' && st.m !== 'memo' && left(), mm = st.memo && st.memo.t ? st.memo : null, k = JSON.stringify([c.id, st.past, mm, w, c.last, lost]);
+    var w = st.m !== 'memo' && left(), mm = st.memo && st.memo.t ? st.memo : null, k = JSON.stringify([c.id, st.past, mm, w, c.last, lost]);
     if (noteK !== k) {
       noteK = k; var N = $('notes'); N.textContent = '';
       lost.forEach(function (x) { N.appendChild(note('앞 통화 ' + x.n, x.t, true)); });
@@ -248,15 +250,17 @@ function tall() { var h = Math.ceil($('dock').getBoundingClientRect().height); d
 new ResizeObserver(function () { if (!shown) return; var h = tall(); if (h !== seenH) { seenH = h; toHost({ type: 'card-h', h: h }); } }).observe($('dock'));
 
 /* ══════════ 오늘 통화 ══════════ */
+function more() { var R = $('rows'); $('L').classList.toggle('more', R.scrollHeight - R.scrollTop - R.clientHeight > 4); }
+$('rows').addEventListener('scroll', more);
 function drawList() {
   var R = $('rows'), top = R.scrollTop; R.textContent = '';
-  if (!L.rows || !L.rows.length) { var e = document.createElement('div'); e.className = 'none'; e.textContent = L.rows ? '오늘 통화가 없어요' : L.err ? '불러오지 못했어요. 접었다가 다시 눌러 주세요' : '불러오고 있어요'; R.appendChild(e); return; }
+  if (!L.rows || !L.rows.length) { var e = document.createElement('div'); e.className = 'none'; e.textContent = L.rows ? '오늘 통화가 없어요' : L.err ? '불러오지 못했어요. 접었다가 다시 눌러 주세요' : '불러오고 있어요'; R.appendChild(e); more(); return; }
   L.rows.forEach(function (r, i) {
     var b = document.createElement('button'), n = document.createElement('b'), s = document.createElement('span');
     n.textContent = face(r).n; s.textContent = [r.res === '놓침' ? '못 받음' : r.res === '안 받음' ? '안 받으심' : '', r.sent ? '신청폼' : '', r.memo ? '메모' : '', hm(r.at)].filter(Boolean).join(', ');
     b.dataset.i = i; b.appendChild(n); b.appendChild(s); R.appendChild(b);
   });
-  R.scrollTop = top;
+  R.scrollTop = top; more();
 }
 function list() {
   L.on = true; L.err = false; draw();
@@ -290,7 +294,7 @@ function send(p, other) {
     });
   }
   function find(n) {
-    say({ k: '', t: '보내졌는지 확인하고 있어요' });
+    say({ k: 'ing', t: '보내졌는지 확인하고 있어요' });
     return ask('nf_check', { j: j }, READ_MS, id).then(null, function () { return null; }).then(function (r) {
       if (r && r.error === 'input') return say({ k: 'bad', t: '보내지지 않았어요. 다시 눌러 주세요' });   // 서버에 그 줄이 없음 = 안 갔다
       if (r && r.ok && !r.wait && r.it.s !== 'unk' && r.it.s !== 'ing') { done(r.it); if (r.it.w) deliver(j, id, done, r.it); return; }
@@ -298,7 +302,7 @@ function send(p, other) {
       done({ id: j, p: p, at: t0, by: me, s: 'unk' });
     });
   }
-  say({ k: 'ok', t: '보내고 있어요' });
+  say({ k: 'ing', t: '보내고 있어요' });
   once().then(null, function () { say({ k: 'bad', t: '보내졌는지 확인하지 못했어요' }); }).then(function () { delete jobs[j]; draw(); if (st.c && st.c.ph === 'end') bye(); });
 }
 // 카톡이 닿았나 — 10초마다, 2분까지. 카드를 접거나 닫아도 돈다. 안 닿은 것으로 바뀌면 그때 알린다
@@ -353,12 +357,12 @@ function slot(a) {
 function enter() {
   if (!st.m || !val()) return;
   var m = st.m, p = st.num.replace(/\D/g, ''); st.m = '';
-  if (m === 'send') { draw(); if (!busy(st.c.p)) send(st.c.p, false); } else if (m === 'num') { st.num = ''; send(p, p !== st.c.p); } else { save(st.memoT.trim()); if (st.msg && st.msg.t === '메모가 저장되지 않았어요') st.msg = null; }
+  if (m === 'send') { draw(); if (!busy(st.c.p)) send(st.c.p, false); } else if (m === 'num') { st.num = ''; send(p, p !== st.c.p); } else { var q = $('slot'); q.classList.add('cut'); requestAnimationFrame(function () { requestAnimationFrame(function () { q.classList.remove('cut'); }); });   /* 적는 칸이 접히기 전에 적은 메모가 먼저 생겨 카드가 솟았다 내려오던 것 */ save(st.memoT.trim()); if (st.msg && st.msg.t === '메모가 저장되지 않았어요') st.msg = null; }
   if (m !== 'send') letGo(); draw(); if (st.c && st.c.ph === 'end') bye(); settle();
 }
 $('fk').addEventListener('click', function (e) { var k = e.target.dataset.f; if (k) ask('nf_fake', { ev: k === 'two' ? 'ring' : k, n: k === 'two' ? '01000002054' : '01000007730' }, READ_MS, readId()).then(null, function () { }); });
 document.addEventListener('click', function (e) {
-  keyAt = Date.now(); var b = e.target.closest('[data-a],[data-i]'); if (!b || b.disabled) return; var a = b.dataset.a;
+  keyAt = Date.now(); var b = e.target.closest('[data-a],[data-i]'); if (!b || b.disabled || (Date.now() - swapAt < 500 && !L.on)) return; var a = b.dataset.a;
   if (b.dataset.i) return past(L.rows[+b.dataset.i]);
   if (a === 'shut') { L.on = false; return draw(); }
   if (a === 'fold') { if (st.m) { var t = st.m !== 'send'; st.m = ''; if (t) letGo(); } if (st.past) { if (left() !== st.refused) keepDraft(); return close(); } if (held) { settle(); return; } st.fold = true; lost = []; draw(); if (st.c.ph === 'end') bye(); return; }
@@ -377,7 +381,8 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'Enter' && e.target === inp) { e.preventDefault(); if (!e.repeat) enter(); }
   if (e.key === 'Escape' && st.m) slot(st.m);
 });
-document.addEventListener('mousemove', function () { hover = true; }); document.documentElement.addEventListener('mouseleave', function () { hover = false; });
+document.addEventListener('mousemove', function (e) { hover = $('dock').contains(e.target); });   // 둘레의 투명한 자리는 카드가 아니다
+ document.documentElement.addEventListener('mouseleave', function () { hover = false; });
 ['pointerdown', 'keydown'].forEach(function (v) { document.addEventListener(v, function () { try { if (localStorage.getItem('att_locked')) return; var n = Date.now(); if (n - (+localStorage.getItem('att_seen') || 0) > 10000) localStorage.setItem('att_seen', String(n)); } catch (e) { } }, true); });   // 앱 유휴 잠금의 손길
 BC.onmessage = function (e) {
   var d = e.data || {}; if (d.from !== 'pill') return;
