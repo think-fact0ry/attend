@@ -28,6 +28,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 /* 화면은 늘 같은 크기, 내용은 바닥에 붙는다. 창이 아래를 고정하고 위로 자라며 보이는 만큼만 드러낸다 */
 #dock{position:absolute;left:0;bottom:0;width:324px;background:#fff}
 #dock.in{animation:in .32s cubic-bezier(.2,.9,.25,1) backwards}@keyframes in{from{opacity:0;transform:translateY(10px)}}
+
 /* 창 가장자리 1px(프로그램 18판부터, widget/ #edge와 같은 까닭) — 초록 띠와 주황 띠는 이 선 위로 올라와 제 색의 선을 그린다(흰 바탕과 회색 선의 밝기 대비 1.23배만큼 어둡게) */
 #edge{display:none;position:absolute;left:0;bottom:0;width:324px;border:1px solid var(--g200);border-radius:8px;pointer-events:none;z-index:1}body.edge #edge{display:block}#edge{height:var(--h)}.two,.gate{position:relative;z-index:2;clip-path:inset(-2px 0 -1px 0)}
 body.edge .two::after,body.edge .gate::after{content:'';box-sizing:border-box;position:fixed;left:0;bottom:0;width:324px;height:var(--h);border:1px solid var(--eg);border-radius:8px;pointer-events:none}.two{--eg:#e7decd}.gate{--eg:#dae1dd}
@@ -62,6 +63,16 @@ body{transition:background 0s .2s}body.tg,body.tw{transition:none}body.tg{backgr
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .still *{transition:none!important}   /* 안 보이는 동안엔 움직임 없이 — 창 높이를 바로 잰다 */
+/* ── 프로그램 19판부터: 창은 크기가 안 바뀌는 투명한 판이고, 카드의 모양과 움직임을 전부 여기서 그린다(유성 2027-01-02 「부드럽지 않고 뚝뚝 끊기는지도」) ──
+   창을 키우며 따라가면 한 걸음에 3 ~ 38ms가 걸려 글이 떨렸다. 20, 24 = 그림자가 번질 자리(프로그램 CardWin SIDE, UNDER 와 같은 값) */
+html.glide,html.glide body{background:transparent!important}
+body.glide #dock{left:20px;bottom:24px;border-radius:8px;overflow:hidden;box-shadow:0 6px 16px rgba(25,31,40,.2),0 0 2px rgba(25,31,40,.12)}
+body.glide.hid #dock{visibility:hidden}
+body.glide.edge #edge{display:none}
+body.glide #dock::after{content:'';position:absolute;inset:0;box-sizing:border-box;border:1px solid var(--g200);border-radius:8px;pointer-events:none;z-index:1}
+body.glide .two,body.glide .gate{clip-path:none}
+body.glide.edge .two::after,body.glide.edge .gate::after{position:absolute;inset:0;width:auto;height:auto;border-width:0 1px;border-radius:0}
+body.glide.edge.tw .two::after,body.glide.edge.tg .gate::after{border-top-width:1px;border-radius:8px 8px 0 0}
 </style>
 </head>
 <body>
@@ -222,7 +233,7 @@ function draw() {
   }
   document.body.classList.toggle('tw', top === 'tw' && !L.on); document.body.classList.toggle('tg', top === 'tg' && !L.on);
   if (fresh) { var k2 = $('dock'); k2.classList.remove('in'); void k2.offsetWidth; k2.classList.add('in'); }
-  if (on !== shown) { shown = on; if (on) { seenH = tall(); toHost({ type: 'card-show', h: seenH }); } else { hover = false; toHost({ type: 'card-hide' }); } }
+  if (on !== shown) { shown = on; if (on) { seenH = tall(); document.body.classList.remove('hid'); toHost({ type: 'card-show', h: seenH }); } else { hover = false; document.body.classList.add('hid'); toHost({ type: 'card-hide' }); } }
   if (shown) requestAnimationFrame(function () { document.body.classList.remove('still'); });
   vis(); mirror();
   var bz = on || !!left() || working() || lost.length > 0; if (bz !== draw.bz) { draw.bz = bz; toHost({ type: 'card-busy', on: bz }); }   // 이 동안 새 판으로 바꿔 끼우지 않게
@@ -372,9 +383,9 @@ BC.onmessage = function (e) {
   if (d.t === 'press') { if (L.on) { L.on = false; draw(); } else if (st.c && !st.past) { st.fold = !st.fold; draw(); if (st.c.ph === 'end') bye(); } else { if (st.past) { if (left() !== st.refused) keepDraft(); if (st.m) letGo(); st = idle(); lost = []; } list(); } }
   if (d.t === 'stop') { held = null; clearTimeout(heldT); keepDraft(); gen++; L = { on: false, rows: null, err: false }; rec = {}; close(); shut = ''; me = ''; ID = null; }   // 저장하던 메모와 보내던 것은 제 서명을 들고 끝까지 간다
 };
-if (window.chrome && chrome.webview) chrome.webview.addEventListener('message', function (e) { var m; try { m = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; } if (m && m.type === 'edge-ok') document.body.classList.add('edge'); if (m && m.type === 'keys-ok') caret(); if (m && m.type === 'flush') { held = null; keepDraft(); lost = []; close(); } });   // flush = 프로그램을 끄는 중
+if (window.chrome && chrome.webview) chrome.webview.addEventListener('message', function (e) { var m; try { m = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; } if (m && m.type === 'edge-ok') { document.body.classList.add('edge'); if (m.glide) { document.body.classList.add('glide'); document.documentElement.classList.add('glide'); if (!shown) document.body.classList.add('hid'); } } if (m && m.type === 'keys-ok') caret(); if (m && m.type === 'flush') { held = null; keepDraft(); lost = []; close(); } });   // flush = 프로그램을 끄는 중
 if (document.fonts) document.fonts.addEventListener('loadingdone', function () { if (shown) { seenH = 0; var h = tall(); seenH = h; toHost({ type: 'card-h', h: h }); } });
-draw(); tell({ t: 'hi' }); up = true; toHost({ type: 'edge' }); toHost({ type: 'ready' });
+draw(); tell({ t: 'hi' }); up = true; toHost({ type: 'edge', glide: true }); toHost({ type: 'ready' });
 </script>
 </body>
 </html>

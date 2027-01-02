@@ -46,8 +46,8 @@ body{font-family:'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif;
 #edge{display:none;position:fixed;inset:0;box-sizing:border-box;border:1px solid var(--g300);border-radius:8px;pointer-events:none;z-index:5}
 body.edge #edge{display:block}
 body.edge.inq #inqw.hot::after,body.edge #clw.live::after{content:'';position:fixed;inset:0;box-sizing:border-box;border:1px solid var(--eg);border-radius:8px;pointer-events:none}
-body.inq #inqw.hot{--eg:#c23540;clip-path:inset(0 0 -2px 0)}#clw.live{--eg:#2c6e4b;clip-path:inset(0 0 -2px 0)}#clw.live:hover{--eg:#0e4d2f}#clw.live.end{--eg:#bfc2c4}
-body:not(.sk) #clw.live,body.inq:not(.sk):not(.cl) #inqw.hot{clip-path:inset(0 -2px -2px 0)}   /* 맨 오른쪽 칸이면 옆 끝까지 */
+body.inq #inqw.hot{--eg:#c23540;clip-path:inset(0 var(--cr,0px) -2px var(--cl,0px))}#clw.live{--eg:#2c6e4b;clip-path:inset(0 var(--cr,0px) -2px var(--cl,0px))}#clw.live:hover{--eg:#0e4d2f}#clw.live.end{--eg:#bfc2c4}
+body:not(.sk) #clw.live,body.inq:not(.sk):not(.cl) #inqw.hot{clip-path:inset(0 -2px -2px var(--cl,0px))}   /* 맨 오른쪽 칸이면 옆 끝까지 */
 body.warn #edge{border-color:var(--warn)}
 body.on #edge{border-color:var(--green600)}
 body.dim #edge{border-color:var(--g200)}
@@ -55,6 +55,20 @@ body.inq #inqw.hot,#clw.live{position:relative;z-index:6;box-shadow:0 2px 0 var(
 #clw.live{box-shadow:0 2px 0 var(--green600)}#clw.live:hover{box-shadow:0 2px 0 var(--green700)}#clw.live.end{box-shadow:0 2px 0 var(--g200)}
 body:not(.sk) #clw.live{box-shadow:0 2px 0 var(--green600),2px 0 0 var(--green600),2px 2px 0 var(--green600)}body:not(.sk) #clw.live:hover{box-shadow:0 2px 0 var(--green700),2px 0 0 var(--green700),2px 2px 0 var(--green700)}body:not(.sk) #clw.live.end{box-shadow:0 2px 0 var(--g200),2px 0 0 var(--g200),2px 2px 0 var(--g200)}   /* 맨 오른쪽 칸이면 옆으로도 */
 body.inq:not(.sk):not(.cl) #inqw.hot{box-shadow:0 2px 0 var(--red),2px 0 0 var(--red),2px 2px 0 var(--red)}
+
+/* 프로그램 19판부터 접힌 알약의 화면은 늘 넓게 깔려 있고 창이 그 왼쪽만 보인다 → 가장자리는 화면 끝이 아니라 알약 끝에 그린다 */
+body.wide:not(.open) #pill{width:max-content;height:100vh;flex:none}
+body.wide:not(.open) #edge{display:none}
+body.wide.edge #pill::after{content:'';position:absolute;inset:0 var(--pr,0px) 0 0;box-sizing:border-box;border:1px solid var(--g300);border-radius:8px;pointer-events:none;z-index:5}
+body.wide.warn #pill::after{border-color:var(--warn)}body.wide.on #pill::after{border-color:var(--green600)}body.wide.dim #pill::after{border-color:var(--g200)}
+body.wide.edge.inq #inqw.hot::after,body.wide.edge #clw.live::after{position:absolute;inset:0 var(--cr,0px) 0 calc(var(--cl,0px) - 1px);border-width:1px 0;border-radius:0}   /* -1px = 칸의 왼쪽 경계선(같은 색)까지 덮는다, --cl · --cr = 바탕과 같은 점(edgeSnap) */
+body.wide.edge:not(.sk) #clw.live::after,body.wide.edge.inq:not(.sk):not(.cl) #inqw.hot::after{border-right-width:1px;border-radius:0 8px 8px 0}
+body.wide.inq #inqw.hot,body.wide #clw.live{clip-path:none!important;box-shadow:none!important}
+/* 미끄러지는 동안 창 끝과 칸 끝이 몇 px 어긋날 수 있다(시계가 둘) → 그동안만 마지막 칸과 위아래 선을 오른쪽으로 더 그려 틈이 안 보이게 */
+body.wide.edge.mvg #pill::after{right:-60px}
+body.wide.edge.mvg:not(.sk) #clw.live::after{right:-60px}
+body.wide.mvg:not(.sk) #clw.live{box-shadow:60px 0 0 var(--green600)!important}body.wide.mvg:not(.sk) #clw.live.end{box-shadow:60px 0 0 var(--g200)!important}
+body.wide.mvg #clw.mv{overflow:visible;clip-path:inset(0 -60px 0 0)!important}body.wide.mvg.sk #clw.mv{clip-path:inset(0)!important}
 
 /* ── 작은 알약 ── */
 /* 알약 = 왼쪽 칸 #zl(점, 글자, 게이지) + 오른쪽 문의 버튼 칸 #inqw (2026-10-10 유성 3차 「알약은 하나로 해」).
@@ -128,6 +142,7 @@ body.cl #clw{display:flex}
 /* 색이 바뀐 칸의 오른쪽 금(다음 칸의 왼쪽 선)도 같은 색 */
 body.cl #clw.live ~ #skw{border-left-color:var(--green600)}body.cl #clw.live:hover ~ #skw{border-left-color:var(--green700)}body.cl #clw.live.end ~ #skw{border-left-color:var(--g200)}
 body.inq.cl #inqw.hot ~ #clw:not(.live),body.inq:not(.cl) #inqw.hot ~ #skw{border-left-color:var(--red)}
+#clw.mv{overflow:hidden;justify-content:flex-start;padding:0 11px}#clw.mv.live{padding:0 13px}#clw.mv>*{flex:none}
 #clw.ring svg{animation:clsk .9s ease-in-out infinite}
 @keyframes clsk{0%,50%,100%{transform:none}10%,30%{transform:rotate(-14deg)}20%,40%{transform:rotate(14deg)}}
 @media (prefers-reduced-motion:reduce){#clw.ring svg{animation:none}}
@@ -391,7 +406,7 @@ var act = null, actAt = 0;
      그래서 08-15에 배포한 알약 수정이 **그 PC에서 한 번도 실행되지 않은 채** "아직도 안 고쳐졌다"가 됐다.
      ⇒ 날짜가 바뀌면 알약이 스스로 다시 읽는다. 자정=세션 종료 규칙과 이미 같은 결이라 잃는 것도 없다
        (act가 없을 때만 = 아무도 쓰는 중이 아닐 때만). 호스트는 `ready`에 auth·앱상태를 다시 밀어준다. */
-var PILL_VER = 'v248';                    // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
+var PILL_VER = 'v249';                    // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
 function ymdLocal(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 var BOOT_DAY = ymdLocal();
 var ACT_IDLE_MS = 60 * 60 * 1000;
@@ -618,7 +633,8 @@ if (window.chrome && window.chrome.webview) {
     // 앱 창이 열리고 닫힐 때마다 호스트가 보내준다 → 버튼 글자를 실제 동작에 맞춘다(26차-11).
     if (m.type === 'appwin')  { var was = appOpen; appOpen = !!m.open; var wf = appFront; appFront = appOpen && m.front === true; if (wf !== appFront && was === appOpen) { diag('앱창 ' + (appFront ? '보임' : '가려짐')); render(); } if (was !== appOpen) { diag('앱창 ' + (appOpen ? '열림' : '닫힘')); render(); if (appOpen) inqSpeedUp(); } }
     // exe 4판부터: 알약이 뜰 때마다 「할 줄 아는 것」을 알려 준다 → 이걸 받은 뒤에만 notify·show-app을 쓴다(아래 문의 알림).
-    if (m.type === 'edge-ok') { document.body.classList.add('edge'); }   // 프로그램 18판: 윈도우 테두리를 껐다 → 가장자리를 여기서 그린다
+    if (m.type === 'glide-ok') { clwOk = true; return; }
+    if (m.type === 'edge-ok') { document.body.classList.add('edge'); document.body.classList.toggle('wide', !!m.glide); }   // 프로그램 18판: 윈도우 테두리를 껐다 → 가장자리를 여기서 그린다
     if (m.type === 'caps')    { caps = (m.v >= 4) ? m : null; }
     // 미리보기 창을 누름 = 호스트가 이미 앱을 앞으로 띄웠다 → 갈 곳(받은함)만 남긴다(show-app을 또 보내지 않는다).
     //   10-12 ①: 미리보기로 띄운 방이 8초 안이면 att_go 끝에 방 id를 붙인다 → 앱이 받은함에 그 방을 열라고 전한다(없으면 받은함만)
@@ -1679,12 +1695,40 @@ function callCell(){
   document.body.classList.toggle('cl', on); if (!on) return;
   var nm = c ? callName(c) : '', s = callSec(), tm = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2), bare = !c || c.ph === 'ring' || c.missed;   // 안 받은 전화는 시간이 없다
   var k = !c ? '' : c.ph + '|' + nm + '|' + (bare ? '' : tm);
-  if (k === clKey) return; clKey = k;
+  if (k === clKey) return; clKey = k; var w0 = el.offsetWidth;
   el.className = !c ? '' : 'live' + (c.ph === 'ring' ? ' ring' : c.ph === 'end' ? ' end' : ''); el.title = c ? '통화 카드 열고 접기' : '오늘 통화';
   el.textContent = ''; if (bare) el.innerHTML = CALL_SVG;
   if (nm) { var b = document.createElement('b'); b.textContent = nm; el.appendChild(b); }
   if (!bare) { var i = document.createElement('i'); i.textContent = tm; el.appendChild(i); }
+  clwSlide(el, w0);
 }
+/* 칸이 넓어지고 좁아지는 것과 창이 움직이는 것을 한 시계로 — 화면이 한 장 그릴 때마다 그 자리(p)를 프로그램(19판 SlideTo)에 알려 창이 따라온다.
+   둘이 따로 시간을 재면 수십 ms 어긋나 오른쪽에 흰 틈이 30px쯤 보였다(01-02 잼).
+   clwW = 다 움직인 뒤의 폭(pillW는 이걸 센다) */
+var clwW = 0, clwT = null, clwN = 0, clwOk = true;
+function clwSlide(el, w0){
+  clearTimeout(clwT); clwN++; el.style.transition = 'none'; el.style.width = ''; el.classList.remove('mv'); document.body.classList.remove('mvg'); var w1 = clwW = el.offsetWidth;
+  if (!w0 || Math.abs(w1 - w0) < 3 || !(caps && caps.v >= 19) || reduceMotion()) { el.style.transition = ''; return; }
+  el.style.width = w0 + 'px'; el.classList.add('mv'); document.body.classList.add('mvg'); void el.offsetWidth;
+  var me = ++clwN, at = 0, last = 0, done = function(){ clearTimeout(clwT); if (me !== clwN) return; clwN++; el.style.transition = ''; el.style.width = ''; el.classList.remove('mv'); document.body.classList.remove('mvg'); toHost({ type:'glide', p: 1000 }); };
+  var step = function(t){
+    if (me !== clwN) return;
+    if (!clwOk) { requestAnimationFrame(step); return; }   // 창이 앞 걸음을 아직 못 따라왔다(카드를 띄우느라 바쁨) → 칸도 기다린다(앞서가면 오른쪽 칸이 잘린다)
+    if (last) at += Math.min(34, t - last); last = t;   // 바빠서 한참 못 그렸으면 건너뛰지 않고 이어서
+    var p = Math.min(1, at / 200); if (p >= 1) { done(); return; }
+    var e = p * p * (3 - 2 * p); el.style.width = (w0 + (w1 - w0) * e) + 'px'; clwOk = false; toHost({ type:'glide', p: Math.round(e * 1000) });
+    requestAnimationFrame(step);
+  };
+  clwOk = true; requestAnimationFrame(step); clwT = setTimeout(done, 900);   // 가려져 그리기가 멈췄을 때
+}
+/* 칸 경계는 소수(120.8px)다 — 바탕은 가까운 점으로 반올림되는데 잘라 낸 선은 바깥 점까지 칠해져, 선만 옆 칸으로 1px 나갔다(유성 01-02 「문의 쪽으로 치우친 것 같은데」) → 자르는 자리를 바탕과 같은 점에 맞춘다(.03 = 계산 오차로 정수에 못 미치면 다시 한 점 나가서) */
+function edgeSnap(){ var d = window.devicePixelRatio || 1, wide = document.body.classList.contains('wide') && !open, pw = wide ? pillW(!!auth && (performance.now() - (lastOkAt || bootAt) > OFFLINE_MARK_MS)) : 0;   // pw = 창의 폭. 칸 폭의 합(소수)과 1px까지 어긋날 수 있다 → 맨 오른쪽 선은 창 끝에 맞춘다
+  if (wide) $('pill').style.setProperty('--pr', ($('pill').getBoundingClientRect().right - pw).toFixed(3) + 'px');
+  ['inqw','clw'].forEach(function(k){ var e = document.getElementById(k), r = e && e.getBoundingClientRect(); if (!r || !r.width) return;
+  if (wide && Math.abs(r.right - pw) < 3) { e.style.setProperty('--cl', (Math.round(r.left * d) / d - r.left).toFixed(3) + 'px'); e.style.setProperty('--cr', (r.right - pw).toFixed(3) + 'px'); return; }
+  e.style.setProperty('--cl', (Math.round(r.left * d) / d - r.left + .03).toFixed(3) + 'px'); e.style.setProperty('--cr', (r.right - Math.round(r.right * d) / d + .03).toFixed(3) + 'px'); }); }
+window.addEventListener('resize', edgeSnap);
+if (window.ResizeObserver) { var edgeRO = new ResizeObserver(edgeSnap); ['zl','inqw','clw'].forEach(function(k){ edgeRO.observe($(k)); }); }
 function sendState(){
   var v = view();
   var offline = !!auth && (performance.now() - (lastOkAt || bootAt) > OFFLINE_MARK_MS);
@@ -1696,6 +1740,8 @@ function sendState(){
   lastSent = sig;
   var st = { type:'state', w:Math.ceil(w), h:h, on:v.on, warn:v.warn, dim:v.dim };
   if (grow) st.grow = true;
+  if (document.body.classList.contains('mvg')) st.follow = true;   // 지금 칸이 움직이는 중 → 창은 glide 를 따라온다
+  if (reduceMotion()) st.calm = true;   // 윈도우에서 움직임을 꺼 둔 분께는 프로그램도 바로 바꾼다
   toHost(st);
 }
 /* 알약 폭 = 왼쪽 칸(여백 15씩 + 점 8 + 사이 9 + 글자 (+ 연결 끊김 점 9+5)) + 문의 칸(자기 여백·왼쪽 선 포함 폭) + 스케줄표 칸 40. */
@@ -1703,7 +1749,7 @@ function pillW(offline){
   var w = 15 + 8 + 9 + $('t').offsetWidth + (offline ? 14 : 0) + 15;
   if (document.body.classList.contains('gnn')) w += 9 + $('gnN').offsetWidth;   // 등급이 바뀐 아동 수(사이 9 + 초록 원)
   if (document.body.classList.contains('inq')) w += $('inqw').offsetWidth;
-  if (document.body.classList.contains('cl')) w += $('clw').offsetWidth;   // 전화 칸(2027-01-02)
+  if (document.body.classList.contains('cl')) w += $('clw').classList.contains('mv') ? clwW : $('clw').offsetWidth;   // 전화 칸(2027-01-02)
   if (document.body.classList.contains('sk')) w += $('skw').offsetWidth;   // 스케줄표 칸(12-31)
   return w;
 }
@@ -1843,7 +1889,7 @@ document.fonts && document.fonts.ready.then(function(){ lastSent = ''; holdCache
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function(){ holdCache = {}; lastHold = -1; lastSent = ''; render(); });   // 글꼴 CSS가 비차단이라 ready가 Pretendard 전에 끝날 수 있다 — 옛 글꼴 폭으로 굳지 않게
 render(); loop(); schedule(); inqPoll();
 toHost({ type:'ready', m: PILL_VER });   // 호스트가 `알약: ready (v88)`로 남긴다 — 도는 판을 로그에서 바로 확인
-toHost({ type:'edge' });   // 가장자리를 내가 그릴 줄 안다(18판이 윈도우 테두리를 끄고 edge-ok). ready 뒤여야 답이 온다
+toHost({ type:'edge', glide:true });   // 가장자리를 내가 그릴 줄 안다(18판이 윈도우 테두리를 끄고 edge-ok). ready 뒤여야 답이 온다
 </script>
 </body>
 </html>
