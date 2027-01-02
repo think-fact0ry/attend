@@ -1682,7 +1682,7 @@ function skSync() {
 }
 // 스케줄표 창이 서버를 안 기다리고 바로 열리게, 지난번 표를 이 컴퓨터에 둔다(att_sk_see — 꺼내 쓰는 것과 새로 적는 것은 schedule/). 여기서는 아직 없을 때 미리 받아 둔다(PC 프로그램만)
 //   대표 서명이 없어지거나 로그아웃하면 지운다
-function skWipe() { try { if (localStorage.getItem('att_sk_see') !== null) localStorage.removeItem('att_sk_see'); } catch (e) { } }
+function skWipe() { try { ['att_sk_see', 'att_sk_see_y'].forEach(function (k) { if (localStorage.getItem(k) !== null) localStorage.removeItem(k); }); } catch (e) { } }   // _y = 둘째 표(schedule/y.html)
 function skSeed(id) {
   var has = function () { try { return localStorage.getItem('att_sk_see') !== null; } catch (e) { return true; } };
   if (!IS_HOST || has()) return;
