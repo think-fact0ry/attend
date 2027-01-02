@@ -28,6 +28,11 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 /* 화면은 늘 같은 크기, 내용은 바닥에 붙는다. 창이 아래를 고정하고 위로 자라며 보이는 만큼만 드러낸다 */
 #dock{position:absolute;left:0;bottom:0;width:324px;background:#fff}
 #dock.in{animation:in .32s cubic-bezier(.2,.9,.25,1) backwards}@keyframes in{from{opacity:0;transform:translateY(10px)}}
+/* 창 가장자리 1px(프로그램 18판부터, widget/ #edge와 같은 까닭) — 초록 띠와 주황 띠는 이 선 위로 올라와 제 색의 선을 그린다(흰 바탕과 회색 선의 밝기 대비 1.23배만큼 어둡게) */
+#edge{display:none;position:absolute;left:0;bottom:0;width:324px;border:1px solid var(--g200);border-radius:8px;pointer-events:none;z-index:1}body.edge #edge{display:block}#edge{height:var(--h)}.two,.gate{position:relative;z-index:2;clip-path:inset(-2px 0 -1px 0)}
+body.edge .two::after,body.edge .gate::after{content:'';box-sizing:border-box;position:fixed;left:0;bottom:0;width:324px;height:var(--h);border:1px solid var(--eg);border-radius:8px;pointer-events:none}.two{--eg:#e7decd}.gate{--eg:#dae1dd}
+/* 창 높이는 올림이라 맨 윗줄에 1px이 남을 수 있다 → 맨 위가 띠면 그 줄도 띠의 색 */
+body{transition:background 0s .2s}body.tg,body.tw{transition:none}body.tg{background:var(--green100)}body.tw{background:var(--warn-bg)}body.tg #edge{border-top-color:#dae1dd}body.tw #edge{border-top-color:#e7decd}
 /* 점: 벨 = 흰 점에 초록 테두리, 통화 = 초록, 다른 전화 = 주황, 끊김 = 회색 */
 .dt{width:9px;height:9px;border-radius:50%;background:var(--green600);border:2px solid var(--green600);flex:none;display:block;transition:background .25s,border-color .25s}.dt.ring{background:#fff}.dt.end{background:var(--g400);border-color:var(--g400)}.dt.sec{background:#f5a623;border-color:#f5a623}
 .gate{display:flex;align-items:center;gap:10px;background:var(--green100);padding:11px 16px;color:var(--green700)}.gate b{flex:1;min-width:0;font-weight:600;white-space:nowrap;font-size:14.5px}.gate .ent{height:34px;padding:0 14px;font-size:14px;border-radius:9px}
@@ -71,6 +76,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
     <div class="who"><div><div class="nr"><i class="dt" id="dt"></i><div class="n" id="n"></div></div><div class="s1" id="s1"></div></div><button class="mn" data-a="fold" title="접기" aria-label="접기"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
   </div>
 </div>
+<div id="edge"></div>
 <script>
 'use strict';
 var GAS25 = 'https://script.google.com/macros/s/AKfycbx2JBuI7V0Fzf-OHE8Gh939iXWWgNqw8cn2G8eX1906aV_eJD9PbhYnoc6CehvB6DVzNA/exec';   // sendform/ 과 같은 배포
@@ -185,10 +191,11 @@ function draw() {
   document.body.classList.toggle('still', !shown);
   $('L').hidden = !L.on; $('card').hidden = !c || L.on;
   if (L.on) drawList();
+  var top = '';   // 맨 위에 온 띠(창의 맨 윗줄과 가장자리 색)
   if (c) {
     var d = face(c), gate = st.m === 'send', r = mine(), wait = c.wait && c.ph === 'talk' ? c.wait : null, band = held ? face(held).n : wait ? wait.p ? dash(wait.p) : '번호 숨김' : '';
     $('two').classList.toggle('on', !!band); if (band) $('twoT').textContent = '전화가 왔어요. ' + band;
-    $('slot').classList.toggle('on', !!st.m);
+    $('slot').classList.toggle('on', !!st.m); top = band ? 'tw' : gate ? 'tg' : '';
     if (st.m) {
       $('wr').hidden = gate; $('gate').hidden = !gate; $('gq').textContent = good(r) ? '신청폼을 한 번 더 보낼까요?' : '신청폼을 보낼까요?';
       $('ent').textContent = st.m === 'memo' ? 'Enter' : '보내기'; $('ent').disabled = !val();
@@ -213,6 +220,7 @@ function draw() {
     var s = st.msg ? st.msg.t : c.ph === 'end' && c.missed ? (c.dir === '검' ? '전화를 안 받으셨어요' : '못 받은 전화예요') : d.s;
     $('n').textContent = d.n; $('s1').textContent = s; $('s1').title = s; $('s1').className = 's1' + (st.msg ? ' ' + st.msg.k : '');
   }
+  document.body.classList.toggle('tw', top === 'tw' && !L.on); document.body.classList.toggle('tg', top === 'tg' && !L.on);
   if (fresh) { var k2 = $('dock'); k2.classList.remove('in'); void k2.offsetWidth; k2.classList.add('in'); }
   if (on !== shown) { shown = on; if (on) { seenH = tall(); toHost({ type: 'card-show', h: seenH }); } else { hover = false; toHost({ type: 'card-hide' }); } }
   if (shown) requestAnimationFrame(function () { document.body.classList.remove('still'); });
@@ -222,7 +230,7 @@ function draw() {
 function vis() { tell({ t: 'vis', on: open(), id: st.c && !st.past ? st.c.id : '' }); }
 // 적는 글과 아직 저장 안 된 글의 사본(알약의 메모리에만)
 function mirror() { if (!up) return; var v = left(), a = pend.map(function (x) { return { c: x.c, memo: x.memo, was: x.was, id: x.id, n: x.n, call: x.call }; }); if (v) a.push({ c: st.c.id, memo: v, was: st.was, id: st.id, n: face(st.c).n, call: st.c }); var k = JSON.stringify(a); if (k !== mirror.k) { mirror.k = k; tell({ t: 'keep', L: a }); } }
-function tall() { return Math.ceil($('dock').getBoundingClientRect().height); }
+function tall() { var h = Math.ceil($('dock').getBoundingClientRect().height); document.body.style.setProperty('--h', h + 'px'); return h; }
 new ResizeObserver(function () { if (!shown) return; var h = tall(); if (h !== seenH) { seenH = h; toHost({ type: 'card-h', h: h }); } }).observe($('dock'));
 
 /* ══════════ 오늘 통화 ══════════ */
@@ -364,9 +372,9 @@ BC.onmessage = function (e) {
   if (d.t === 'press') { if (L.on) { L.on = false; draw(); } else if (st.c && !st.past) { st.fold = !st.fold; draw(); if (st.c.ph === 'end') bye(); } else { if (st.past) { if (left() !== st.refused) keepDraft(); if (st.m) letGo(); st = idle(); lost = []; } list(); } }
   if (d.t === 'stop') { held = null; clearTimeout(heldT); keepDraft(); gen++; L = { on: false, rows: null, err: false }; rec = {}; close(); shut = ''; me = ''; ID = null; }   // 저장하던 메모와 보내던 것은 제 서명을 들고 끝까지 간다
 };
-if (window.chrome && chrome.webview) chrome.webview.addEventListener('message', function (e) { var m; try { m = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; } if (m && m.type === 'keys-ok') caret(); if (m && m.type === 'flush') { held = null; keepDraft(); lost = []; close(); } });   // flush = 프로그램을 끄는 중
+if (window.chrome && chrome.webview) chrome.webview.addEventListener('message', function (e) { var m; try { m = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; } if (m && m.type === 'edge-ok') document.body.classList.add('edge'); if (m && m.type === 'keys-ok') caret(); if (m && m.type === 'flush') { held = null; keepDraft(); lost = []; close(); } });   // flush = 프로그램을 끄는 중
 if (document.fonts) document.fonts.addEventListener('loadingdone', function () { if (shown) { seenH = 0; var h = tall(); seenH = h; toHost({ type: 'card-h', h: h }); } });
-draw(); tell({ t: 'hi' }); up = true; toHost({ type: 'ready' });
+draw(); tell({ t: 'hi' }); up = true; toHost({ type: 'edge' }); toHost({ type: 'ready' });
 </script>
 </body>
 </html>
