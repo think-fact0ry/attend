@@ -134,6 +134,9 @@ body.inq.cl #inqw.hot ~ #clw:not(.live),body.inq:not(.cl) #inqw.hot ~ #skw{borde
 body.cl.dim #pill{opacity:1}
 body.cl.dim #zl{opacity:.45}
 body.cl.moving #pill{opacity:.6}
+#skN{display:none;min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:12px;font-weight:700;line-height:18px;text-align:center}
+body.skn #skw{width:auto;padding:0 10px;gap:5px}
+body.skn #skN{display:block}
 /* 휴무일 흐림 = 왼쪽 칸만(누를 수 있는 스케줄표 칸은 또렷하게) */
 body.sk.dim #pill{opacity:1}
 body.sk.dim #zl{opacity:.45}
@@ -277,7 +280,7 @@ body.grown .step.on,body.grown .step.on > *{animation:none}
 <body>
   <div id="edge"></div>
   <div id="pill">
-    <div id="zl"><div id="fill"></div><span id="dot"></span><span id="ck"><svg viewBox="0 0 10 10"><path d="M2.2 5.3l1.9 1.9 3.8-4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="t">행정</span><span id="nc" title="연결 안 됨"></span><span id="gnN" title="등급 변경 아동"></span></div><span id="inqw">문의<span id="inqN">0</span></span><span id="clw" title="오늘 통화"></span><span id="skw" role="button" title="스케줄표" aria-label="스케줄표"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v12M15 9v12M3 15h18"/></svg></span><span id="fx"></span>
+    <div id="zl"><div id="fill"></div><span id="dot"></span><span id="ck"><svg viewBox="0 0 10 10"><path d="M2.2 5.3l1.9 1.9 3.8-4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="t">행정</span><span id="nc" title="연결 안 됨"></span><span id="gnN" title="등급 변경 아동"></span></div><span id="inqw">문의<span id="inqN">0</span></span><span id="clw" title="오늘 통화"></span><span id="skw" role="button" title="스케줄표" aria-label="스케줄표"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v12M15 9v12M3 15h18"/></svg><span id="skN"></span></span><span id="fx"></span>
   </div>
 
   <div id="panel">
@@ -391,7 +394,7 @@ var act = null, actAt = 0;
      그래서 08-15에 배포한 알약 수정이 **그 PC에서 한 번도 실행되지 않은 채** "아직도 안 고쳐졌다"가 됐다.
      ⇒ 날짜가 바뀌면 알약이 스스로 다시 읽는다. 자정=세션 종료 규칙과 이미 같은 결이라 잃는 것도 없다
        (act가 없을 때만 = 아무도 쓰는 중이 아닐 때만). 호스트는 `ready`에 auth·앱상태를 다시 밀어준다. */
-var PILL_VER = 'v248';                    // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
+var PILL_VER = 'v249';                    // 로그에 찍는다 — "지금 도는 알약이 몇 판인가"를 추측하지 않으려고
 function ymdLocal(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 var BOOT_DAY = ymdLocal();
 var ACT_IDLE_MS = 60 * 60 * 1000;
@@ -622,7 +625,7 @@ if (window.chrome && window.chrome.webview) {
     if (m.type === 'caps')    { caps = (m.v >= 4) ? m : null; }
     // 미리보기 창을 누름 = 호스트가 이미 앱을 앞으로 띄웠다 → 갈 곳(받은함)만 남긴다(show-app을 또 보내지 않는다).
     //   10-12 ①: 미리보기로 띄운 방이 8초 안이면 att_go 끝에 방 id를 붙인다 → 앱이 받은함에 그 방을 열라고 전한다(없으면 받은함만)
-    if (m.type === 'peek-click') { try { if (gaPeeked()) { localStorage.setItem('att_go', 'grade|' + Date.now() + '|' + gn.key); return; } localStorage.setItem('att_go', 'inbox|' + Date.now() + (inqPeek && Date.now() - inqPeek.at < INQ_PEEK_MS ? '|' + inqPeek.id : '')); } catch (e) { } }
+    if (m.type === 'peek-click') { if (talkPeeked()) { openSched(); return; } try { if (gaPeeked()) { localStorage.setItem('att_go', 'grade|' + Date.now() + '|' + gn.key); return; } localStorage.setItem('att_go', 'inbox|' + Date.now() + (inqPeek && Date.now() - inqPeek.at < INQ_PEEK_MS ? '|' + inqPeek.id : '')); } catch (e) { } }
   });
 }
 
@@ -634,6 +637,7 @@ window.addEventListener('storage', function(e){
   if (e && e.key === 'att_bump') fetchTick();
   if (e && e.key === 'att_inq') inqPoll();   // 앱 로그인이 이 계정 서명을 막 써 줬을 때(10-10) — 다음 주기를 안 기다린다
   if (e && gn.key && e.key === 'att_gnv:' + gn.key) gaView();
+  if (e && e.key === 'att_sk_tkr') talkPoll();   // 스케줄표에서 읽었다 → 숫자를 바로 다시 묻는다
   if (e && e.key === 'att_gnc') gnTake();    // 앱이 등급이 바뀐 아동을 세었거나 「보기」를 눌렀을 때(12-30)
   if (e && e.key === 'att_inqk') inqKick();  // 받은함이 읽기, 맡기, 답장, 완료를 서버에 남겼을 때(10-29) — 받은함 숫자와 안 어긋나게
   // 로그인은 여기서 안 듣는다 — 앱의 `_hostAuth_`가 호스트에 밀고 호스트가 `auth`로 되돌려준다(경로 하나로 유지).
@@ -1535,6 +1539,36 @@ function openInbox(){
   else if (!appOpen) toHost({ type:'open' });
 }
 
+/* ══════════ 행정 대화 새 글(2027-01) ══════════
+   스케줄표 안 대화와 업무 칸 답글 가운데 내가 받고 안 읽은 수. 서버 = 29 sk_t_count(수만 온다). 스케줄표를 보고 있으면(att_sk_tkf 가 8초 안) 안 울린다 */
+var TALK_FAST = 10000, TALK_SLOW = 60000, TALK_OFF = 600000;
+var talk = { n: 0, k: 0, key: '', t: null, first: true, busy: false, at: 0, peek: 0, off: false };
+function talkDuty(){ return !!inqId() && skShown() && inqDuty(); }
+function talkGap(){ var h = new Date().getHours(); return talk.off ? TALK_OFF : inqId() && inqId().role === 'viewer' && (h < 9 || h >= 19) ? TALK_SLOW : TALK_FAST; }   // 대표 = 밤에는 1분마다(적을 분이 안 계신다)
+function talkPoll(){
+  clearTimeout(talk.t);
+  var on = talkDuty(), key = on ? skWho(inqId()) : '';
+  if (key !== talk.key) { talk.key = key; talk.n = 0; talk.k = 0; talk.first = true; talk.off = false; talk.busy = false; render(); }   // 퇴근, 로그아웃, 다른 분 = 지움
+  talk.t = setTimeout(talkPoll, on ? talkGap() : 3000);
+  if (!on || (talk.busy && Date.now() - talk.at < REQ_TIMEOUT_MS * 2)) return;
+  talk.busy = true; talk.at = Date.now();
+  var ctl = new AbortController(), cut = setTimeout(function(){ ctl.abort(); }, REQ_TIMEOUT_MS);
+  fetch(SK_GAS, { method:'POST', body: JSON.stringify({ a:'sk_t_count', inq: inqId() }), signal: ctl.signal }).then(function(r){ return r.json(); }).then(function(r){
+    clearTimeout(cut); if (key !== talk.key) return; talk.busy = false;
+    if (!r || !r.ok) { if (r && (r.error === 'off' || r.error === 'action' || r.error === 'key')) { talk.off = true; talk.n = 0; render(); clearTimeout(talk.t); talk.t = setTimeout(talkPoll, TALK_OFF); } return; }
+    var was = talk.off; talk.off = false; var up = !talk.first && r.c > 0 && (r.c > talk.n || r.k > talk.k); talk.first = false; talk.n = +r.c || 0; talk.k = Math.max(talk.k, +r.k || 0); render();
+    if (was) { clearTimeout(talk.t); talk.t = setTimeout(talkPoll, talkGap()); }
+    if (up && !talkSeen()) talkRing();
+  }).catch(function(){ clearTimeout(cut); if (key === talk.key) talk.busy = false; });
+}
+function talkSeen(){ try { return Date.now() - (+localStorage.getItem('att_sk_tkf') || 0) < 8000; } catch (e) { return false; } }
+function talkRing(){
+  if (!caps || !caps.notify) return;
+  var now = Date.now(), snd = now - inqRingS >= 10000, shk = now - inqRingK >= 10000; if (snd) inqRingS = now; if (shk) inqRingK = now;
+  talk.peek = now; toHost({ type:'notify', kind:'talk', sound: snd, peek: true, shake: shk, dot:'green', title:'행정 채팅', text:'새 글 ' + talk.n });
+}
+function talkPeeked(){ return !!talk.peek && Date.now() - talk.peek < INQ_PEEK_MS && !(inqPeek && inqPeek.at > talk.peek) && !(gn.peek > talk.peek); }   // 떠 있는 알림창이 행정 대화 것인가
+
 /* ══════════ 등급이 바뀐 아동 수(12-30 유성 「보기 버튼을 누르지 않았다면, 알약에 2 표시 … 초록색 원의 흰 폰트 숫자 … 문의 빨간 원과 위치 다른곳」) ══════════
    왼쪽 칸 근무 시간 글자 옆 초록 원. 수 = 행정앱 첫 화면 카드의 「보기」를 아직 안 누른 아동. 보이는 때 = 문의 칸과 같다(inqShown).
    서버 = 07 gn_count(수만 온다, 이름 없음). 묻는 때 = 켜지거나 출근했을 때, 그 밖 10분마다(꺼져 있으면 30분). 앱이 목록을 받거나 「보기」를 누르면
@@ -1728,6 +1762,7 @@ function render(){
   var showInq = inqShown();
   b.classList.toggle('inq', showInq);
   b.classList.toggle('inqn', showInq && inq.n > 0);
+  b.classList.toggle('skn', talk.n > 0); if (talk.n !== talk.last) { talk.last = talk.n; $('skN').textContent = talk.n > 99 ? '99+' : String(talk.n); $('skw').ariaLabel = talk.n ? '스케줄표, 새 글 ' + talk.n : '스케줄표'; }
   b.classList.toggle('sk', skShown());   // 스케줄표 칸 = 로그인하면(12-31)
   callCell();
   if (inq.n !== lastInqN) { lastInqN = inq.n; $('inqN').textContent = inq.n > 99 ? '99+' : String(inq.n); }
@@ -1841,7 +1876,7 @@ function loop(){
 
 document.fonts && document.fonts.ready.then(function(){ lastSent = ''; holdCache = {}; lastHold = -1; render(); });
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function(){ holdCache = {}; lastHold = -1; lastSent = ''; render(); });   // 글꼴 CSS가 비차단이라 ready가 Pretendard 전에 끝날 수 있다 — 옛 글꼴 폭으로 굳지 않게
-render(); loop(); schedule(); inqPoll();
+render(); loop(); schedule(); inqPoll(); talkPoll();
 toHost({ type:'ready', m: PILL_VER });   // 호스트가 `알약: ready (v88)`로 남긴다 — 도는 판을 로그에서 바로 확인
 toHost({ type:'edge' });   // 가장자리를 내가 그릴 줄 안다(18판이 윈도우 테두리를 끄고 edge-ok). ready 뒤여야 답이 온다
 </script>
