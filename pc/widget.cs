@@ -31,6 +31,7 @@ static class Cfg {
     public const string PILL_URL = "https://think-fact0ry.github.io/attend/widget/";
     public const string APP_URL = "https://think-fact0ry.github.io/attend/";
     public const string APP_ADMIN_URL = "https://think-fact0ry.github.io/attend/?admin=1";
+    public const string CARD_URL = "https://think-fact0ry.github.io/attend/call/";   // 전화 카드(17판)
     public const int APP_W = 460;   // Chrome 창 하한(~500px) 밖이라 폰 목업(480px 미디어쿼리)이 안 켜진다
     public const int WIDE_W = 1180;  // 상담일지 초안(attend case/) 두 칸 = 왼쪽 목록 340 + 종이 — 화면이 좁으면 들어가는 만큼(화면 오른쪽 끝 8px 안), 900 아래면 왼쪽으로 밂
     public const int WIDE_MIN = 900; // 안 창이 「넓은 창이 필요해요」로 떨어지는 폭(case/ WIDE_MIN과 같은 값)
@@ -49,7 +50,7 @@ static class Cfg {
     // ── 판 번호·자동 업데이트(2026-10-09, 문의 알리미 1-c — 유성 「업데이트해도 재설치 안 하게」) ──
     //   ⚠️이 파일을 고치면 **SHELL_VER를 올리고** `node tools/위젯배포/publish.js`로 올린다(안 올리면 스크립트가 거부).
     //   각 PC가 6시간마다 attend/pc/ver.txt를 보고, 서명이 맞는 더 높은 판이면 받아서 **그 PC에서 만들고** 쉬는 틈에 바꿔 끼운다.
-    public const int SHELL_VER = 15;   // 15 = 알약의 스케줄표 칸이 스케줄표 창을 바로 엶(sched) 12-31 / 14 = 알림창 점 색(notify dot, 등급 = 초록) 12-30 / 13 = 스케줄표 창의 윈도우 제목 줄(─ □ ×)을 없앰, 화면이 못 뜨면 돌아옴 12-29 / 12 = 스케줄표는 크롬이 아니라 우리 창(SchedWin)으로 + 앱 창은 늘 최소폭으로 열림(자리와 높이만 기억 — 넓혀 둔 폭으로 다시 열리면 폰 목업으로 시작했다) 12-29 / 11 = 새 판이 기다리는데 알약이 펼쳐진 채 1분 손을 안 대면 접어 달라고 함(fold) 12-22 / 10 = 알약 비밀번호를 키보드로(keys — 눌러서 연 비밀번호 화면만 키보드를 받고, 접히면 쓰던 창으로 돌려줌) 12-22 / 9 = 최소화했다 되돌릴 때마다 앱 창이 38px씩 커지던 것 12-22 / 8 = 앱 창이 가려졌나를 알약에 알림(appwin front) + close-app — 보이면 「행정앱 닫기」, 가려졌거나 최소화면 「행정앱 열기」 = 앞으로 12-22 / 7 = 상담일지 초안 메뉴에서만 창 넓힘(wide/narrow — 왼쪽 끝 고정, 오른쪽으로, 넓힌 채 닫아도 좁은 폭으로 기억) 12-20 / 6 = 늦은 퇴근 물음이 알약 자리에서 커짐(state grow, caps grow) 11-04 / 5 = 자동 실행 바로가기 --startup(부팅 때 앱 창이 혼자 뜨던 것) 10-24 / 4 = 문의 알림(소리·두 번 흔들림·미리보기)·앱 열기(닫지 않음)·이름 「생각공작소」 10-10 / 3 = 알약 배율(125%·150% PC에서 잘림) 10-09
+    public const int SHELL_VER = 17;   // 17 = 전화가 오면 알약 위에 뜨는 카드 창(CardWin, caps card) + 알약 폭 한도 420 → 560 2027-01-02, 아직 안 올림 / 16 = 스케줄표 창이 행정 채팅만큼 오른쪽으로 늘어남(side) 2027-01-02, 아직 안 올림 / 15 = 알약의 스케줄표 칸이 스케줄표 창을 바로 엶(sched) 12-31 / 14 = 알림창 점 색(notify dot, 등급 = 초록) 12-30 / 13 = 스케줄표 창의 윈도우 제목 줄(─ □ ×)을 없앰, 화면이 못 뜨면 돌아옴 12-29 / 12 = 스케줄표는 크롬이 아니라 우리 창(SchedWin)으로 + 앱 창은 늘 최소폭으로 열림(자리와 높이만 기억 — 넓혀 둔 폭으로 다시 열리면 폰 목업으로 시작했다) 12-29 / 11 = 새 판이 기다리는데 알약이 펼쳐진 채 1분 손을 안 대면 접어 달라고 함(fold) 12-22 / 10 = 알약 비밀번호를 키보드로(keys — 눌러서 연 비밀번호 화면만 키보드를 받고, 접히면 쓰던 창으로 돌려줌) 12-22 / 9 = 최소화했다 되돌릴 때마다 앱 창이 38px씩 커지던 것 12-22 / 8 = 앱 창이 가려졌나를 알약에 알림(appwin front) + close-app — 보이면 「행정앱 닫기」, 가려졌거나 최소화면 「행정앱 열기」 = 앞으로 12-22 / 7 = 상담일지 초안 메뉴에서만 창 넓힘(wide/narrow — 왼쪽 끝 고정, 오른쪽으로, 넓힌 채 닫아도 좁은 폭으로 기억) 12-20 / 6 = 늦은 퇴근 물음이 알약 자리에서 커짐(state grow, caps grow) 11-04 / 5 = 자동 실행 바로가기 --startup(부팅 때 앱 창이 혼자 뜨던 것) 10-24 / 4 = 문의 알림(소리·두 번 흔들림·미리보기)·앱 열기(닫지 않음)·이름 「생각공작소」 10-10 / 3 = 알약 배율(125%·150% PC에서 잘림) 10-09
     public const string PC_URL = "https://think-fact0ry.github.io/attend/pc/";
     // 서명 확인용 **공개** 열쇠(RSA 3072). 비밀 열쇠는 레포 밖(유성 노트북 %USERPROFILE%\.saenggak\pc-sign.pem) —
     //   깃허브 계정만 털려서는 가짜 판을 못 만든다. 열쇠를 바꾸면 이 줄이 바뀌므로 전 PC 재설치 1회.
@@ -1057,7 +1058,8 @@ class Pill : Form {
 
     void Quit() {   // 스케줄표에 적던 글이 있으면 담고 나서 끈다(12판)
         MethodInvoker off = delegate { tray.Visible = false; Application.Exit(); };
-        if (SchedOpen) sched.CloseThen(off); else off();
+        MethodInvoker go = delegate { if (SchedOpen) sched.CloseThen(off); else off(); };
+        if (CardBusy) card.FlushThen(go); else go();   // 17판: 전화 카드에 적던 메모를 저장하고(4초까지)
     }
 
     void BuildTray() {
@@ -1200,7 +1202,7 @@ class Pill : Form {
         // 알약 쪽 로그가 **하나도 없던 것**이 2026-08-06 진단의 공백이었다(앱 창만 남기고 있었다).
         //   `state`는 초당 여러 번 오므로 뺀다 — 나머지는 드물게 오고 전부 진단 가치가 있다.
         if (type != "state") Log("알약: " + (type == null ? "(type 없음)" : type) + J.Tail(j, "m"));
-        if (type == "ready") { if (Upd.Unconfirmed()) { if (confirmT != null) confirmT.Stop(); Upd.Confirm(); } ready = true; PushAuth(); SendBoot(); SendCaps(); appOpenSent = false; PushAppState(); WarmPeek(); return; }   // Send는 ready 전엔 조용히 버려진다 → 페이지가 뜬 뒤 현재 상태를 **강제로** 한 번 맞춰준다(새 페이지는 appOpen=false로 시작하므로, 트레이 '다시 읽기'·재시작 포함)
+        if (type == "ready") { if (Upd.Unconfirmed()) { if (confirmT != null) confirmT.Stop(); Upd.Confirm(); } ready = true; PushAuth(); SendBoot(); SendCaps(); appOpenSent = false; PushAppState(); WarmPeek(); if (card != null && !card.IsDisposed && !card.Busy) card.Close(); return; }   // 알약을 새로 읽었으면 카드도 새 판으로(알약이 곧 다시 부른다).   // Send는 ready 전엔 조용히 버려진다 → 페이지가 뜬 뒤 현재 상태를 **강제로** 한 번 맞춰준다(새 페이지는 appOpen=false로 시작하므로, 트레이 '다시 읽기'·재시작 포함)
         if (type == "diag") return;   // 페이지가 남기고 싶은 한 줄(위에서 이미 기록했다)
         if (type == "open") { ToggleApp(Cfg.APP_URL); return; }
         if (type == "show-app") { ShowApp(); return; }   // 4판: 닫지 않고 열기(받은함 열기·미리보기 누름) — open은 토글이라 열린 창에 보내면 닫힌다
@@ -1212,6 +1214,7 @@ class Pill : Form {
             if (to != null && SchedWin.Is(to)) { bool fresh = J.Bool(j, "fresh"); BeginInvoke((MethodInvoker)delegate { if (fresh) FreshSched(to, this); else OpenSched(to, this); }); }
             return;
         }
+        if (type == "card") { MakeCard(J.Bool(j, "again")); return; }   // 17판: 전화 카드 창을 미리 만들어 둔다(숨은 채). again = 답이 없어 새로
         if (type == "need-auth") { Session.Clear(); return; }
         if (type == "alert") {   // 도장이 실패했을 때 — 위젯은 이미 접혀 있으므로 트레이 풍선으로 알린다
             try { tray.ShowBalloonTip(4000, Cfg.Title, J.Str(j, "msg"), ToolTipIcon.Warning); } catch (Exception) { }
@@ -1230,7 +1233,7 @@ class Pill : Form {
             int h = J.Int(j, "h", Cfg.PILL_H);
             bool nOn = J.Bool(j, "on"), nWarn = J.Bool(j, "warn"), nDim = J.Bool(j, "dim");
             bool borderChanged = (nOn != on || nWarn != warn || nDim != dim);
-            pillW = Math.Max(60, Math.Min(420, w));
+            pillW = Math.Max(60, Math.Min(560, w));   // 17판: 전화 칸(아이 이름과 시간)까지
             int newH = Math.Max(Cfg.PILL_H, Math.Min(420, h));
             on = nOn; warn = nWarn; dim = nDim;
             if (borderChanged) SyncTrayIcon();   // 트레이도 상태로 말한다(출근=A 초록 체크 / 아니면 회색 링)
@@ -1409,7 +1412,7 @@ class Pill : Form {
     }
     // 알약이 뜰 때마다 「이 exe가 할 줄 아는 것」을 알린다 — boot는 프로세스당 한 번이라 다시 읽기·날짜 넘김 뒤의 페이지는 판을 모른다.
     //   페이지는 이걸 받은 뒤에만 notify·show-app을 쓴다(3판 exe에 보내면 show-app은 무시, open 토글이 창을 닫는 사고).
-    void SendCaps() { Send("{\"type\":\"caps\",\"v\":" + Cfg.SHELL_VER + ",\"notify\":true,\"showApp\":true,\"grow\":true,\"sched\":true}"); }   // grow = 6판(state에 grow를 실으면 알약 자리에서 커짐)
+    void SendCaps() { Send("{\"type\":\"caps\",\"v\":" + Cfg.SHELL_VER + ",\"notify\":true,\"showApp\":true,\"grow\":true,\"sched\":true,\"card\":true}"); }   // grow = 6판(state에 grow를 실으면 알약 자리에서 커짐)
 
     // ── 두 번 흔들림(원칙 §4.18) — **창 자체를** 움직인다(알약 창은 투명 영역이 없어 웹 CSS로는 못 함, 10-09 실측) ──
     //   흔드는 동안엔 1초 자리 맞추기(OnTick)·크기 변경(state)·끌기가 끼어들지 않고, 끝나면 정확히 처음 자리로 돌아온다.
@@ -1494,8 +1497,25 @@ class Pill : Form {
         };
         warmT.Start();
     }
-    void ShowPeek(string title, string text, bool green) {   // green = 점 초록(등급 변경 아동, 14판). 문의 = 빨강
+    // ── 전화 카드 창(17판, 2027-01-02) — 무엇을 언제 보일지는 카드 화면(attend call/)이 정하고, 여기는 자리, 크기, 키보드만 ──
+    CardWin card;
+    void MakeCard(bool again) {
         if (Env == null) return;
+        if (card != null && !card.IsDisposed) { if (!again) return; try { card.Close(); } catch (Exception) { } }
+        try { card = new CardWin(Env, this); card.Warm(); } catch (Exception ex) { card = null; Log("통화 카드 준비 실패 " + ex.Message); }
+    }
+    bool CardUp { get { return card != null && !card.IsDisposed && card.Up; } }
+    bool CardBusy { get { return card != null && !card.IsDisposed && card.Busy; } }
+    void CardFollow() { if (CardUp && !shaking) card.Follow(); }
+    public Rectangle CardAnchor { get { return new Rectangle(shaking ? shakeBase : Location, Size); } }
+    public float CardScale { get { return Dpi(); } }
+    public void OnCardShow() { if (peek != null && !peek.IsDisposed) peek.Cancel(); }   // 카드와 미리보기는 같은 자리 — 카드가 먼저
+    protected override void OnLocationChanged(EventArgs e) { base.OnLocationChanged(e); CardFollow(); }
+    protected override void OnSizeChanged(EventArgs e) { base.OnSizeChanged(e); CardFollow(); }
+    protected override void OnVisibleChanged(EventArgs e) { base.OnVisibleChanged(e); if (card != null && !card.IsDisposed) card.PillSeen(Visible); }   // 전체 화면이면 알약과 같이 숨고 같이 돌아온다
+
+    void ShowPeek(string title, string text, bool green) {   // green = 점 초록(등급 변경 아동, 14판). 문의 = 빨강
+        if (Env == null || CardUp) return;
         if (peek == null || peek.IsDisposed) peek = new PeekWin(Env, this);
         float sc = Dpi();
         Size ps = new Size((int)Math.Ceiling(Alert.PEEK_W * sc), (int)Math.Ceiling(Alert.PEEK_H * sc));
@@ -1519,10 +1539,10 @@ class Pill : Form {
         }
         // 새 판이 준비돼 있고 지금 아무도 안 쓰면 바꿔 끼운다(패널 접힘·앱 창 닫힘·끄는 중 아님·손 1분 안 닿음)
         //   스케줄표 창이 열려 있어도 미룬다(12판) — 껐다 켜면 그 창이 통째로 사라진다
-        if (Upd.Ready != null && !expanded && !dragging && !AppOpen && !SchedOpen && IdleMs() > 60000) { Upd.Apply(); return; }
+        if (Upd.Ready != null && !CardBusy && !expanded && !dragging && !AppOpen && !SchedOpen && IdleMs() > 60000) { Upd.Apply(); return; }   // CardBusy = 카드가 떠 있거나 적던 메모, 보내던 신청폼이 있다
         // 알약이 펼쳐진 채 자리를 비웠으면 접고 바꾼다(11판, 유성 12-22 — 펼쳐 둔 PC가 옛 판에 머물던 것). 접을지는 페이지가 정한다:
         //   찍는 중, 확인하는 중, 늦은 퇴근 물음이면 안 접고 다음 초에 다시 묻는다. 접히면 다음 틱이 위 줄로 바꿔 끼운다.
-        if (Upd.Ready != null && expanded && !dragging && !AppOpen && !SchedOpen && IdleMs() > 60000) Send("{\"type\":\"fold\"}");
+        if (Upd.Ready != null && !CardBusy && expanded && !dragging && !AppOpen && !SchedOpen && IdleMs() > 60000) Send("{\"type\":\"fold\"}");
         // 자정을 넘겼으면 세션을 버리고 페이지에도 알린다(하루 단위 리셋 — 유성 확정)
         if (Session.RolledOver()) { Session.Clear(); PushAuth(); }
         // ⭐26차-12 백스톱: 앱 창 열림/닫힘을 **매 초 실제 상태로** 다시 맞춘다(바뀌었을 때만 보낸다).
@@ -1541,6 +1561,7 @@ class Pill : Form {
         if (!TopMost) TopMost = true;
         Native.SetWindowPos(Handle, Native.HWND_TOPMOST, 0, 0, 0, 0,
             Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE);
+        if (CardUp) card.KeepTop();
         if (dragging || expanded || shaking) return;   // 끄는 중·펼친 중·흔들리는 중엔 **자리**만 안 건드린다(위 항상-위는 계속 유지)
         // 좌표를 매 초 다시 계산한다 → DPI 변경·해상도 변경·작업표시줄 이동·모니터 착탈을
         //   한 줄도 처리하지 않고 자동 회복한다(부팅 직후 트레이가 아직 안 잡히는 경우 포함).
@@ -2121,6 +2142,11 @@ class SchedWin : Form {
         string type = J.Str(j, "type");
         if (type == "bar") { bar = true; barWait.Stop(); SetBare(true); }
         else if (type == "close") Close();   // 적던 글을 담고 저장을 기다리는 길 그대로
+        else if (type == "side") {   // 16판: 행정 채팅을 펴면 그만큼 창을 오른쪽으로(스케줄표 크기는 그대로)
+            int px; wantSide = J.Str(j, "on") == "1";
+            if (int.TryParse(J.Str(j, "px"), out px) && px > 0 && px < 2000) sidePx = px;
+            SideFit();
+        }
         else if (FormBorderStyle == FormBorderStyle.None) return;   // 전체 화면에서는 안 옮긴다
         else if (type == "max") WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized;
         else if (type == "edge" && (Control.MouseButtons & MouseButtons.Left) != MouseButtons.None) {   // 그사이 뗐으면 안 옮긴다(창이 커서에 붙어 다닌다)
@@ -2130,6 +2156,35 @@ class SchedWin : Form {
             Native.ReleaseCapture();
             Native.SendMessage(Handle, Native.WM_NCLBUTTONDOWN, Native.HTCAPTION, (p.Y << 16) | (p.X & 0xFFFF));
         }
+    }
+    // ── 옆 칸(행정 채팅) ── 최대화나 전체 화면이면 안 늘리고 「못 함」으로 답한다(화면이 안에서 편다). 되돌리면 그때 늘린다. 기억하는 자리에는 늘린 만큼을 뺀다
+    bool wantSide = false; int sidePx = 0, side = 0, sideShift = 0; bool sideOn = false, sizing = false;
+    void SideFit() {
+        if (IsDisposed || WindowState == FormWindowState.Minimized) return;
+        bool normal = WindowState == FormWindowState.Normal && !full, grew = false;
+        sizing = true;
+        try {
+            if (normal && wantSide && side == 0 && sidePx > 0) {
+                Rectangle wa = Screen.FromControl(this).WorkingArea;
+                int edge = Native.MetricOf(Handle, Native.SM_CXFRAME) + Native.MetricOf(Handle, Native.SM_CXPADDEDBORDER);   // 눈에 안 보이는 창 틀
+                if (Width - 2 * edge + sidePx <= wa.Width) {   // 오른쪽이 모자라면 모자란 만큼만 왼쪽으로
+                    int x = Math.Max(wa.Left - edge, Math.Min(Left, wa.Right + edge - Width - sidePx));
+                    sideShift = Left - x; side = sidePx; grew = true;
+                    Bounds = new Rectangle(x, Top, Width + side, Height);
+                }
+            } else if (normal && !wantSide && side > 0) {
+                int w = Math.Max(MinimumSize.Width, Width - side), x = Left + sideShift;
+                side = sideShift = 0; grew = true;
+                Bounds = new Rectangle(x, Top, w, Height);
+            }
+        } finally { sizing = false; }
+        sideOn = normal && wantSide && side > 0;
+        try { web.CoreWebView2.PostWebMessageAsString("{\"type\":\"side\",\"on\":" + (sideOn ? "true" : "false") + ",\"grew\":" + (grew ? "true" : "false") + "}"); } catch (Exception) { }
+    }
+    void SideLook() {   // 최대화, 전체 화면, 되돌리기 뒤
+        if (sizing || !wantSide && side == 0 || !IsHandleCreated || WindowState == FormWindowState.Minimized) return;
+        bool normal = WindowState == FormWindowState.Normal && !full;
+        if (normal ? wantSide != (side > 0) || sideOn != wantSide : sideOn) BeginInvoke((MethodInvoker)SideFit);
     }
     bool came = false;   // 화면이 오기 시작했나(그 전에는 물을 데가 없다 — 물으면 올 때까지 답이 없다)
     bool loaded = false, sure = false, asking = false, max = false;
@@ -2164,7 +2219,7 @@ class SchedWin : Form {
         }
         Bounds = r; keep = r.Size;
         if (m) { max = true; WindowState = FormWindowState.Maximized; }
-        ResizeEnd += delegate { SavePos(); };
+        ResizeEnd += delegate { sideShift = 0; SavePos(); };   // 손으로 옮겼으면 채팅을 접어도 그 자리에
         barWait.Interval = BAR_MS;
         barWait.Tick += delegate { barWait.Stop(); if (!bar) SetBare(false); };
         FormClosed += delegate { barWait.Dispose(); };
@@ -2312,18 +2367,25 @@ class SchedWin : Form {
             FormBorderStyle = FormBorderStyle.None;
             Bounds = scr;
             max = m;
+            SideLook();
         } else {
             bool m = max;
             FormBorderStyle = FormBorderStyle.Sizable;
             Bounds = before;
             full = false;
             if (m) WindowState = FormWindowState.Maximized;
+            SideLook();
         }
     }
 
     // ── 자리 ──
-    protected override void OnResize(EventArgs e) { base.OnResize(e); if (!full && WindowState != FormWindowState.Minimized) max = WindowState == FormWindowState.Maximized; }
-    void SavePos() { if (!full) SchedPos.Save(WindowState == FormWindowState.Normal ? Bounds : RestoreBounds, max); }
+    protected override void OnResize(EventArgs e) { base.OnResize(e); if (!full && WindowState != FormWindowState.Minimized) max = WindowState == FormWindowState.Maximized; SideLook(); }
+    void SavePos() {
+        if (full) return;
+        Rectangle r = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+        if (side > 0) { r.X += sideShift; r.Width = Math.Max(MinimumSize.Width, r.Width - side); }
+        SchedPos.Save(r, max);
+    }
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -2454,6 +2516,7 @@ class PeekWin : Form {
         Post("{\"type\":\"hide\"}");   // 글은 먼저 흐려지고(0.25초) 창은 0.3초에 걸쳐 줄어든다(5차 .peek 퇴장 값)
         growing = false; sw.Reset(); sw.Start(); anim.Start();
     }
+    public void Cancel() { queued = false; if (showing) HideNow(); }   // 17판: 전화 카드가 뜬다
     void HideNow() {
         anim.Stop(); life.Stop(); showing = false; growing = false;
         Post("{\"type\":\"hide\"}");
@@ -2479,6 +2542,136 @@ class PeekWin : Form {
       "else if(d.type==='hide'){c.classList.remove('on');}});" +
       "document.addEventListener('click',function(){P({type:'click'});});P({type:'ready'});" +
       "</script></body></html>";
+}
+
+// ══════════════════════════════════════════════════════════════
+// 전화 카드 창(17판, 2027-01-02) — 센터에 전화가 오면 알약 위에 뜬다. 화면 = attend call/(모양, 글, 언제 뜨고 닫히나, 메모, 보내기 전부 거기)
+//   · 화면은 늘 324 × 560 그대로 두고 창만 그 바닥에 붙여 잘라 보인다(늘어날 때 위로만 자라고, 매 프레임 화면 크기를 안 바꾼다 — 미리보기 창과 같은 길)
+//   · 포커스를 안 뺏는다(WS_EX_NOACTIVATE). 사람이 적는 칸을 눌러 화면이 keys를 보낼 때만 키보드를 받고, keys-back이면 쓰던 창으로 돌려준다
+//   · 이름, 번호, 메모는 이 창을 지나지 않는다(화면끼리 직접) → PC 로그에도 안 남는다
+class CardWin : Form {
+    public const int W = 324, MAX = 560;
+    WebView2 web;
+    Pill pill;
+    int cssH = 200;
+    bool want = false, warming = false;
+    public bool Busy = false;
+    public bool Up { get { return want && Visible; } }
+
+    protected override CreateParams CreateParams {
+        get {
+            CreateParams cp = base.CreateParams;
+            cp.ExStyle |= 0x08000000;  // WS_EX_NOACTIVATE
+            cp.ExStyle |= 0x00000080;  // WS_EX_TOOLWINDOW
+            cp.ExStyle |= 0x00000008;  // WS_EX_TOPMOST
+            return cp;
+        }
+    }
+    protected override bool ShowWithoutActivation { get { return true; } }
+
+    public CardWin(CoreWebView2Environment env, Pill p) {
+        pill = p;
+        Text = "생각공작소 통화 카드";
+        FormBorderStyle = FormBorderStyle.None;
+        ShowInTaskbar = false;
+        TopMost = true;
+        StartPosition = FormStartPosition.Manual;
+        AutoScaleMode = AutoScaleMode.None;
+        BackColor = Color.White;
+        Bounds = new Rectangle(-32000, -32000, 1, 1);
+        web = new WebView2();
+        web.DefaultBackgroundColor = Color.White;
+        web.Location = Point.Empty;
+        web.Size = Px(W, MAX);
+        Controls.Add(web);
+        web.CoreWebView2InitializationCompleted += OnReady;
+        web.EnsureCoreWebView2Async(env);
+    }
+    Size Px(int w, int h) { float s = pill.CardScale; return new Size((int)Math.Ceiling(w * s), (int)Math.Ceiling(h * s)); }
+    protected override void OnHandleCreated(EventArgs e) {
+        base.OnHandleCreated(e);
+        int pref = Native.DWMWCP_ROUND;
+        Native.DwmSetWindowAttribute(Handle, Native.DWMWA_WINDOW_CORNER_PREFERENCE, ref pref, 4);
+        int bgr = 0xEBE8E5;   // 테두리 g200
+        Native.DwmSetWindowAttribute(Handle, Native.DWMWA_BORDER_COLOR, ref bgr, 4);
+    }
+    // 화면 밖에 1×1로 한 번 띄워 WebView2를 깨우고, 화면이 ready를 보내면 숨긴다
+    public void Warm() { warming = true; Bounds = new Rectangle(-32000, -32000, 1, 1); Show(); }
+
+    void OnReady(object s, CoreWebView2InitializationCompletedEventArgs e) {
+        if (!e.IsSuccess) { AppWin.EdgeLog("통화 카드 창 준비 실패: " + e.InitializationException.Message); return; }
+        var c = web.CoreWebView2;
+        c.Settings.AreDefaultContextMenusEnabled = false;
+        c.Settings.AreDevToolsEnabled = false;
+        c.Settings.IsStatusBarEnabled = false;
+        c.Settings.IsZoomControlEnabled = false;
+        c.WebMessageReceived += OnMessage;
+        c.ProcessFailed += delegate (object o, CoreWebView2ProcessFailedEventArgs pe) {
+            if (pe.ProcessFailedKind != CoreWebView2ProcessFailedKind.RenderProcessExited && pe.ProcessFailedKind != CoreWebView2ProcessFailedKind.BrowserProcessExited) return;   // 그림 처리 같은 곁 프로세스는 저절로 살아난다
+            // 창째 닫는다 — 다음 전화 때 알약이 답이 없는 것을 알고 새로 만든다
+            AppWin.EdgeLog("통화 카드 창 WebView2 죽음: " + pe.ProcessFailedKind);
+            try { BeginInvoke((MethodInvoker)delegate { want = false; Busy = false; Close(); }); } catch (Exception) { }
+        };
+        c.Navigate(Cfg.Bust(Cfg.CARD_URL));
+    }
+    void OnMessage(object s, CoreWebView2WebMessageReceivedEventArgs e) {
+        string j;
+        try { j = e.TryGetWebMessageAsString(); } catch (Exception) { return; }
+        string type = J.Str(j ?? "", "type");
+        if (type == "card-h") { cssH = Clamp(J.Int(j, "h", cssH)); FollowSoon(); return; }
+        if (type == "card-busy") { Busy = J.Bool(j, "on"); return; }
+        AppWin.EdgeLog("통화 카드: " + type);
+        if (type == "ready") { if (warming && !want) { warming = false; Hide(); } return; }
+        if (type == "card-show") { cssH = Clamp(J.Int(j, "h", cssH)); want = true; warming = false; pill.OnCardShow(); Follow(); if (pill.Visible) { if (!Visible) Show(); KeepTop(); } return; }
+        if (type == "card-hide") { want = false; ReturnKeys(); if (!warming) Hide(); return; }
+        if (type == "keys") { TakeKeys(); return; }
+        if (type == "keys-back") { ReturnKeys(); return; }
+    }
+    public void FlushThen(MethodInvoker then) {
+        try { if (web.CoreWebView2 != null) web.CoreWebView2.PostWebMessageAsString("{\"type\":\"flush\"}"); } catch (Exception) { }
+        int n = 0; var t = new System.Windows.Forms.Timer(); t.Interval = 100;
+        t.Tick += delegate { if (Busy && ++n < 40) return; t.Stop(); then(); };
+        t.Start();
+    }
+    static int Clamp(int h) { return Math.Max(40, Math.Min(MAX, h)); }
+
+    // 높이는 프레임마다 온다 — 바쁜 PC에서 한 장씩 따라 그리면 밀려서 창이 1~2초 늦게 자랐다(2027-01-02 잼) → 밀린 것은 마지막 높이 하나만
+    bool soon = false;
+    void FollowSoon() { if (soon || !want) return; soon = true; BeginInvoke((MethodInvoker)delegate { soon = false; if (want) Follow(); }); }
+
+    // 알약 왼쪽 위에 맞춘다(오른쪽 끝이면 안으로). 알약이 움직이거나 커지면 따라간다
+    public void Follow() {
+        Size web2 = Px(W, MAX), sz = Px(W, cssH);
+        bool above;
+        Rectangle r = Alert.PeekRect(pill.CardAnchor, sz, Screen.FromControl(pill).WorkingArea, (int)Math.Round(Cfg.GAP * pill.CardScale), out above);
+        if (web.Size != web2) web.Size = web2;
+        if (Bounds != r) SetBounds(r.X, r.Y, r.Width, r.Height);
+        Point at = new Point(0, r.Height - web2.Height);
+        if (web.Location != at) web.Location = at;
+    }
+    public void KeepTop() { Native.SetWindowPos(Handle, Native.HWND_TOPMOST, 0, 0, 0, 0, Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE); }
+    public void PillSeen(bool on) { if (!want) return; if (on) { Follow(); if (!Visible) Show(); KeepTop(); } else Hide(); }
+
+    // 키보드(알약 TakeKeys와 같은 길) — 쓰던 창을 기억했다가 돌려준다. 그사이 다른 창을 누르셨으면 안 건드린다
+    IntPtr back = IntPtr.Zero; bool keysOn = false;
+    void TakeKeys() {
+        if (!Up) return;
+        try {
+            IntPtr f = Native.GetForegroundWindow();
+            if (f != Handle) back = f == pill.Handle ? IntPtr.Zero : f;
+            keysOn = true;
+            Activate();
+            web.Focus();
+            if (web.CoreWebView2 != null) web.CoreWebView2.PostWebMessageAsString("{\"type\":\"keys-ok\"}");
+        } catch (Exception) { }
+    }
+    void ReturnKeys() {
+        if (!keysOn) return;
+        keysOn = false;
+        IntPtr b = back; back = IntPtr.Zero;
+        if (b == IntPtr.Zero || Native.GetForegroundWindow() != Handle || !Native.IsWindowVisible(b) || Native.IsIconic(b)) return;
+        Native.SetForegroundWindow(b);
+    }
 }
 
 // ══════════════════════════════════════════════════════════════
