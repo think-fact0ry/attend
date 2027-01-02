@@ -50,7 +50,7 @@ static class Cfg {
     // ── 판 번호·자동 업데이트(2026-10-09, 문의 알리미 1-c — 유성 「업데이트해도 재설치 안 하게」) ──
     //   ⚠️이 파일을 고치면 **SHELL_VER를 올리고** `node tools/위젯배포/publish.js`로 올린다(안 올리면 스크립트가 거부).
     //   각 PC가 6시간마다 attend/pc/ver.txt를 보고, 서명이 맞는 더 높은 판이면 받아서 **그 PC에서 만들고** 쉬는 틈에 바꿔 끼운다.
-    public const int SHELL_VER = 18;   // 18 = 알약과 카드의 윈도우 테두리를 끄고 화면이 가장자리까지 그림(edge) + 카드와 미리보기가 알약 아래(그림자가 알약 색을 안 물들임) 2027-01-02 / 17 = 전화가 오면 알약 위에 뜨는 카드 창(CardWin, caps card) + 알약 폭 한도 420 → 560 2027-01-02, 아직 안 올림 / 16 = 스케줄표 창이 행정 채팅만큼 오른쪽으로 늘어남(side) 2027-01-02, 아직 안 올림 / 15 = 알약의 스케줄표 칸이 스케줄표 창을 바로 엶(sched) 12-31 / 14 = 알림창 점 색(notify dot, 등급 = 초록) 12-30 / 13 = 스케줄표 창의 윈도우 제목 줄(─ □ ×)을 없앰, 화면이 못 뜨면 돌아옴 12-29 / 12 = 스케줄표는 크롬이 아니라 우리 창(SchedWin)으로 + 앱 창은 늘 최소폭으로 열림(자리와 높이만 기억 — 넓혀 둔 폭으로 다시 열리면 폰 목업으로 시작했다) 12-29 / 11 = 새 판이 기다리는데 알약이 펼쳐진 채 1분 손을 안 대면 접어 달라고 함(fold) 12-22 / 10 = 알약 비밀번호를 키보드로(keys — 눌러서 연 비밀번호 화면만 키보드를 받고, 접히면 쓰던 창으로 돌려줌) 12-22 / 9 = 최소화했다 되돌릴 때마다 앱 창이 38px씩 커지던 것 12-22 / 8 = 앱 창이 가려졌나를 알약에 알림(appwin front) + close-app — 보이면 「행정앱 닫기」, 가려졌거나 최소화면 「행정앱 열기」 = 앞으로 12-22 / 7 = 상담일지 초안 메뉴에서만 창 넓힘(wide/narrow — 왼쪽 끝 고정, 오른쪽으로, 넓힌 채 닫아도 좁은 폭으로 기억) 12-20 / 6 = 늦은 퇴근 물음이 알약 자리에서 커짐(state grow, caps grow) 11-04 / 5 = 자동 실행 바로가기 --startup(부팅 때 앱 창이 혼자 뜨던 것) 10-24 / 4 = 문의 알림(소리·두 번 흔들림·미리보기)·앱 열기(닫지 않음)·이름 「생각공작소」 10-10 / 3 = 알약 배율(125%·150% PC에서 잘림) 10-09
+    public const int SHELL_VER = 19;   // 19 = 알약과 카드가 늘고 줄 때 프로그램이 모니터 갱신에 맞춰 움직임(Glide — 두 번에 나눠 튀고 0.3초씩 멈추던 것) 2027-01-02 / 18 = 알약과 카드의 윈도우 테두리를 끄고 화면이 가장자리까지 그림(edge) + 카드와 미리보기가 알약 아래(그림자가 알약 색을 안 물들임) 2027-01-02 / 17 = 전화가 오면 알약 위에 뜨는 카드 창(CardWin, caps card) + 알약 폭 한도 420 → 560 2027-01-02, 아직 안 올림 / 16 = 스케줄표 창이 행정 채팅만큼 오른쪽으로 늘어남(side) 2027-01-02, 아직 안 올림 / 15 = 알약의 스케줄표 칸이 스케줄표 창을 바로 엶(sched) 12-31 / 14 = 알림창 점 색(notify dot, 등급 = 초록) 12-30 / 13 = 스케줄표 창의 윈도우 제목 줄(─ □ ×)을 없앰, 화면이 못 뜨면 돌아옴 12-29 / 12 = 스케줄표는 크롬이 아니라 우리 창(SchedWin)으로 + 앱 창은 늘 최소폭으로 열림(자리와 높이만 기억 — 넓혀 둔 폭으로 다시 열리면 폰 목업으로 시작했다) 12-29 / 11 = 새 판이 기다리는데 알약이 펼쳐진 채 1분 손을 안 대면 접어 달라고 함(fold) 12-22 / 10 = 알약 비밀번호를 키보드로(keys — 눌러서 연 비밀번호 화면만 키보드를 받고, 접히면 쓰던 창으로 돌려줌) 12-22 / 9 = 최소화했다 되돌릴 때마다 앱 창이 38px씩 커지던 것 12-22 / 8 = 앱 창이 가려졌나를 알약에 알림(appwin front) + close-app — 보이면 「행정앱 닫기」, 가려졌거나 최소화면 「행정앱 열기」 = 앞으로 12-22 / 7 = 상담일지 초안 메뉴에서만 창 넓힘(wide/narrow — 왼쪽 끝 고정, 오른쪽으로, 넓힌 채 닫아도 좁은 폭으로 기억) 12-20 / 6 = 늦은 퇴근 물음이 알약 자리에서 커짐(state grow, caps grow) 11-04 / 5 = 자동 실행 바로가기 --startup(부팅 때 앱 창이 혼자 뜨던 것) 10-24 / 4 = 문의 알림(소리·두 번 흔들림·미리보기)·앱 열기(닫지 않음)·이름 「생각공작소」 10-10 / 3 = 알약 배율(125%·150% PC에서 잘림) 10-09
     public const string PC_URL = "https://think-fact0ry.github.io/attend/pc/";
     // 서명 확인용 **공개** 열쇠(RSA 3072). 비밀 열쇠는 레포 밖(유성 노트북 %USERPROFILE%\.saenggak\pc-sign.pem) —
     //   깃허브 계정만 털려서는 가짜 판을 못 만든다. 열쇠를 바꾸면 이 줄이 바뀌므로 전 PC 재설치 1회.
@@ -864,6 +864,7 @@ class Pill : Form {
     System.Windows.Forms.Timer updTimer, confirmT;   // 업데이트 확인(6시간) · 새 판 확정 마감(3분)
     bool dragging = false;   // 끄는 중엔 1초 틱이 자리를 되돌리지 못하게 막는다(안 그러면 손과 싸운다)
     bool userDrag = false;   // **3초 꾹 눌러 시작한 끌기**일 때만 true — 시스템이 옮긴 것과 구분한다
+    int baseW = 0;           // 화면이 처음 알려 준 폭 — 저절로 자리를 잡을 때 왼쪽 끝은 늘 이 폭으로 정한다(유성 2027-01-02 「왼쪽은 항상 고정이야. 오른쪽으로 길어져야지」)
     bool placed = false;     // 자동 배치를 한 번이라도 했나
     bool expanded = false;   // 패널이 펼쳐져 있나 — 그동안엔 자동 배치가 끼어들지 않는다
     int lastX = -99999, lastY = -99999;   // 마지막으로 계산한 자리 — 같으면 손대지 않는다(알트탭·F11 흔들림 차단)
@@ -879,6 +880,7 @@ class Pill : Form {
     Point grabOffset;
     void BeginUserDrag() {
         StopShake();   // 흔들리는 도중 잡으면 흔들림 자리(±5px)가 아니라 제자리에서 끈다
+        StopSlide();
         userDrag = true; dragging = true;
         grabOffset = new Point(Cursor.Position.X - Location.X, Cursor.Position.Y - Location.Y);
         if (dragTimer == null) {
@@ -976,7 +978,7 @@ class Pill : Form {
         BackColor = Color.White;
         ClientSize = PhysSize(pillW, Cfg.PILL_H);
         // 모니터를 옮겨 배율이 바뀌면(PerMonitorV2) 같은 CSS 크기를 새 배율로 다시 잰다 — 페이지는 크기가 안 바뀌어서 다시 안 보낸다
-        DpiChanged += delegate { BeginInvoke((MethodInvoker)delegate { StopShake(); EndGrow(); int b = Location.Y + Height; ClientSize = PhysSize(pillW, cssH); Location = new Point(Location.X, b - Height); placed = false; }); };
+        DpiChanged += delegate { BeginInvoke((MethodInvoker)delegate { StopShake(); EndGrow(); StopSlide(); int b = Location.Y + Height; ClientSize = PhysSize(pillW, cssH); Location = new Point(Location.X, b - Height); placed = false; FitWeb(); }); };
 
         web = new WebView2();
         web.Dock = DockStyle.Fill;
@@ -1202,9 +1204,9 @@ class Pill : Form {
         string type = J.Str(j, "type");
         // 알약 쪽 로그가 **하나도 없던 것**이 2026-08-06 진단의 공백이었다(앱 창만 남기고 있었다).
         //   `state`는 초당 여러 번 오므로 뺀다 — 나머지는 드물게 오고 전부 진단 가치가 있다.
-        if (type != "state") Log("알약: " + (type == null ? "(type 없음)" : type) + J.Tail(j, "m"));
-        if (type == "ready") { selfEdge = false; lastBorder = ""; ApplyBorder(); if (Upd.Unconfirmed()) { if (confirmT != null) confirmT.Stop(); Upd.Confirm(); } ready = true; PushAuth(); SendBoot(); SendCaps(); appOpenSent = false; PushAppState(); WarmPeek(); if (card != null && !card.IsDisposed && !card.Busy) card.Close(); return; }   // 알약을 새로 읽었으면 카드도 새 판으로(알약이 곧 다시 부른다).   // Send는 ready 전엔 조용히 버려진다 → 페이지가 뜬 뒤 현재 상태를 **강제로** 한 번 맞춰준다(새 페이지는 appOpen=false로 시작하므로, 트레이 '다시 읽기'·재시작 포함)
-        if (type == "edge") { selfEdge = true; lastBorder = ""; ApplyBorder(); Send("{\"type\":\"edge-ok\"}"); return; }   // 18판: 화면이 가장자리 1px을 직접 그린다
+        if (type != "state" && type != "glide") Log("알약: " + (type == null ? "(type 없음)" : type) + J.Tail(j, "m"));
+        if (type == "ready") { selfEdge = false; lastBorder = ""; ApplyBorder(); wideOk = false; FitWeb(); if (Upd.Unconfirmed()) { if (confirmT != null) confirmT.Stop(); Upd.Confirm(); } ready = true; PushAuth(); SendBoot(); SendCaps(); appOpenSent = false; PushAppState(); WarmPeek(); if (card != null && !card.IsDisposed && !card.Busy) card.Close(); return; }   // 알약을 새로 읽었으면 카드도 새 판으로(알약이 곧 다시 부른다).   // Send는 ready 전엔 조용히 버려진다 → 페이지가 뜬 뒤 현재 상태를 **강제로** 한 번 맞춰준다(새 페이지는 appOpen=false로 시작하므로, 트레이 '다시 읽기'·재시작 포함)
+        if (type == "edge") { selfEdge = true; lastBorder = ""; ApplyBorder(); wideOk = J.Bool(j, "glide"); FitWeb(); Send("{\"type\":\"edge-ok\",\"glide\":true}"); return; }   // 18판: 화면이 가장자리 1px을 직접 그린다
         if (type == "diag") return;   // 페이지가 남기고 싶은 한 줄(위에서 이미 기록했다)
         if (type == "open") { ToggleApp(Cfg.APP_URL); return; }
         if (type == "show-app") { ShowApp(); return; }   // 4판: 닫지 않고 열기(받은함 열기·미리보기 누름) — open은 토글이라 열린 창에 보내면 닫힌다
@@ -1222,6 +1224,7 @@ class Pill : Form {
             try { tray.ShowBalloonTip(4000, Cfg.Title, J.Str(j, "msg"), ToolTipIcon.Warning); } catch (Exception) { }
             return;
         }
+        if (type == "glide") { SlideAt(J.Int(j, "p", 1000) / 1000.0); Send("{\"type\":\"glide-ok\"}"); return; }   // 화면이 한 장 그릴 때마다 — 창이 칸을 따라간다
         if (type == "drag") { BeginUserDrag(); return; }   // 3초 꾹 누름 → 마우스를 따라 옮긴다
         // 알약에서 퇴근을 찍어 세션이 끝났다 → 열려 있는 앱 창을 지금 닫는다.
         //   앱 창에 심은 후킹은 **그 문서의** localStorage만 본다. 알약은 다른 문서라 그쪽에선 안 보인다
@@ -1235,12 +1238,15 @@ class Pill : Form {
             int h = J.Int(j, "h", Cfg.PILL_H);
             bool nOn = J.Bool(j, "on"), nWarn = J.Bool(j, "warn"), nDim = J.Bool(j, "dim");
             bool borderChanged = (nOn != on || nWarn != warn || nDim != dim);
-            pillW = Math.Max(60, Math.Min(560, w));   // 17판: 전화 칸(아이 이름과 시간)까지
+            bool first = baseW == 0;
+            pillW = Math.Max(60, Math.Min(560, w)); if (first) baseW = pillW;   // 17판: 전화 칸(아이 이름과 시간)까지
             int newH = Math.Max(Cfg.PILL_H, Math.Min(420, h));
             on = nOn; warn = nWarn; dim = nDim;
             if (borderChanged) SyncTrayIcon();   // 트레이도 상태로 말한다(출근=A 초록 체크 / 아니면 회색 링)
             // 패널이 열리면 **아래를 고정한 채 위로 자란다** — 작업표시줄 위에 붙어 있으므로
             //   위로 자라야 알약이 제자리에 있는 것처럼 보인다.
+            bool flat = !expanded && newH == Cfg.PILL_H && Visible && !dragging;   // 접힌 채 폭만
+            if (!flat) StopSlide();
             int bottom = Location.Y + Height;
             // 6판: 페이지가 grow를 실어 보내면(4시간 물음) 알약 자리에서 0.44초에 걸쳐 커진다 — 접힌 알약에서 펼칠 때만
             bool grow = J.Bool(j, "grow") && !expanded && newH > Cfg.PILL_H && Visible && !dragging;
@@ -1250,14 +1256,15 @@ class Pill : Form {
             cssH = newH;
             if (grow) StartGrow(from, PhysSize(pillW, newH), Location.X, bottom);
             else {
-                ClientSize = PhysSize(pillW, newH);
-                Location = new Point(Location.X, bottom - Height);
+                Size sz = PhysSize(pillW, newH); Point at;
+                if (expanded || dragging || !Spot(sz, out at)) at = new Point(flat && Sliding ? slideTo.X : Location.X, bottom - sz.Height);   // 자리를 못 읽거나 그대로면 왼쪽 끝을 지킨다
+                if (flat) SlideTo(new Rectangle(at, sz), J.Bool(j, "calm"), J.Bool(j, "follow")); else { if (expanded) FitWeb(); SetBounds(at.X, at.Y, sz.Width, sz.Height); FitWeb(); }
             }
             if (borderChanged) ApplyBorder();
             // 펼친 동안·끄는 동안엔 자동 배치가 끼어들지 않는다.
             //   ⚠️`dragging` 가드가 없던 구판은, 3초 꾹 눌러 옮기는 **도중에 분이 바뀌면**(글자 폭 변화 → state 전송)
             //     여기서 Reposition이 돌아 알약이 손을 뿌리치고 제자리로 튀었다(1초 틱에는 이미 있던 가드).
-            if (!expanded && !dragging) Reposition();
+            if (grow && !expanded && !dragging) Reposition();
         }
     }
 
@@ -1424,7 +1431,7 @@ class Pill : Form {
     Stopwatch shakeSw;
     void Shake() {
         if (shaking || dragging || expanded || !Visible) return;
-        shaking = true; shakeBase = Location; shakeSw = Stopwatch.StartNew();
+        StopSlide(); shaking = true; shakeBase = Location; shakeSw = Stopwatch.StartNew();
         if (shakeT == null) {
             shakeT = new System.Windows.Forms.Timer();
             shakeT.Interval = 15;
@@ -1453,6 +1460,45 @@ class Pill : Form {
     Stopwatch growSw;
     Size growFrom, growTo;
     int growLeft, growBottom;
+    // 접힌 알약의 폭이 바뀔 때(전화가 옴, 이름, 시간) — 왼쪽 끝을 둔 채 오른쪽으로 길어진다(유성 2027-01-02).
+    //   전에는 오른쪽으로 먼저 늘어난 뒤 왼쪽으로 옮겨 두 번 튀었다. 안의 화면(WebView2)은 크기를 바꾸면 0.1초쯤 그리기를 멈춘다 →
+    //   접힌 알약에서는 늘 가장 넓은 폭으로 깔아 두고 창만 움직인다(FitWeb, 화면이 edge 에 glide 를 실어 보낼 때만)
+    bool wideOk = false;
+    void FitWeb() {
+        if (!wideOk || expanded) { if (web.Dock != DockStyle.Fill) web.Dock = DockStyle.Fill; return; }
+        web.Dock = DockStyle.None;
+        Rectangle b = new Rectangle(Point.Empty, PhysSize(560, Cfg.PILL_H)); if (web.Bounds != b) web.Bounds = b;
+    }
+    Glide slide; Rectangle slideFrom, slideTo;
+    //   칸이 움직여서 폭이 바뀌면(follow) 시간을 여기서 재지 않는다 — 화면이 보내는 glide 의 p 를 따라간다(시계 하나). 1초 안에 끝이 안 오면 끝 자리로
+    bool following = false; System.Windows.Forms.Timer followT;
+    bool Sliding { get { return following || (slide != null && slide.On); } }
+    void SlideAt(double e) {
+        if (!following) return;
+        if (e >= 1) { StopSlide(); return; }
+        int w = (int)Math.Round(slideFrom.Width + (slideTo.Width - slideFrom.Width) * e);
+        SetBounds(slideTo.Right == slideFrom.Right ? slideTo.Right - w : (int)Math.Round(slideFrom.X + (slideTo.X - slideFrom.X) * e), slideTo.Y, w, slideTo.Height);
+    }
+    void SlideTo(Rectangle to, bool calm, bool follow) {
+        if (Sliding && to == slideTo) return;
+        if (slide == null) slide = new Glide(this);
+        if (calm || (wideOk && !follow) || Math.Abs(to.Width - Width) < 3) { StopSlide(); SetBounds(to.X, to.Y, to.Width, to.Height); return; }   // 다른 칸이 생기거나 사라짐 = 화면이 이미 새 폭이다 → 창도 바로(따로 움직이면 흰 꼬리가 보인다)
+        slideFrom = Bounds; slideTo = to;
+        if (follow && wideOk) {
+            slide.Stop(); following = true;
+            if (followT == null) { followT = new System.Windows.Forms.Timer(); followT.Interval = 1000; followT.Tick += delegate { StopSlide(); }; }
+            followT.Stop(); followT.Start(); return;
+        }
+        following = false; if (followT != null) followT.Stop();
+        if (!wideOk) { web.Dock = DockStyle.None; web.Location = Point.Empty; web.Size = new Size(Math.Max(slideFrom.Width, to.Width), to.Height); }
+        slide.Start(SLIDE_MS, delegate (double p) {
+            double e = Alert.Bezier(.35, 0, .2, 1, p); if (p <= 0) e = 0; if (p >= 1) e = 1;
+            int w = (int)Math.Round(slideFrom.Width + (slideTo.Width - slideFrom.Width) * e), r0 = slideFrom.Right, x = p >= 1 ? slideTo.X : slideTo.Right == r0 ? r0 - w : (int)Math.Round(slideFrom.X + (slideTo.X - slideFrom.X) * e);
+            SetBounds(x, slideTo.Y, w, slideTo.Height);
+        }, delegate { FitWeb(); }, wideOk ? 16 : to.Width > slideFrom.Width ? 45 : 0);
+    }
+    void StopSlide() { if (!Sliding) return; following = false; if (followT != null) followT.Stop(); slide.Stop(); SetBounds(slideTo.X, slideTo.Y, slideTo.Width, slideTo.Height); FitWeb(); }
+    const int SLIDE_MS = 200;
     void StartGrow(Size from, Size to, int left, int bottom) {
         if (growT == null) {
             growT = new System.Windows.Forms.Timer();
@@ -1597,6 +1643,13 @@ class Pill : Form {
     }
 
     void Reposition() {
+        Point p;
+        if (Sliding || !Spot(Size, out p)) return;
+        if (Location != p) Location = p;
+    }
+    // 그 크기의 알약이 있을 자리. false = 전과 같거나 못 읽음(그대로 둔다)
+    bool Spot(Size sz, out Point at) {
+        at = Location; int Width = sz.Width, Height = sz.Height;
         // 유성이 직접 옮긴 자리가 있으면 그대로 존중한다(3초 꾹 눌러 이동 → 놓으면 고정).
         //   단 화면 밖으로 나갔으면(모니터를 뺐다든지) 조용히 틀리지 말고 자동 배치로 되돌린다.
         if (Pos.Has) {
@@ -1607,8 +1660,8 @@ class Pill : Form {
             bool gone = (Pos.X + Width < b0.Left + 24) || (Pos.X > b0.Right - 24)
                      || (Pos.Y + Height < b0.Top + 24) || (Pos.Y > b0.Bottom - 24);
             if (!gone) {
-                if (Location.X != Pos.X || Location.Y != Pos.Y) Location = new Point(Pos.X, Pos.Y);
-                return;
+                at = new Point(Pos.X + PhysSize(baseW > 0 ? baseW : pillW, Cfg.PILL_H).Width <= b0.Right ? Math.Min(Pos.X, b0.Right - Width) : Pos.X, Pos.Y);   // 오른쪽으로 길어지다 화면 밖으로 나가면 그만큼만 안으로(줄면 제자리)
+                return true;
             }
             Pos.Clear();
         }
@@ -1619,35 +1672,36 @@ class Pill : Form {
         // ⚠️알트탭·F11(전체화면)에서 트레이 폭·작업표시줄 상태가 잠깐 달라져 **알약이 왔다갔다했다**(유성 신고 07-30).
         //   1초마다 계산해서 옮기는 게 원인 → **계산 결과가 실제로 달라졌을 때만** 움직인다.
         //   읽기에 실패하면 아무것도 하지 않는다(폴백으로 튀느니 그 자리에 있는 게 낫다).
-        if (!okBar) return;
+        if (!okBar) return false;
 
         // 트레이 아이콘 영역 왼쪽에 붙인다. **미문서 API라 실패를 전제**하고, 못 읽으면 그냥 가만히 둔다.
         int trayLeft = -1;
         Native.RECT tr;
         IntPtr tw = Native.FindWindowEx(Native.FindWindow("Shell_TrayWnd", null), IntPtr.Zero, "TrayNotifyWnd", null);
         if (tw != IntPtr.Zero && Native.GetWindowRect(tw, out tr) && tr.right > tr.left) trayLeft = tr.left;
-        if (trayLeft <= 0 && placed) return;   // 한 번 자리를 잡은 뒤엔 못 읽었다고 튀지 않는다
+        if (trayLeft <= 0 && placed) return false;   // 한 번 자리를 잡은 뒤엔 못 읽었다고 튀지 않는다
 
-        int x, y;
+        int x, y, home = baseW > 0 ? PhysSize(baseW, Cfg.PILL_H).Width : Width;   // 길어지는 만큼은 오른쪽(알림 영역 위)으로
         if (okBar && abd.uEdge == Native.ABE_BOTTOM) {
             y = abd.rc.top - Height - Cfg.GAP;
-            x = (trayLeft > 0 ? trayLeft : abd.rc.right - 260) - Width - Cfg.GAP;
+            x = (trayLeft > 0 ? trayLeft : abd.rc.right - 260) - home - Cfg.GAP;
         } else if (okBar && abd.uEdge == Native.ABE_TOP) {
             y = abd.rc.bottom + Cfg.GAP;
-            x = (trayLeft > 0 ? trayLeft : abd.rc.right - 260) - Width - Cfg.GAP;
+            x = (trayLeft > 0 ? trayLeft : abd.rc.right - 260) - home - Cfg.GAP;
         } else {                                   // 작업표시줄이 좌·우에 있거나 못 읽었을 때
             y = scr.WorkingArea.Bottom - Height - Cfg.GAP;
             x = scr.WorkingArea.Right - Width - Cfg.GAP;
         }
-        if (Cfg.Test) x -= (int)Math.Round(300 * Dpi());   // 시험판은 진짜 알약 왼쪽에(둘이 겹치지 않게)
+        if (Cfg.Test) x -= (int)Math.Round(460 * Dpi());   // 시험판은 진짜 알약 왼쪽에(둘이 겹치지 않게)
         // 화면 밖으로 나가면 조용히 틀리지 말고 우하단으로 되돌린다
         if (x < scr.Bounds.Left || x + Width > scr.Bounds.Right) x = scr.WorkingArea.Right - Width - Cfg.GAP;
         if (y < scr.Bounds.Top || y + Height > scr.Bounds.Bottom) y = scr.WorkingArea.Bottom - Height - Cfg.GAP;
         // **계산 결과가 실제로 달라졌을 때만** 옮긴다. 매 초 같은 값을 다시 세팅하면 알트탭·F11 때
         //   순간적으로 다른 값이 나올 때마다 알약이 왔다갔다한다(유성 신고).
-        if (placed && x == lastX && y == lastY) return;
+        if (placed && x == lastX && y == lastY) return false;
         lastX = x; lastY = y; placed = true;
-        if (Location.X != x || Location.Y != y) Location = new Point(x, y);
+        at = new Point(x, y);
+        return true;
     }
 
     protected override void OnFormClosed(FormClosedEventArgs e) {
@@ -2557,6 +2611,41 @@ class PeekWin : Form {
 //   · 화면은 늘 324 × 560 그대로 두고 창만 그 바닥에 붙여 잘라 보인다(늘어날 때 위로만 자라고, 매 프레임 화면 크기를 안 바꾼다 — 미리보기 창과 같은 길)
 //   · 포커스를 안 뺏는다(WS_EX_NOACTIVATE). 사람이 적는 칸을 눌러 화면이 keys를 보낼 때만 키보드를 받고, keys-back이면 쓰던 창으로 돌려준다
 //   · 이름, 번호, 메모는 이 창을 지나지 않는다(화면끼리 직접) → PC 로그에도 안 남는다
+// 창 움직임 — 모니터 갱신(vsync)마다 한 걸음, 자리는 걸음 수가 아니라 지난 시간으로 정한다
+//   WinForms 타이머는 할 일이 밀리면 맨 나중에 불려 움직임이 멈칫한다(2027-01-02 잼 — 걸음 사이 최대 0.3초)
+class Glide {
+    [DllImport("dwmapi.dll")] static extern int DwmFlush();
+    readonly Control c; volatile int run = 0;
+    public bool On = false;
+    public Glide(Control owner) { c = owner; }
+    public void Start(int ms, Action<double> step, MethodInvoker end, int wait = 0) {   // wait = 화면이 새 크기로 그릴 틈(ms) — 그 전에 움직이면 끝에 흰 틈이 보인다
+        int me = ++run; On = true; var waiting = new int[1];   // 움직임마다 따로 — 같이 쓰면 앞 움직임이 남긴 표시가 다음 움직임을 영영 막는다
+        step(0);
+        var sw = Stopwatch.StartNew(); long at = -wait, seen = 0;
+        var th = new System.Threading.Thread(delegate () {
+            while (me == run && sw.ElapsedMilliseconds < ms + wait + 4000) {
+                if (DwmFlush() != 0) System.Threading.Thread.Sleep(15);
+                if (System.Threading.Interlocked.CompareExchange(ref waiting[0], 1, 0) != 0) continue;   // 앞 걸음을 아직 못 그렸으면 건너뛴다(밀리지 않게)
+                try {
+                    c.BeginInvoke((MethodInvoker)delegate {
+                        if (me != run) return;
+                        waiting[0] = 0;
+                        long now = sw.ElapsedMilliseconds; at += Math.Min(STEP_MAX, now - seen); seen = now;   // 바빠서 한참 못 그렸으면 그만큼 건너뛰지 않고 이어서(뚝 튀지 않게)
+                        double p = at <= 0 ? 0 : Math.Min(1, at / (double)ms);
+                        step(p);
+                        if (p >= 1 && me == run) { Stop(); if (end != null) end(); }
+                    });
+                } catch (Exception) { return; }   // 창이 닫혔다
+            }
+            // 화면이 몇 초 멈춰(절전 복귀, 심한 렉) 시간이 다 됐으면 끝 모양으로 마무리한다 — 안 하면 중간 크기로 남는다
+            if (me == run) try { c.BeginInvoke((MethodInvoker)delegate { if (me != run) return; step(1); Stop(); if (end != null) end(); }); } catch (Exception) { }
+        });
+        th.IsBackground = true; th.Start();
+    }
+    public void Stop() { run++; On = false; }
+    const int STEP_MAX = 34;
+}
+
 class CardWin : Form {
     public const int W = 324, MAX = 560;
     WebView2 web;
@@ -2572,6 +2661,7 @@ class CardWin : Form {
             cp.ExStyle |= 0x08000000;  // WS_EX_NOACTIVATE
             cp.ExStyle |= 0x00000080;  // WS_EX_TOOLWINDOW
             cp.ExStyle |= 0x00000008;  // WS_EX_TOPMOST
+            cp.ExStyle |= 0x00200000;  // WS_EX_NOREDIRECTIONBITMAP — 창 바탕이 없다 = 화면의 투명한 자리로 뒤가 보인다
             return cp;
         }
     }
@@ -2588,7 +2678,7 @@ class CardWin : Form {
         BackColor = Color.White;
         Bounds = new Rectangle(-32000, -32000, 1, 1);
         web = new WebView2();
-        web.DefaultBackgroundColor = Color.White;
+        web.DefaultBackgroundColor = Color.Transparent;
         web.Location = Point.Empty;
         web.Size = Px(W, MAX);
         Controls.Add(web);
@@ -2598,7 +2688,7 @@ class CardWin : Form {
     Size Px(int w, int h) { float s = pill.CardScale; return new Size((int)Math.Ceiling(w * s), (int)Math.Ceiling(h * s)); }
     protected override void OnHandleCreated(EventArgs e) {
         base.OnHandleCreated(e);
-        int pref = Native.DWMWCP_ROUND;
+        int pref = 2;   // 둥글게 — 화면이 glide 를 실어 보내면(edge) 끄고 모서리와 그림자를 화면이 그린다
         Native.DwmSetWindowAttribute(Handle, Native.DWMWA_WINDOW_CORNER_PREFERENCE, ref pref, 4);
         int bgr = 0xEBE8E5;   // 테두리 g200
         Native.DwmSetWindowAttribute(Handle, Native.DWMWA_BORDER_COLOR, ref bgr, 4);
@@ -2626,10 +2716,10 @@ class CardWin : Form {
         string j;
         try { j = e.TryGetWebMessageAsString(); } catch (Exception) { return; }
         string type = J.Str(j ?? "", "type");
-        if (type == "card-h") { cssH = Clamp(J.Int(j, "h", cssH)); FollowSoon(); return; }
+        if (type == "card-h") { GrowTo(Clamp(J.Int(j, "h", cssH))); return; }
         if (type == "card-busy") { Busy = J.Bool(j, "on"); return; }
         AppWin.EdgeLog("통화 카드: " + type);
-        if (type == "edge") { int none = Native.DWM_NONE; Native.DwmSetWindowAttribute(Handle, Native.DWMWA_BORDER_COLOR, ref none, 4); try { web.CoreWebView2.PostWebMessageAsString("{\"type\":\"edge-ok\"}"); } catch (Exception) { } return; }   // 18판: 화면이 가장자리를 그린다(알약과 같게)
+        if (type == "edge") { plate = J.Bool(j, "glide"); cut = Rectangle.Empty; if (want) { want = false; Hide(); }   /* 새로 읽힌 화면은 카드를 안 띄운 상태다 — 안 보이는 창이 누름만 막지 않게 */ int none = Native.DWM_NONE; Native.DwmSetWindowAttribute(Handle, Native.DWMWA_BORDER_COLOR, ref none, 4); int pref = plate ? 1 : 2; Native.DwmSetWindowAttribute(Handle, Native.DWMWA_WINDOW_CORNER_PREFERENCE, ref pref, 4); try { web.CoreWebView2.PostWebMessageAsString("{\"type\":\"edge-ok\",\"glide\":true}"); } catch (Exception) { } return; }   // 18판: 화면이 가장자리를 그린다(알약과 같게)
         if (type == "ready") { if (warming && !want) { warming = false; Hide(); } return; }
         if (type == "card-show") { cssH = Clamp(J.Int(j, "h", cssH)); want = true; warming = false; pill.OnCardShow(); Follow(); if (pill.Visible) { if (!Visible) Show(); KeepTop(); } return; }
         if (type == "card-hide") { want = false; ReturnKeys(); if (!warming) Hide(); return; }
@@ -2644,19 +2734,33 @@ class CardWin : Form {
     }
     static int Clamp(int h) { return Math.Max(40, Math.Min(MAX, h)); }
 
-    // 높이는 프레임마다 온다 — 바쁜 PC에서 한 장씩 따라 그리면 밀려서 창이 1~2초 늦게 자랐다(2027-01-02 잼) → 밀린 것은 마지막 높이 하나만
-    bool soon = false;
-    void FollowSoon() { if (soon || !want) return; soon = true; BeginInvoke((MethodInvoker)delegate { soon = false; if (want) Follow(); }); }
-
+    // 창은 크기가 안 바뀌는 투명한 판이다. 카드의 모양(둥근 모서리, 그림자, 가장자리)과 늘고 주는 움직임은 전부 화면이 그 안에서 그린다.
+    //   창을 키우며 따라가면 한 걸음에 3 ~ 38ms가 걸려 글이 떨렸다(2027-01-02 잼). 눌리는 자리는 카드 둘레(그림자까지)만 = 창 모양(region)
+    bool plate = false;   // 화면이 투명한 판에 그릴 줄 안다(edge 에 glide 를 실어 보냄). 옛 화면이면 판 여백 없이
+    const int SIDE = 20, UNDER = 24;   // 그림자가 번질 자리(옆과 위, 아래) — call/index.html 의 body.glide #dock 과 같은 값
+    void GrowTo(int h) {
+        if (h == cssH) return;
+        int old = cssH; cssH = h; if (!want) return;
+        if (!plate) { Follow(); return; }   // 옛 화면 = 바탕이 불투명하다 → 여유 자리를 두면 그대로 보인다
+        // 움직이는 동안은 자리를 넉넉히 두고(걸음마다 자르면 밀리고 윗변이 잘린다), 마지막 높이가 온 0.26초 뒤에 한 번만 맞춘다
+        if (cutT == null) { cutT = new System.Windows.Forms.Timer(); cutT.Interval = 260; cutT.Tick += delegate { cutT.Stop(); keepH = 0; if (want) Follow(); }; }
+        cutT.Stop(); cutT.Start();
+        int need = Math.Max(old, h);
+        if (need > keepH) { keepH = Math.Min(MAX, need + 80); Follow(); } else if (below) Follow();   // 알약 아래에 떴으면 윗변을 지킨다(판이 걸음마다 내려간다)
+    }
+    bool below = false; System.Windows.Forms.Timer cutT; int keepH = 0; Rectangle cut;
     // 알약 왼쪽 위에 맞춘다(오른쪽 끝이면 안으로). 알약이 움직이거나 커지면 따라간다
     public void Follow() {
-        Size web2 = Px(W, MAX), sz = Px(W, cssH);
+        float sc = pill.CardScale; int m = plate ? (int)Math.Round(SIDE * sc) : 0, u = plate ? (int)Math.Round(UNDER * sc) : 0, h = Math.Max(cssH, keepH);
         bool above;
-        Rectangle r = Alert.PeekRect(pill.CardAnchor, sz, Screen.FromControl(pill).WorkingArea, (int)Math.Round(Cfg.GAP * pill.CardScale), out above);
-        if (web.Size != web2) web.Size = web2;
-        if (Bounds != r) SetBounds(r.X, r.Y, r.Width, r.Height);
-        Point at = new Point(0, r.Height - web2.Height);
-        if (web.Location != at) web.Location = at;
+        Rectangle r = Alert.PeekRect(pill.CardAnchor, Px(W, cssH), Screen.FromControl(pill).WorkingArea, (int)Math.Round(Cfg.GAP * sc), out above); below = !above;
+        Size full = Px(W, MAX); full.Width += 2 * m; full.Height += m + u;
+        if (web.Size != full) web.Size = full;
+        Rectangle w = new Rectangle(r.X - m, r.Bottom + u - full.Height, full.Width, full.Height);
+        if (Bounds != w) SetBounds(w.X, w.Y, w.Width, w.Height);
+        int top = Math.Max(0, full.Height - u - Px(W, h).Height - m);
+        Rectangle c = new Rectangle(0, top, full.Width, full.Height - top);
+        if (c != cut) { cut = c; var g = new Region(c); Region = g; }
     }
     public void KeepTop() { pill.Above(Handle); }
     public void PillSeen(bool on) { if (!want) return; if (on) { Follow(); if (!Visible) Show(); KeepTop(); } else Hide(); }
