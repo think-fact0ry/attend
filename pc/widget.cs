@@ -50,7 +50,7 @@ static class Cfg {
     // ── 판 번호·자동 업데이트(2026-10-09, 문의 알리미 1-c — 유성 「업데이트해도 재설치 안 하게」) ──
     //   ⚠️이 파일을 고치면 **SHELL_VER를 올리고** `node tools/위젯배포/publish.js`로 올린다(안 올리면 스크립트가 거부).
     //   각 PC가 6시간마다 attend/pc/ver.txt를 보고, 서명이 맞는 더 높은 판이면 받아서 **그 PC에서 만들고** 쉬는 틈에 바꿔 끼운다.
-    public const int SHELL_VER = 17;   // 17 = 전화가 오면 알약 위에 뜨는 카드 창(CardWin, caps card) + 알약 폭 한도 420 → 560 2027-01-02, 아직 안 올림 / 16 = 스케줄표 창이 행정 채팅만큼 오른쪽으로 늘어남(side) 2027-01-02, 아직 안 올림 / 15 = 알약의 스케줄표 칸이 스케줄표 창을 바로 엶(sched) 12-31 / 14 = 알림창 점 색(notify dot, 등급 = 초록) 12-30 / 13 = 스케줄표 창의 윈도우 제목 줄(─ □ ×)을 없앰, 화면이 못 뜨면 돌아옴 12-29 / 12 = 스케줄표는 크롬이 아니라 우리 창(SchedWin)으로 + 앱 창은 늘 최소폭으로 열림(자리와 높이만 기억 — 넓혀 둔 폭으로 다시 열리면 폰 목업으로 시작했다) 12-29 / 11 = 새 판이 기다리는데 알약이 펼쳐진 채 1분 손을 안 대면 접어 달라고 함(fold) 12-22 / 10 = 알약 비밀번호를 키보드로(keys — 눌러서 연 비밀번호 화면만 키보드를 받고, 접히면 쓰던 창으로 돌려줌) 12-22 / 9 = 최소화했다 되돌릴 때마다 앱 창이 38px씩 커지던 것 12-22 / 8 = 앱 창이 가려졌나를 알약에 알림(appwin front) + close-app — 보이면 「행정앱 닫기」, 가려졌거나 최소화면 「행정앱 열기」 = 앞으로 12-22 / 7 = 상담일지 초안 메뉴에서만 창 넓힘(wide/narrow — 왼쪽 끝 고정, 오른쪽으로, 넓힌 채 닫아도 좁은 폭으로 기억) 12-20 / 6 = 늦은 퇴근 물음이 알약 자리에서 커짐(state grow, caps grow) 11-04 / 5 = 자동 실행 바로가기 --startup(부팅 때 앱 창이 혼자 뜨던 것) 10-24 / 4 = 문의 알림(소리·두 번 흔들림·미리보기)·앱 열기(닫지 않음)·이름 「생각공작소」 10-10 / 3 = 알약 배율(125%·150% PC에서 잘림) 10-09
+    public const int SHELL_VER = 18;   // 18 = 알약과 카드의 윈도우 테두리를 끄고 화면이 가장자리까지 그림(edge) + 카드와 미리보기가 알약 아래(그림자가 알약 색을 안 물들임) 2027-01-02 / 17 = 전화가 오면 알약 위에 뜨는 카드 창(CardWin, caps card) + 알약 폭 한도 420 → 560 2027-01-02, 아직 안 올림 / 16 = 스케줄표 창이 행정 채팅만큼 오른쪽으로 늘어남(side) 2027-01-02, 아직 안 올림 / 15 = 알약의 스케줄표 칸이 스케줄표 창을 바로 엶(sched) 12-31 / 14 = 알림창 점 색(notify dot, 등급 = 초록) 12-30 / 13 = 스케줄표 창의 윈도우 제목 줄(─ □ ×)을 없앰, 화면이 못 뜨면 돌아옴 12-29 / 12 = 스케줄표는 크롬이 아니라 우리 창(SchedWin)으로 + 앱 창은 늘 최소폭으로 열림(자리와 높이만 기억 — 넓혀 둔 폭으로 다시 열리면 폰 목업으로 시작했다) 12-29 / 11 = 새 판이 기다리는데 알약이 펼쳐진 채 1분 손을 안 대면 접어 달라고 함(fold) 12-22 / 10 = 알약 비밀번호를 키보드로(keys — 눌러서 연 비밀번호 화면만 키보드를 받고, 접히면 쓰던 창으로 돌려줌) 12-22 / 9 = 최소화했다 되돌릴 때마다 앱 창이 38px씩 커지던 것 12-22 / 8 = 앱 창이 가려졌나를 알약에 알림(appwin front) + close-app — 보이면 「행정앱 닫기」, 가려졌거나 최소화면 「행정앱 열기」 = 앞으로 12-22 / 7 = 상담일지 초안 메뉴에서만 창 넓힘(wide/narrow — 왼쪽 끝 고정, 오른쪽으로, 넓힌 채 닫아도 좁은 폭으로 기억) 12-20 / 6 = 늦은 퇴근 물음이 알약 자리에서 커짐(state grow, caps grow) 11-04 / 5 = 자동 실행 바로가기 --startup(부팅 때 앱 창이 혼자 뜨던 것) 10-24 / 4 = 문의 알림(소리·두 번 흔들림·미리보기)·앱 열기(닫지 않음)·이름 「생각공작소」 10-10 / 3 = 알약 배율(125%·150% PC에서 잘림) 10-09
     public const string PC_URL = "https://think-fact0ry.github.io/attend/pc/";
     // 서명 확인용 **공개** 열쇠(RSA 3072). 비밀 열쇠는 레포 밖(유성 노트북 %USERPROFILE%\.saenggak\pc-sign.pem) —
     //   깃허브 계정만 털려서는 가짜 판을 못 만든다. 열쇠를 바꾸면 이 줄이 바뀌므로 전 PC 재설치 1회.
@@ -72,7 +72,7 @@ static class Cfg {
 }
 
 static class Native {
-    public const int DWMWA_WINDOW_CORNER_PREFERENCE = 33, DWMWA_BORDER_COLOR = 34, DWMWCP_ROUND = 2;
+    public const int DWMWA_WINDOW_CORNER_PREFERENCE = 33, DWMWA_BORDER_COLOR = 34, DWMWCP_ROUND = 2, DWM_NONE = unchecked((int)0xFFFFFFFE);
     [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int s);
 
     [StructLayout(LayoutKind.Sequential)] public struct RECT { public int left, top, right, bottom; }
@@ -868,6 +868,7 @@ class Pill : Form {
     bool expanded = false;   // 패널이 펼쳐져 있나 — 그동안엔 자동 배치가 끼어들지 않는다
     int lastX = -99999, lastY = -99999;   // 마지막으로 계산한 자리 — 같으면 손대지 않는다(알트탭·F11 흔들림 차단)
     string lastBorder = "";
+    bool selfEdge = false;   // 윈도우 테두리는 창 전체가 한 색이라 색이 바뀐 칸 둘레에 회색 실금이 남는다 → 화면이 그릴 줄 알면 끈다
 
     // ── 끌기: 윈도우에 맡기지 않고 **우리가 직접** 옮긴다 ──────────────
     //   07-30 1차엔 `WM_NCLBUTTONDOWN`+`WM_EXITSIZEMOVE`에 맡겼는데 두 가지가 다 어긋났다:
@@ -1202,7 +1203,8 @@ class Pill : Form {
         // 알약 쪽 로그가 **하나도 없던 것**이 2026-08-06 진단의 공백이었다(앱 창만 남기고 있었다).
         //   `state`는 초당 여러 번 오므로 뺀다 — 나머지는 드물게 오고 전부 진단 가치가 있다.
         if (type != "state") Log("알약: " + (type == null ? "(type 없음)" : type) + J.Tail(j, "m"));
-        if (type == "ready") { if (Upd.Unconfirmed()) { if (confirmT != null) confirmT.Stop(); Upd.Confirm(); } ready = true; PushAuth(); SendBoot(); SendCaps(); appOpenSent = false; PushAppState(); WarmPeek(); if (card != null && !card.IsDisposed && !card.Busy) card.Close(); return; }   // 알약을 새로 읽었으면 카드도 새 판으로(알약이 곧 다시 부른다).   // Send는 ready 전엔 조용히 버려진다 → 페이지가 뜬 뒤 현재 상태를 **강제로** 한 번 맞춰준다(새 페이지는 appOpen=false로 시작하므로, 트레이 '다시 읽기'·재시작 포함)
+        if (type == "ready") { selfEdge = false; lastBorder = ""; ApplyBorder(); if (Upd.Unconfirmed()) { if (confirmT != null) confirmT.Stop(); Upd.Confirm(); } ready = true; PushAuth(); SendBoot(); SendCaps(); appOpenSent = false; PushAppState(); WarmPeek(); if (card != null && !card.IsDisposed && !card.Busy) card.Close(); return; }   // 알약을 새로 읽었으면 카드도 새 판으로(알약이 곧 다시 부른다).   // Send는 ready 전엔 조용히 버려진다 → 페이지가 뜬 뒤 현재 상태를 **강제로** 한 번 맞춰준다(새 페이지는 appOpen=false로 시작하므로, 트레이 '다시 읽기'·재시작 포함)
+        if (type == "edge") { selfEdge = true; lastBorder = ""; ApplyBorder(); Send("{\"type\":\"edge-ok\"}"); return; }   // 18판: 화면이 가장자리 1px을 직접 그린다
         if (type == "diag") return;   // 페이지가 남기고 싶은 한 줄(위에서 이미 기록했다)
         if (type == "open") { ToggleApp(Cfg.APP_URL); return; }
         if (type == "show-app") { ShowApp(); return; }   // 4판: 닫지 않고 열기(받은함 열기·미리보기 누름) — open은 토글이라 열린 창에 보내면 닫힌다
@@ -1573,6 +1575,12 @@ class Pill : Form {
         if (!Native.GetLastInputInfo(ref li)) return 0;
         return unchecked((uint)Environment.TickCount - li.dwTime);
     }
+    // 알약을 맨 위로, 그 창은 바로 아래로 — 카드나 미리보기가 위면 그 그림자가 알약의 초록, 빨강을 얼룩지게 어둡게 한다(2027-01-02 잼)
+    public void Above(IntPtr h) {
+        int f = Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE;
+        Native.SetWindowPos(Handle, Native.HWND_TOPMOST, 0, 0, 0, 0, f);
+        Native.SetWindowPos(h, Handle, 0, 0, 0, 0, f);   // 알약 바로 아래에 끼움(맨 위로 올렸다 내리면 매 초 그림자가 깜빡인다)
+    }
     void ApplyCorner() {
         int pref = Native.DWMWCP_ROUND;
         Native.DwmSetWindowAttribute(Handle, Native.DWMWA_WINDOW_CORNER_PREFERENCE, ref pref, 4);
@@ -1581,10 +1589,10 @@ class Pill : Form {
         // COLORREF = 0x00BBGGRR. 근무 중 green600 / 지각 warn / 그 외 g300. 휴무일은 더 흐리게.
         int rgb = on ? 0x3A8A5F : (warn ? 0xF5A623 : 0xD1D6DB);
         if (dim) rgb = 0xE5E8EB;
-        string sig = rgb.ToString() + (dim ? "d" : "");
+        string sig = selfEdge ? "self" : rgb.ToString() + (dim ? "d" : "");
         if (sig == lastBorder) return;
         lastBorder = sig;
-        int bgr = ((rgb & 0xFF) << 16) | (rgb & 0xFF00) | ((rgb >> 16) & 0xFF);
+        int bgr = selfEdge ? Native.DWM_NONE : ((rgb & 0xFF) << 16) | (rgb & 0xFF00) | ((rgb >> 16) & 0xFF);
         Native.DwmSetWindowAttribute(Handle, Native.DWMWA_BORDER_COLOR, ref bgr, 4);
     }
 
@@ -2491,7 +2499,7 @@ class PeekWin : Form {
         showing = true; growing = true; sw.Reset(); sw.Start();
         Apply(.15);
         if (!Visible) Show();
-        Native.SetWindowPos(Handle, Native.HWND_TOPMOST, 0, 0, 0, 0, Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE);
+        pill.Above(Handle);
         anim.Start();
         AppWin.EdgeLog("미리보기 뜸 " + full.X + "," + full.Y + " " + full.Width + "×" + full.Height + (above ? " 알약 위" : " 알약 아래"));   // 자리만(글은 안 씀)
     }
@@ -2621,6 +2629,7 @@ class CardWin : Form {
         if (type == "card-h") { cssH = Clamp(J.Int(j, "h", cssH)); FollowSoon(); return; }
         if (type == "card-busy") { Busy = J.Bool(j, "on"); return; }
         AppWin.EdgeLog("통화 카드: " + type);
+        if (type == "edge") { int none = Native.DWM_NONE; Native.DwmSetWindowAttribute(Handle, Native.DWMWA_BORDER_COLOR, ref none, 4); try { web.CoreWebView2.PostWebMessageAsString("{\"type\":\"edge-ok\"}"); } catch (Exception) { } return; }   // 18판: 화면이 가장자리를 그린다(알약과 같게)
         if (type == "ready") { if (warming && !want) { warming = false; Hide(); } return; }
         if (type == "card-show") { cssH = Clamp(J.Int(j, "h", cssH)); want = true; warming = false; pill.OnCardShow(); Follow(); if (pill.Visible) { if (!Visible) Show(); KeepTop(); } return; }
         if (type == "card-hide") { want = false; ReturnKeys(); if (!warming) Hide(); return; }
@@ -2649,7 +2658,7 @@ class CardWin : Form {
         Point at = new Point(0, r.Height - web2.Height);
         if (web.Location != at) web.Location = at;
     }
-    public void KeepTop() { Native.SetWindowPos(Handle, Native.HWND_TOPMOST, 0, 0, 0, 0, Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE); }
+    public void KeepTop() { pill.Above(Handle); }
     public void PillSeen(bool on) { if (!want) return; if (on) { Follow(); if (!Visible) Show(); KeepTop(); } else Hide(); }
 
     // 키보드(알약 TakeKeys와 같은 길) — 쓰던 창을 기억했다가 돌려준다. 그사이 다른 창을 누르셨으면 안 건드린다
@@ -2661,6 +2670,7 @@ class CardWin : Form {
             if (f != Handle) back = f == pill.Handle ? IntPtr.Zero : f;
             keysOn = true;
             Activate();
+            KeepTop();
             web.Focus();
             if (web.CoreWebView2 != null) web.CoreWebView2.PostWebMessageAsString("{\"type\":\"keys-ok\"}");
         } catch (Exception) { }
